@@ -9,13 +9,14 @@ Endpoints:
 A decisão só vale se o CLP aceitar. A API guarda o estado entre as chamadas (quais pilhas
 estão ligadas), porque o controlador precisa saber se uma partida vai acontecer.
 """
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from api import clp_cliente
 from controlador import decisao as D
 from controlador import restricoes as R
 from controlador import premissas as K
+from controlador.evidencias import Evidencia, Registro
 from planta_virtual import planta as PL
 
 import os as _os  # noqa: E402
@@ -30,6 +31,7 @@ from fastapi.middleware.cors import CORSMiddleware  # noqa: E402  (o painel da I
 app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:8090", "http://localhost:8090"],
                    allow_methods=["GET", "POST"], allow_headers=["*"])
 _ultima = {}
+_trilha = Registro(K.TRILHA_LIMITE)   # registro de análise (o que foi visto, o que foi decidido, o que o CLP respondeu)
 restricoes = R.restricoes   # atalho: a regra mora em controlador/restricoes.py
 
 _estado = D.Estado()
@@ -99,16 +101,26 @@ def hora_sem_decisao():
     _estado.cargas = dict(zero)
     _ultima.clear()
     _ultima.update({"acao": "sem decisão (CLP fora)", "carga_A": 0.0, "carga_BC": 0.0})
+    _trilha.registrar(Evidencia(hora=None, fonte="CLP", dado="CLP fora (watchdog)",
+                                hipotese="FALHA_CLP", decisao="sem decisão (CLP fora)",
+                                resultado="pilhas desligadas pelo CLP"))
     return {"ok": True}
 
 
 @app.post("/reiniciar")
 def reiniciar():
     """Zera o estado (pilhas ligadas, histórico de saúde). Usar antes de cada dia simulado."""
-    global _estado
+    global _estado, _trilha
     _estado = D.Estado()
     _ultima.clear()
+    _trilha = Registro(K.TRILHA_LIMITE)
     return {"ok": True}
+
+
+@app.get("/analise")
+def analise(n: int = Query(20, ge=0, le=K.TRILHA_LIMITE)):
+    """Últimos registros de análise (mais recente por último): o que foi visto, a hipótese, a decisão e o resultado."""
+    return [vars(ev) for ev in _trilha.ultimas(n)]
 
 
 @app.post("/decisao", response_model=Decisao)
@@ -136,7 +148,8 @@ def decisao(s: Situacao):
         acao = "operar"
         motivo = (f"sol de {s.potencia_disponivel_kw:.0f} kW; valor da hora e das próximas "
                   f"{len(previsao)} h (previsão) é o melhor entre as opções que cabem")
-    return _responder(s.potencia_disponivel_kw, cargas, acao, motivo, motivos, sensores, falhas, previsao)
+    return _responder(s.potencia_disponivel_kw, cargas, acao, motivo, motivos, sensores, falhas, previsao,
+                      hora=s.hora)
 
 
 def _decidir_b(s: Situacao, sensores, falhas) -> Decisao:
@@ -158,10 +171,19 @@ def _decidir_b(s: Situacao, sensores, falhas) -> Decisao:
         acao = "operar"
         motivo = (f"corte de {s.corte_kw:.0f} kW, PLD de R$ {s.preco_rs_mwh:.0f}/MWh; a rede completa até "
                   f"{ctx.grid_max_kw:.0f} kW, a energia comprada custa o PLD + tarifa")
-    return _responder(disponivel, cargas, acao, motivo, motivos, sensores, falhas, [])
+    return _responder(disponivel, cargas, acao, motivo, motivos, sensores, falhas, [], hora=s.hora)
 
 
-def _responder(disponivel, cargas, acao, motivo, motivos, sensores, falhas, previsao) -> Decisao:
+def _hipotese(falhas, motivos) -> str:
+    """Rótulo da situação vista nesta hora (fatos do CLP, sem classificação de sombra: ver DECISOES.md)."""
+    if falhas:
+        return "FALHA_SENSOR"
+    if motivos:
+        return "RESTRICAO_CLP"
+    return "SEM_FALHA"
+
+
+def _responder(disponivel, cargas, acao, motivo, motivos, sensores, falhas, previsao, hora=None) -> Decisao:
     try:
         resposta = clp_cliente.enviar(disponivel, cargas["A"], cargas["BC"])
     except clp_cliente.ConexaoClp as erro:
@@ -172,7 +194,14 @@ def _responder(disponivel, cargas, acao, motivo, motivos, sensores, falhas, prev
     _ultima.clear()
     _ultima.update({"acao": acao, "carga_A": cargas["A"], "carga_BC": cargas["BC"], "motivo": motivo,
                     "sensores": sensores, "falhas": falhas, "restricoes": motivos,
-                    "previsao_kw": previsao[:3]})
+                    "previsao_kw": previsao[:3],
+                    "clp_carga_aplicada": resposta["carga_aplicada"]["A"],
+                    "clp_carga_aplicada_bc": resposta["carga_aplicada"]["BC"]})
+    _trilha.registrar(Evidencia(
+        hora=hora, fonte="CLP",
+        dado=f"sol {disponivel:.0f} kW; falhas: {', '.join(falhas) or 'nenhuma'}",
+        hipotese=_hipotese(falhas, motivos), decisao=f"{acao}: A {cargas['A']:.2f}, BC {cargas['BC']:.2f}",
+        resultado=("CLP aceitou" if resposta["aceito"] else f"CLP recusou (situação {resposta['situacao']})")))
     if not resposta["aceito"]:
         motivo = f"CLP recusou o pedido (situação {resposta['situacao']}): {motivo}"
 
@@ -204,9 +233,6 @@ def cenario_banca(nome: str):
     if c is None:
         raise HTTPException(status_code=404, detail="cenário desconhecido")
     return c
-
-
-from fastapi import Query  # noqa: E402
 
 
 @app.get("/aprendizado")

@@ -91,3 +91,6 @@ TAXA_VERDADEIRA_V_H = 9e-6      # escondida da IA; valor da simulação (exemplo
 RUIDO_MEDICAO_V = 2e-4          # ruído da medição de tensão (exemplo, igual a desgaste_aprende.py)
 
 SEMENTE_APRENDIZADO = 7         # semente fixa da curva da interface; registrada
+
+# Trilha de análise da API (registro de evidências das últimas decisões, mostrado no painel de operação)
+TRILHA_LIMITE = 50              # número de registros guardados em memória (exemplo, não calibrado)

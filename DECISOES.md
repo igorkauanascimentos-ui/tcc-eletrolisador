@@ -115,3 +115,35 @@ A curva de aprendizado pode ler saídas da planta (potência, hidrogênio produz
 - **CLAUDE.md: acrescentar.** A seção "Modo autônomo" (texto exato da mensagem do Igor) foi acrescentada ao fim do `CLAUDE.md`. As regras anteriores continuam valendo. Cópia do arquivo anterior em `dados/CLAUDE_antes_do_modo_autonomo.md`.
 - **GitHub: repositórios privados autorizados** (Igor, 12/12).
 - **Interface:** `painel/abrir_painel.bat` passa a abrir `ia.html` (antes abria `index.html`, que não tinha link para a página da IA).
+
+## Decidido em 12/12 (Igor): painel de operação
+
+- **Tela nova `painel/operacao.html`** para a operação; `painel/ia.html` continua sendo a página da banca. Motivo: a tela de operação não pode ter cenários nem aprendizado (pedido do Igor, 12/12).
+- **Limite de desgaste no endpoint `/saude`:** pendente. Sem isso, a tela mostra "% do limite: sem dado". Adicionar o campo exige mudar a API. Resposta: _aguardando o Igor_.
+- **Trilha completa do registro de análise:** pendente. Exige ligar o registro de evidências ao `/decisao`, o que muda a API. Resposta: _aguardando o Igor_.
+- **Detector de chama e preço da energia:** não existem no projeto; ficam como "sem dado".
+
+## Revisão do painel de operação (12/12)
+
+- **"% do limite" usa `fracao_vida_usada` de `/saude`** (campo real, calculado pelo servidor). Aceito: a tela não coloca nenhum limite no código.
+- **"CLP aplicou" fica "sem dado":** `/ultima_decisao` não traz as cargas aplicadas pelo CLP; só o `POST /decisao` traz. Para mostrar o que o CLP aplicou, `_ultima` na API precisa guardar esses dois valores. Mudança de API. Resposta: _aguardando o Igor_.
+- Unidades conferidas: pressão em bar (`planta_virtual/ambiente.py`, HR19), potência solar em kW.
+
+## Contexto salvo em 12/12
+
+- Contexto para retomar: `docs/contexto_2026-12-12.md`. Próximos passos: `docs/proximos_passos_2026-12-12.md`.
+
+## Resolvido em 12/12 (tarde, modo autônomo: pedido "pode ir a gente para resolver tudo")
+
+- **Trilha de análise e CLP aplicou (API):** `api/main.py` agora grava, em cada decisão, a carga que o CLP respondeu (`clp_carga_aplicada`, `clp_carga_aplicada_bc` em `/ultima_decisao`) e um registro de evidência (`Registro` com limite `K.TRILHA_LIMITE = 50`). Novo endpoint `GET /analise?n=20`. `hora_sem_decisao` e `reiniciar` também tratam a trilha. Painel `operacao.js` mostra a trilha (mais recente primeiro) e "CLP aplicou" com o valor real.
+  - **Escolha minha (reversível):** a "situação" de cada registro é um rótulo dos fatos (`SEM_FALHA`, `RESTRICAO_CLP`, `FALHA_SENSOR`, `FALHA_CLP`), não a classificação completa de sombra/queda de `controlador/hipoteses.py`, porque o `/decisao` não tem histórico de irradiância. Custo se errado: a trilha não mostra sombra passageira; ligar `classificar` depende de decisão do Igor.
+  - **Por quê:** Igor pediu a trilha completa e a mudança de API; a alteração é no código do projeto, não exige aprovação pelo modo autônomo.
+- **Testes:** `testes/test_bg_analise.py` (5 testes). Suíte completa com a malha no ar: **273 passaram**. A malha tinha processos duplicados de execuções anteriores; foram encerrados (só processos da simulação) e a malha foi subida limpa.
+- **R$ 466 mil:** a tabela antiga em `docs/o_que_foi_feito_em_portugues.md` está marcada como superada. A tabela vigente é a de R$ 422 mil (controlador, cenário A, 2025 refeito).
+
+## Pendente em 12/12 (tarde)
+
+- **Verificação visual** de `ia.html` e `operacao.html` no navegador: precisa de prints do Igor.
+- **Commit local e remoção dos logs do controle de versão:** pendente de autorização. Não será feito push.
+- **Sombra passageira:** mantida como indisponível (última decisão do Igor).
+- **PENALIDADE_RISCO_R:** reserva, revisar no fim do plano.

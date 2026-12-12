@@ -33,3 +33,6 @@ Task 6: complete (rerevisão aprovada; spec e qualidade).
 Fechamento (12/12): suíte completa com a malha no ar: 268 passed, 0 failed (relatório em reports/suite-final.txt).
 Ajuste de teste: testes/test_y_medicoes.py tinha corrida (espera fixa de 1 s; o CLP podia ler a publicação anterior). Trocada por espera de até 8 s que confere os quatro sensores. Tolerância e valores esperados não mudaram.
 Pendências abertas: (1) verificação visual da interface pelo Igor no navegador (passos em reports/task-6-report.md); (2) sombra passageira precisa de simulação de 1 minuto; (3) PENALIDADE_RISCO_R sem uso: remover ou manter como reserva; (4) escolha do CLAUDE.md (a, b ou c) ainda pendente em DECISOES.md.
+Repositório: commit local 5548a9f criado (431 arquivos). Pendente: login gh (Igor) e criação do repositório privado com push.
+Repositório privado criado e código enviado: https://github.com/igorkauanascimentos-ui/tcc-eletrolisador (branch main)
+Redesenho do painel de operação: brief em briefs/redesign-operacao-brief.md (criar painel/operacao.*, não tocar ia.html nem API)

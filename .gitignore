@@ -13,3 +13,6 @@ dados/CLAUDE_antes_do_modo_autonomo.md
 
 # Arquivos de trabalho dos subagentes (scratch)
 .superpowers/
+
+# Logs de execução dos testes (mudam a cada rodada)
+dados/log_*.txt

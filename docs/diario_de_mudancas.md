@@ -322,3 +322,18 @@ Registro completo em `docs/pesquisa_ripple_resultado_2026-12-11.md`.
 - **BOM:** cada tarefa teve teste antes da implementação (exceto a Tarefa 5, registrada como desvio), e duas revisões independentes por tarefa. Três revisões reprovaram e foram corrigidas antes de fechar.
 - **RUIM:** (1) a interface não foi vista num navegador: a verificação visual é sua. (2) A sombra passageira não tem dado: falta simulação de 1 minuto. (3) `PENALIDADE_RISCO_R` ficou sem uso. (4) Um teste de integração (`test_y_medicoes.py`) tinha corrida; corrigido com espera de até 8 s, sem mudar a tolerância. (5) O projeto não é git: o histórico de mudanças são os checksums em `docs/superpowers/sdd-ia-controle/`.
 - **ESCRITA:** na metodologia, descrever o processo: subagentes por tarefa, revisão de conformidade e de qualidade, e os desvios registrados. Declarar que a IA foi construída com o Claude Code. Na seção de interface, dizer que a sombra passageira aparece como indisponível até a simulação de 1 minuto existir.
+
+#### Repositório e interface (12/12/2026)
+- **Interface:** `painel/abrir_painel.bat` agora abre `ia.html` (antes abria `index.html`, que não tinha link para a IA). Verificado: `ia.html` responde 200 no servidor da porta 8090, e a API responde `/oi` e `/cenarios`.
+- **CLAUDE.md:** seção "Modo autônomo" acrescentada no fim (texto exato da mensagem do Igor). Cópia anterior em `dados/CLAUDE_antes_do_modo_autonomo.md`.
+- **Git:** repositório local criado com `.gitignore` (caches, logs e pids de execução ficam fora). Primeiro commit local: 431 arquivos, `5548a9f`, com o nome e o e-mail já configurados no Git do Igor. O aviso de fim de linha (CRLF) é normal no Windows.
+- **Pendente:** login no GitHub (`gh auth login`, feito pelo Igor) e criação do repositório privado com o envio do código.
+- **Interface (12/12, segunda correção):** a tela do Igor mostrou "conexão recusada" em localhost:8090/ia.html. O `.bat` abria o navegador antes de o servidor começar a escutar. Corrigido: o servidor sobe primeiro (em janela própria), espera 2 segundos e então abre `ia.html`. Testado como clique duplo: a página respondeu 200.
+- **Git (12/12):** o comando de login foi digitado no PowerShell com sintaxe do Git Bash (`"/c/Program Files/..."`), que não funciona nele. Forma correta no PowerShell: `& "C:\Program Files\GitHub CLI\gh.exe" auth login`.
+- **GitHub (12/12):** repositório privado `tcc-eletrolisador` criado na conta `igorkauanascimentos-ui` e código enviado (branch `main`, commit `5548a9f`). Autorizado pelo Igor. Ainda não há commits de ajustes posteriores.
+
+#### Painel de operação (12/12/2026)
+- **BOM:** a tela de operação foi separada da página da banca, como o Igor pediu. Os dados vêm só dos endpoints existentes.
+- **RUIM:** várias informações pedidas não existem no projeto (chama, preço, tensão de referência, watchdog, limite de desgaste). Aparecem como "sem dado". O registro de análise só mostra a última decisão, porque a trilha completa não está ligada à API.
+- **ESCRITA:** na descrição da interface de operação, dizer quais sinais são medidos e quais não existem no projeto; não citar detector de chama nem preço como sensores.
+- **Painel de operação, revisão (12/12):** conferido: sem termos de cenário, banca ou aprendizado; sem travessão; `ia.html` e API sem alteração. O "% do limite" vem de `fracao_vida_usada`, campo real do servidor. Pendência: o "CLP aplicou" depende de guardar as cargas aplicadas em `/ultima_decisao` (mudança de API). Não houve captura de tela.

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 @dataclass
 class Evidencia:
-    hora: int
+    hora: int | None   # None quando o registro não tem hora (ex.: CLP fora, sem pedido)
     fonte: str
     dado: str
     hipotese: str

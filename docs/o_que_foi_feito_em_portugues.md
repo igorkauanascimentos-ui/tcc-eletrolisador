@@ -47,7 +47,7 @@ Um controlador decide, a cada hora, quantas pilhas do eletrolisador ligar e com 
 
 Hidrogênio a R$ 22/kg (estimativa do projeto), tarifa zero no cenário B.
 
-**Cenário A (sol):**
+**Cenário A (sol), versão antiga (superada pela tabela refeita mais abaixo, com R$ 422 mil):**
 
 | Estratégia | Margem no ano | H2 (t) | Partidas |
 |---|---|---|---|

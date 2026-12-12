@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Operação do eletrolisador PEM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="operacao.css">
+</head>
+<body>
+<header class="topo">
+  <h1>Operação do eletrolisador PEM</h1>
+  <div class="topo-dir">
+    <span class="chip" id="chip"><span class="led" id="chip-led"></span><span id="chip-txt">sem conexão</span></span>
+    <span class="hora">atualizado: <span class="mono" id="atualizado">sem dado</span></span>
+  </div>
+</header>
+
+<main>
+  <section id="sec-situacao" class="faixa">
+    <h2>Situação atual</h2>
+    <p class="situacao" id="situacao">sem dado</p>
+  </section>
+
+  <section id="sec-sensores">
+    <h2>1. Sensores</h2>
+    <table>
+      <thead><tr><th>Tag</th><th>Grandeza</th><th>Valor</th><th>Qualidade</th><th>Última leitura</th></tr></thead>
+      <tbody id="tab-sensores"></tbody>
+    </table>
+  </section>
+
+  <section id="sec-analise">
+    <h2>2. Registro de análise</h2>
+    <ul class="linha-tempo" id="analise"><li class="vazio">sem dado</li></ul>
+  </section>
+
+  <section id="sec-decisao">
+    <h2>3. Decisão</h2>
+    <div class="duas">
+      <div class="cartao" id="dec-A"></div>
+      <div class="cartao" id="dec-BC"></div>
+    </div>
+  </section>
+
+  <section id="sec-saude">
+    <h2>4. Saúde das pilhas</h2>
+    <div class="duas" id="saude"></div>
+  </section>
+
+  <section id="sec-clp">
+    <h2>5. Painel do CLP</h2>
+    <div class="compacto" id="clp-compacto"></div>
+    <p class="linha-clp">Última atualização: <span class="mono" id="clp-hora">sem dado</span>
+       &nbsp; Watchdog do CLP: <span class="mono" id="clp-wd">sem dado</span></p>
+  </section>
+</main>
+
+<script src="operacao.js"></script>
+</body>
+</html>
