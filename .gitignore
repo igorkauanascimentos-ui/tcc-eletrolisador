@@ -1,0 +1,15 @@
+# Cache do Python e do pytest
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Configurações locais do Claude Code (não versionar)
+.claude/settings.local.json
+
+# Saídas temporárias de execução (processos e logs da malha)
+dados/pids_malha.txt
+dados/*.log
+dados/CLAUDE_antes_do_modo_autonomo.md
+
+# Arquivos de trabalho dos subagentes (scratch)
+.superpowers/

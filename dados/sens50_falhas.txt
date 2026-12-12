@@ -1,0 +1,4 @@
+A falha sensor H2   33.60 kg  partidas 3  recusas do CLP 0  tanque 34 kg  
+A falha CLP    H2   33.60 kg  partidas 3  recusas do CLP 3  tanque 34 kg  
+B falha sensor H2  376.42 kg  partidas 4  recusas do CLP 0  tanque 376 kg  compra   7326.1 kWh  custo R$  3,195.36
+B falha CLP    H2  376.42 kg  partidas 4  recusas do CLP 3  tanque 376 kg  compra   7326.1 kWh  custo R$  3,195.36

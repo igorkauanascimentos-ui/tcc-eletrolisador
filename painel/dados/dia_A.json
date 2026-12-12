@@ -1,0 +1,2862 @@
+{
+ "dia": "2025-04-28",
+ "cenario": "A (usina solar dedicada, Pecém)",
+ "falha_injetada": false,
+ "horas": [
+  {
+   "hora": 0,
+   "sol_kw": 0.0,
+   "previsao_proximas_kw": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    13.6,
+    190.2,
+    513.9,
+    663.3,
+    633.9,
+    726.7,
+    729.0
+   ],
+   "acao": "esperar",
+   "carga_A": 0.0,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 0.0,
+   "h2_kg_h": 0.0,
+   "motivo": "sol de 0 kW não compensa operar (valor -440 R$)",
+   "pld_r_mwh": 270.93,
+   "irradiacao_w_m2": 0.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 1,
+   "sol_kw": 0.0,
+   "previsao_proximas_kw": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    13.6,
+    190.2,
+    513.9,
+    663.3,
+    633.9,
+    726.7,
+    729.0,
+    613.5
+   ],
+   "acao": "esperar",
+   "carga_A": 0.0,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 0.0,
+   "h2_kg_h": 0.0,
+   "motivo": "sol de 0 kW não compensa operar (valor -440 R$)",
+   "pld_r_mwh": 266.39,
+   "irradiacao_w_m2": 0.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 2,
+   "sol_kw": 0.0,
+   "previsao_proximas_kw": [
+    0.0,
+    0.0,
+    0.0,
+    13.6,
+    190.2,
+    513.9,
+    663.3,
+    633.9,
+    726.7,
+    729.0,
+    613.5,
+    523.0
+   ],
+   "acao": "esperar",
+   "carga_A": 0.0,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 0.0,
+   "h2_kg_h": 0.0,
+   "motivo": "sol de 0 kW não compensa operar (valor -440 R$)",
+   "pld_r_mwh": 266.38,
+   "irradiacao_w_m2": 0.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 3,
+   "sol_kw": 0.0,
+   "previsao_proximas_kw": [
+    0.0,
+    0.0,
+    13.6,
+    190.2,
+    513.9,
+    663.3,
+    633.9,
+    726.7,
+    729.0,
+    613.5,
+    523.0,
+    475.4
+   ],
+   "acao": "esperar",
+   "carga_A": 0.0,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 0.0,
+   "h2_kg_h": 0.0,
+   "motivo": "sol de 0 kW não compensa operar (valor -440 R$)",
+   "pld_r_mwh": 262.06,
+   "irradiacao_w_m2": 0.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 4,
+   "sol_kw": 0.0,
+   "previsao_proximas_kw": [
+    0.0,
+    13.6,
+    190.2,
+    513.9,
+    663.3,
+    633.9,
+    726.7,
+    729.0,
+    613.5,
+    523.0,
+    475.4,
+    244.5
+   ],
+   "acao": "esperar",
+   "carga_A": 0.0,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 0.0,
+   "h2_kg_h": 0.0,
+   "motivo": "sol de 0 kW não compensa operar (valor -440 R$)",
+   "pld_r_mwh": 267.04,
+   "irradiacao_w_m2": 0.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 5,
+   "sol_kw": 0.0,
+   "previsao_proximas_kw": [
+    13.6,
+    190.2,
+    513.9,
+    663.3,
+    633.9,
+    726.7,
+    729.0,
+    613.5,
+    523.0,
+    475.4,
+    244.5,
+    106.4
+   ],
+   "acao": "esperar",
+   "carga_A": 0.0,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 0.0,
+   "h2_kg_h": 0.0,
+   "motivo": "sol de 0 kW não compensa operar (valor -440 R$)",
+   "pld_r_mwh": 274.67,
+   "irradiacao_w_m2": 0.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 6,
+   "sol_kw": 6.8,
+   "previsao_proximas_kw": [
+    190.2,
+    513.9,
+    663.3,
+    633.9,
+    726.7,
+    729.0,
+    613.5,
+    523.0,
+    475.4,
+    244.5,
+    106.4,
+    11.3
+   ],
+   "acao": "esperar",
+   "carga_A": 0.0,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 0.0,
+   "h2_kg_h": 0.0,
+   "motivo": "sol de 7 kW não compensa operar (valor -440 R$)",
+   "pld_r_mwh": 279.52,
+   "irradiacao_w_m2": 3.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 7,
+   "sol_kw": 90.6,
+   "previsao_proximas_kw": [
+    513.9,
+    663.3,
+    633.9,
+    726.7,
+    729.0,
+    613.5,
+    523.0,
+    475.4,
+    244.5,
+    106.4,
+    11.3,
+    0.0
+   ],
+   "acao": "esperar",
+   "carga_A": 0.0,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 0.0,
+   "h2_kg_h": 0.0,
+   "motivo": "sol de 91 kW não compensa operar (valor -440 R$)",
+   "pld_r_mwh": 259.55,
+   "irradiacao_w_m2": 40.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 8,
+   "sol_kw": 142.6,
+   "previsao_proximas_kw": [
+    663.3,
+    633.9,
+    726.7,
+    729.0,
+    613.5,
+    523.0,
+    475.4,
+    244.5,
+    106.4,
+    11.3,
+    0.0,
+    0.0
+   ],
+   "acao": "operar",
+   "carga_A": 0.15,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 138.99,
+   "h2_kg_h": 2.539,
+   "motivo": "sol de 143 kW; valor da hora e das próximas 12 h (previsão) é o melhor entre as opções que cabem",
+   "pld_r_mwh": 253.52,
+   "irradiacao_w_m2": 63.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 9,
+   "sol_kw": 201.5,
+   "previsao_proximas_kw": [
+    633.9,
+    726.7,
+    729.0,
+    613.5,
+    523.0,
+    475.4,
+    244.5,
+    106.4,
+    11.3,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "acao": "operar",
+   "carga_A": 0.2,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 187.64,
+   "h2_kg_h": 3.385,
+   "motivo": "sol de 201 kW; valor da hora e das próximas 12 h (previsão) é o melhor entre as opções que cabem",
+   "pld_r_mwh": 251.44,
+   "irradiacao_w_m2": 89.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 10,
+   "sol_kw": 305.6,
+   "previsao_proximas_kw": [
+    726.7,
+    729.0,
+    613.5,
+    523.0,
+    475.4,
+    244.5,
+    106.4,
+    11.3,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "acao": "operar",
+   "carga_A": 0.3,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 288.38,
+   "h2_kg_h": 5.077,
+   "motivo": "sol de 306 kW; valor da hora e das próximas 12 h (previsão) é o melhor entre as opções que cabem",
+   "pld_r_mwh": 259.73,
+   "irradiacao_w_m2": 135.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 11,
+   "sol_kw": 276.2,
+   "previsao_proximas_kw": [
+    729.0,
+    613.5,
+    523.0,
+    475.4,
+    244.5,
+    106.4,
+    11.3,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "acao": "operar",
+   "carga_A": 0.25,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 237.43,
+   "h2_kg_h": 4.231,
+   "motivo": "sol de 276 kW; valor da hora e das próximas 12 h (previsão) é o melhor entre as opções que cabem",
+   "pld_r_mwh": 232.17,
+   "irradiacao_w_m2": 122.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 12,
+   "sol_kw": 432.4,
+   "previsao_proximas_kw": [
+    613.5,
+    523.0,
+    475.4,
+    244.5,
+    106.4,
+    11.3,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "acao": "operar",
+   "carga_A": 0.4,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 393.74,
+   "h2_kg_h": 6.77,
+   "motivo": "sol de 432 kW; valor da hora e das próximas 11 h (previsão) é o melhor entre as opções que cabem",
+   "pld_r_mwh": 210.97,
+   "irradiacao_w_m2": 191.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 13,
+   "sol_kw": 398.5,
+   "previsao_proximas_kw": [
+    523.0,
+    475.4,
+    244.5,
+    106.4,
+    11.3,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "acao": "operar",
+   "carga_A": 0.4,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 393.74,
+   "h2_kg_h": 6.77,
+   "motivo": "sol de 398 kW; valor da hora e das próximas 10 h (previsão) é o melhor entre as opções que cabem",
+   "pld_r_mwh": 230.13,
+   "irradiacao_w_m2": 176.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 14,
+   "sol_kw": 371.3,
+   "previsao_proximas_kw": [
+    475.4,
+    244.5,
+    106.4,
+    11.3,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "acao": "operar",
+   "carga_A": 0.35,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 340.48,
+   "h2_kg_h": 5.924,
+   "motivo": "sol de 371 kW; valor da hora e das próximas 9 h (previsão) é o melhor entre as opções que cabem",
+   "pld_r_mwh": 272.42,
+   "irradiacao_w_m2": 164.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 15,
+   "sol_kw": 457.3,
+   "previsao_proximas_kw": [
+    244.5,
+    106.4,
+    11.3,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "acao": "operar",
+   "carga_A": 0.45,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 448.15,
+   "h2_kg_h": 7.616,
+   "motivo": "sol de 457 kW; valor da hora e das próximas 8 h (previsão) é o melhor entre as opções que cabem",
+   "pld_r_mwh": 282.69,
+   "irradiacao_w_m2": 202.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 16,
+   "sol_kw": 384.9,
+   "previsao_proximas_kw": [
+    106.4,
+    11.3,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "acao": "operar",
+   "carga_A": 0.35,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 340.48,
+   "h2_kg_h": 5.924,
+   "motivo": "sol de 385 kW; valor da hora e das próximas 7 h (previsão) é o melhor entre as opções que cabem",
+   "pld_r_mwh": 290.01,
+   "irradiacao_w_m2": 170.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 17,
+   "sol_kw": 190.2,
+   "previsao_proximas_kw": [
+    11.3,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "acao": "esperar",
+   "carga_A": 0.0,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 0.0,
+   "h2_kg_h": 0.0,
+   "motivo": "sol de 190 kW não compensa operar (valor -237 R$)",
+   "pld_r_mwh": 294.39,
+   "irradiacao_w_m2": 84.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 18,
+   "sol_kw": 22.6,
+   "previsao_proximas_kw": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "acao": "esperar",
+   "carga_A": 0.0,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 0.0,
+   "h2_kg_h": 0.0,
+   "motivo": "sol de 23 kW não compensa operar (valor -203 R$)",
+   "pld_r_mwh": 295.43,
+   "irradiacao_w_m2": 10.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 19,
+   "sol_kw": 0.0,
+   "previsao_proximas_kw": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "acao": "esperar",
+   "carga_A": 0.0,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 0.0,
+   "h2_kg_h": 0.0,
+   "motivo": "sol de 0 kW não compensa operar (valor -169 R$)",
+   "pld_r_mwh": 292.0,
+   "irradiacao_w_m2": 0.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 20,
+   "sol_kw": 0.0,
+   "previsao_proximas_kw": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "acao": "esperar",
+   "carga_A": 0.0,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 0.0,
+   "h2_kg_h": 0.0,
+   "motivo": "sol de 0 kW não compensa operar (valor -135 R$)",
+   "pld_r_mwh": 276.14,
+   "irradiacao_w_m2": 0.0,
+   "nuvens_pct": 96.0
+  },
+  {
+   "hora": 21,
+   "sol_kw": 0.0,
+   "previsao_proximas_kw": [
+    0.0,
+    0.0
+   ],
+   "acao": "esperar",
+   "carga_A": 0.0,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 0.0,
+   "h2_kg_h": 0.0,
+   "motivo": "sol de 0 kW não compensa operar (valor -102 R$)",
+   "pld_r_mwh": 291.32,
+   "irradiacao_w_m2": 0.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 22,
+   "sol_kw": 0.0,
+   "previsao_proximas_kw": [
+    0.0
+   ],
+   "acao": "esperar",
+   "carga_A": 0.0,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 0.0,
+   "h2_kg_h": 0.0,
+   "motivo": "sol de 0 kW não compensa operar (valor -68 R$)",
+   "pld_r_mwh": 287.83,
+   "irradiacao_w_m2": 0.0,
+   "nuvens_pct": 100.0
+  },
+  {
+   "hora": 23,
+   "sol_kw": 0.0,
+   "previsao_proximas_kw": [],
+   "acao": "esperar",
+   "carga_A": 0.0,
+   "carga_BC": 0.0,
+   "aceito": true,
+   "situacao": 1,
+   "consumo_kw": 0.0,
+   "h2_kg_h": 0.0,
+   "motivo": "sol de 0 kW não compensa operar (valor -34 R$)",
+   "pld_r_mwh": 283.86,
+   "irradiacao_w_m2": 0.0,
+   "nuvens_pct": 100.0
+  }
+ ],
+ "mensagens": [
+  {
+   "n": 1,
+   "hora": 0,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 0.0
+   },
+   "anterior": "0000000000000000000000000000000000000000000000000000000000000000",
+   "texto": "{\"anterior\": \"0000000000000000000000000000000000000000000000000000000000000000\", \"conteudo\": {\"potencia_disponivel_kw\": 0.0}, \"de\": \"planta\", \"hora\": 0, \"n\": 1, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "681daec83cd5002df2e0a924957b609cd3b9d5c97666509bd4937692c974572e"
+  },
+  {
+   "n": 2,
+   "hora": 0,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.0,
+    "pedido_BC": 0.0,
+    "previsao_horas": 12
+   },
+   "anterior": "681daec83cd5002df2e0a924957b609cd3b9d5c97666509bd4937692c974572e",
+   "texto": "{\"anterior\": \"681daec83cd5002df2e0a924957b609cd3b9d5c97666509bd4937692c974572e\", \"conteudo\": {\"pedido_A\": 0.0, \"pedido_BC\": 0.0, \"previsao_horas\": 12}, \"de\": \"API\", \"hora\": 0, \"n\": 2, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "93ebbe9b0a2a2d7b9293c45f24a0c0a1bfe9aeaa7b2daae0ddc9d4c14f4f4e33"
+  },
+  {
+   "n": 3,
+   "hora": 0,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.0,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "93ebbe9b0a2a2d7b9293c45f24a0c0a1bfe9aeaa7b2daae0ddc9d4c14f4f4e33",
+   "texto": "{\"anterior\": \"93ebbe9b0a2a2d7b9293c45f24a0c0a1bfe9aeaa7b2daae0ddc9d4c14f4f4e33\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.0, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 0, \"n\": 3, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "5cd2261117702806dcf8ade1c743f58cb7abac7b5a4f4729592e5c7c82deb356"
+  },
+  {
+   "n": 4,
+   "hora": 0,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.0,
+    "BC": 0.0
+   },
+   "anterior": "5cd2261117702806dcf8ade1c743f58cb7abac7b5a4f4729592e5c7c82deb356",
+   "texto": "{\"anterior\": \"5cd2261117702806dcf8ade1c743f58cb7abac7b5a4f4729592e5c7c82deb356\", \"conteudo\": {\"A\": 0.0, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 0, \"n\": 4, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "6614bc1e3399b4fcd1ab48533320d5c3156308f348b43704da01c5b2764f1a24"
+  },
+  {
+   "n": 5,
+   "hora": 0,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 0.0
+   },
+   "anterior": "6614bc1e3399b4fcd1ab48533320d5c3156308f348b43704da01c5b2764f1a24",
+   "texto": "{\"anterior\": \"6614bc1e3399b4fcd1ab48533320d5c3156308f348b43704da01c5b2764f1a24\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 0.0}, \"de\": \"planta\", \"hora\": 0, \"n\": 5, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "3bd933772280bef2136cebd88ecdf9f4cf899fa0eb20453b5c3c6c7f7cee9204"
+  },
+  {
+   "n": 6,
+   "hora": 0,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 0.0,
+    "h2_kg_h": 0.0
+   },
+   "anterior": "3bd933772280bef2136cebd88ecdf9f4cf899fa0eb20453b5c3c6c7f7cee9204",
+   "texto": "{\"anterior\": \"3bd933772280bef2136cebd88ecdf9f4cf899fa0eb20453b5c3c6c7f7cee9204\", \"conteudo\": {\"consumo_kw\": 0.0, \"h2_kg_h\": 0.0}, \"de\": \"planta\", \"hora\": 0, \"n\": 6, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "774d863867096c3940dc457973c5b42a941d64d1f27b76b4e06c922cb96c5784"
+  },
+  {
+   "n": 7,
+   "hora": 1,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 0.0
+   },
+   "anterior": "774d863867096c3940dc457973c5b42a941d64d1f27b76b4e06c922cb96c5784",
+   "texto": "{\"anterior\": \"774d863867096c3940dc457973c5b42a941d64d1f27b76b4e06c922cb96c5784\", \"conteudo\": {\"potencia_disponivel_kw\": 0.0}, \"de\": \"planta\", \"hora\": 1, \"n\": 7, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "95f1f6b419cb0a58a98c0431ba51a153086aa21db84f04fe87077f005c0d4c5e"
+  },
+  {
+   "n": 8,
+   "hora": 1,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.0,
+    "pedido_BC": 0.0,
+    "previsao_horas": 12
+   },
+   "anterior": "95f1f6b419cb0a58a98c0431ba51a153086aa21db84f04fe87077f005c0d4c5e",
+   "texto": "{\"anterior\": \"95f1f6b419cb0a58a98c0431ba51a153086aa21db84f04fe87077f005c0d4c5e\", \"conteudo\": {\"pedido_A\": 0.0, \"pedido_BC\": 0.0, \"previsao_horas\": 12}, \"de\": \"API\", \"hora\": 1, \"n\": 8, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "9598991637ce29777822253dff21445ae675658715b41bb535146d87b2fb36c3"
+  },
+  {
+   "n": 9,
+   "hora": 1,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.0,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "9598991637ce29777822253dff21445ae675658715b41bb535146d87b2fb36c3",
+   "texto": "{\"anterior\": \"9598991637ce29777822253dff21445ae675658715b41bb535146d87b2fb36c3\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.0, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 1, \"n\": 9, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "c42026e21ef596ab510a60c2d79242b6e258cf94293558cbaef33ef64feb873b"
+  },
+  {
+   "n": 10,
+   "hora": 1,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.0,
+    "BC": 0.0
+   },
+   "anterior": "c42026e21ef596ab510a60c2d79242b6e258cf94293558cbaef33ef64feb873b",
+   "texto": "{\"anterior\": \"c42026e21ef596ab510a60c2d79242b6e258cf94293558cbaef33ef64feb873b\", \"conteudo\": {\"A\": 0.0, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 1, \"n\": 10, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "beb94f4461c6eb2f54a1624439d7a68dba0084fbacbe37872da9b50dd1c432dc"
+  },
+  {
+   "n": 11,
+   "hora": 1,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 0.0
+   },
+   "anterior": "beb94f4461c6eb2f54a1624439d7a68dba0084fbacbe37872da9b50dd1c432dc",
+   "texto": "{\"anterior\": \"beb94f4461c6eb2f54a1624439d7a68dba0084fbacbe37872da9b50dd1c432dc\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 0.0}, \"de\": \"planta\", \"hora\": 1, \"n\": 11, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "a9cb30fe5f406a218063540ab6931646195c8402c76658067f5306cfe04dce55"
+  },
+  {
+   "n": 12,
+   "hora": 1,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 0.0,
+    "h2_kg_h": 0.0
+   },
+   "anterior": "a9cb30fe5f406a218063540ab6931646195c8402c76658067f5306cfe04dce55",
+   "texto": "{\"anterior\": \"a9cb30fe5f406a218063540ab6931646195c8402c76658067f5306cfe04dce55\", \"conteudo\": {\"consumo_kw\": 0.0, \"h2_kg_h\": 0.0}, \"de\": \"planta\", \"hora\": 1, \"n\": 12, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "5448199c3c93009e144d6f86f133ae477733f5347f7676273c38fe7c899995a1"
+  },
+  {
+   "n": 13,
+   "hora": 2,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 0.0
+   },
+   "anterior": "5448199c3c93009e144d6f86f133ae477733f5347f7676273c38fe7c899995a1",
+   "texto": "{\"anterior\": \"5448199c3c93009e144d6f86f133ae477733f5347f7676273c38fe7c899995a1\", \"conteudo\": {\"potencia_disponivel_kw\": 0.0}, \"de\": \"planta\", \"hora\": 2, \"n\": 13, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "fc18ac16815f41df0766b7e842f461a3a71e16cefe9687277f9c163aa769977f"
+  },
+  {
+   "n": 14,
+   "hora": 2,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.0,
+    "pedido_BC": 0.0,
+    "previsao_horas": 12
+   },
+   "anterior": "fc18ac16815f41df0766b7e842f461a3a71e16cefe9687277f9c163aa769977f",
+   "texto": "{\"anterior\": \"fc18ac16815f41df0766b7e842f461a3a71e16cefe9687277f9c163aa769977f\", \"conteudo\": {\"pedido_A\": 0.0, \"pedido_BC\": 0.0, \"previsao_horas\": 12}, \"de\": \"API\", \"hora\": 2, \"n\": 14, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "bb319a3807ab3aa8cc1a3b0a84aa58958a988e7ddfe941e3a1ee88b63a310c51"
+  },
+  {
+   "n": 15,
+   "hora": 2,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.0,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "bb319a3807ab3aa8cc1a3b0a84aa58958a988e7ddfe941e3a1ee88b63a310c51",
+   "texto": "{\"anterior\": \"bb319a3807ab3aa8cc1a3b0a84aa58958a988e7ddfe941e3a1ee88b63a310c51\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.0, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 2, \"n\": 15, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "3567004e50d315d7dbe17e17c2f3f7a9e3263f131bdd1d34f4445acae1984da2"
+  },
+  {
+   "n": 16,
+   "hora": 2,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.0,
+    "BC": 0.0
+   },
+   "anterior": "3567004e50d315d7dbe17e17c2f3f7a9e3263f131bdd1d34f4445acae1984da2",
+   "texto": "{\"anterior\": \"3567004e50d315d7dbe17e17c2f3f7a9e3263f131bdd1d34f4445acae1984da2\", \"conteudo\": {\"A\": 0.0, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 2, \"n\": 16, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "9532f04859d9f4e1dc895db0fc2aa3aa5b83e8675e9738f9b652cd31c25930f4"
+  },
+  {
+   "n": 17,
+   "hora": 2,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 0.0
+   },
+   "anterior": "9532f04859d9f4e1dc895db0fc2aa3aa5b83e8675e9738f9b652cd31c25930f4",
+   "texto": "{\"anterior\": \"9532f04859d9f4e1dc895db0fc2aa3aa5b83e8675e9738f9b652cd31c25930f4\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 0.0}, \"de\": \"planta\", \"hora\": 2, \"n\": 17, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "0c61be6e86e3781fb47ddadc0554240367bc1a901a6ba8ab87f5c20c33789c7e"
+  },
+  {
+   "n": 18,
+   "hora": 2,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 0.0,
+    "h2_kg_h": 0.0
+   },
+   "anterior": "0c61be6e86e3781fb47ddadc0554240367bc1a901a6ba8ab87f5c20c33789c7e",
+   "texto": "{\"anterior\": \"0c61be6e86e3781fb47ddadc0554240367bc1a901a6ba8ab87f5c20c33789c7e\", \"conteudo\": {\"consumo_kw\": 0.0, \"h2_kg_h\": 0.0}, \"de\": \"planta\", \"hora\": 2, \"n\": 18, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "fa92d4f7abaf0c2a226b93c101860895f02a2f6899ce558c59d791ed6bfbfb53"
+  },
+  {
+   "n": 19,
+   "hora": 3,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 0.0
+   },
+   "anterior": "fa92d4f7abaf0c2a226b93c101860895f02a2f6899ce558c59d791ed6bfbfb53",
+   "texto": "{\"anterior\": \"fa92d4f7abaf0c2a226b93c101860895f02a2f6899ce558c59d791ed6bfbfb53\", \"conteudo\": {\"potencia_disponivel_kw\": 0.0}, \"de\": \"planta\", \"hora\": 3, \"n\": 19, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "a48f04eaf5c8635e3acabc5f015bb2d72980b4f6cc86906df986353134e83bf6"
+  },
+  {
+   "n": 20,
+   "hora": 3,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.0,
+    "pedido_BC": 0.0,
+    "previsao_horas": 12
+   },
+   "anterior": "a48f04eaf5c8635e3acabc5f015bb2d72980b4f6cc86906df986353134e83bf6",
+   "texto": "{\"anterior\": \"a48f04eaf5c8635e3acabc5f015bb2d72980b4f6cc86906df986353134e83bf6\", \"conteudo\": {\"pedido_A\": 0.0, \"pedido_BC\": 0.0, \"previsao_horas\": 12}, \"de\": \"API\", \"hora\": 3, \"n\": 20, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "ea12b5f5afa6ae57e816ed490d28a08166699ad64d07c47b57f83a7776832a9e"
+  },
+  {
+   "n": 21,
+   "hora": 3,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.0,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "ea12b5f5afa6ae57e816ed490d28a08166699ad64d07c47b57f83a7776832a9e",
+   "texto": "{\"anterior\": \"ea12b5f5afa6ae57e816ed490d28a08166699ad64d07c47b57f83a7776832a9e\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.0, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 3, \"n\": 21, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "fdad4ce58b4a4d128a54a3c5e1bae3b956149e7fd7bfcd0b25f2d3b2dc38f416"
+  },
+  {
+   "n": 22,
+   "hora": 3,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.0,
+    "BC": 0.0
+   },
+   "anterior": "fdad4ce58b4a4d128a54a3c5e1bae3b956149e7fd7bfcd0b25f2d3b2dc38f416",
+   "texto": "{\"anterior\": \"fdad4ce58b4a4d128a54a3c5e1bae3b956149e7fd7bfcd0b25f2d3b2dc38f416\", \"conteudo\": {\"A\": 0.0, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 3, \"n\": 22, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "0f4345c5dd9c60248d46475892d05441c13cd0c587c97a6d8ba0a00bdb455b63"
+  },
+  {
+   "n": 23,
+   "hora": 3,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 0.0
+   },
+   "anterior": "0f4345c5dd9c60248d46475892d05441c13cd0c587c97a6d8ba0a00bdb455b63",
+   "texto": "{\"anterior\": \"0f4345c5dd9c60248d46475892d05441c13cd0c587c97a6d8ba0a00bdb455b63\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 0.0}, \"de\": \"planta\", \"hora\": 3, \"n\": 23, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "9228c1376de0cd006333407d9b19cd3d5f9aa72fb487e5623b755230a770cac9"
+  },
+  {
+   "n": 24,
+   "hora": 3,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 0.0,
+    "h2_kg_h": 0.0
+   },
+   "anterior": "9228c1376de0cd006333407d9b19cd3d5f9aa72fb487e5623b755230a770cac9",
+   "texto": "{\"anterior\": \"9228c1376de0cd006333407d9b19cd3d5f9aa72fb487e5623b755230a770cac9\", \"conteudo\": {\"consumo_kw\": 0.0, \"h2_kg_h\": 0.0}, \"de\": \"planta\", \"hora\": 3, \"n\": 24, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "3adef85c9023277279f2634d32fc3bee230038947015fd1b18159912a092eb8b"
+  },
+  {
+   "n": 25,
+   "hora": 4,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 0.0
+   },
+   "anterior": "3adef85c9023277279f2634d32fc3bee230038947015fd1b18159912a092eb8b",
+   "texto": "{\"anterior\": \"3adef85c9023277279f2634d32fc3bee230038947015fd1b18159912a092eb8b\", \"conteudo\": {\"potencia_disponivel_kw\": 0.0}, \"de\": \"planta\", \"hora\": 4, \"n\": 25, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "dfd95ddad94f8055a2761853caaeca7e7a02e2f47125a2ddeee9b4ebe2b6f1d4"
+  },
+  {
+   "n": 26,
+   "hora": 4,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.0,
+    "pedido_BC": 0.0,
+    "previsao_horas": 12
+   },
+   "anterior": "dfd95ddad94f8055a2761853caaeca7e7a02e2f47125a2ddeee9b4ebe2b6f1d4",
+   "texto": "{\"anterior\": \"dfd95ddad94f8055a2761853caaeca7e7a02e2f47125a2ddeee9b4ebe2b6f1d4\", \"conteudo\": {\"pedido_A\": 0.0, \"pedido_BC\": 0.0, \"previsao_horas\": 12}, \"de\": \"API\", \"hora\": 4, \"n\": 26, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "47735918591ae714f79ab705e6d76aac882b82ad1e9561cc4fbe917763b3c646"
+  },
+  {
+   "n": 27,
+   "hora": 4,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.0,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "47735918591ae714f79ab705e6d76aac882b82ad1e9561cc4fbe917763b3c646",
+   "texto": "{\"anterior\": \"47735918591ae714f79ab705e6d76aac882b82ad1e9561cc4fbe917763b3c646\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.0, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 4, \"n\": 27, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "3629e11a97cdebd8afe5ab7943b8a61ae776765905affcc3f147a747986d94a7"
+  },
+  {
+   "n": 28,
+   "hora": 4,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.0,
+    "BC": 0.0
+   },
+   "anterior": "3629e11a97cdebd8afe5ab7943b8a61ae776765905affcc3f147a747986d94a7",
+   "texto": "{\"anterior\": \"3629e11a97cdebd8afe5ab7943b8a61ae776765905affcc3f147a747986d94a7\", \"conteudo\": {\"A\": 0.0, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 4, \"n\": 28, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "c0497c104645892bd041087eadcbf7fcadd43025ef90838e27fbcbb3f7760b02"
+  },
+  {
+   "n": 29,
+   "hora": 4,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 0.0
+   },
+   "anterior": "c0497c104645892bd041087eadcbf7fcadd43025ef90838e27fbcbb3f7760b02",
+   "texto": "{\"anterior\": \"c0497c104645892bd041087eadcbf7fcadd43025ef90838e27fbcbb3f7760b02\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 0.0}, \"de\": \"planta\", \"hora\": 4, \"n\": 29, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "aef758440114388b5595a49371ed3e5937d096c29d8d851703359df3da5b4262"
+  },
+  {
+   "n": 30,
+   "hora": 4,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 0.0,
+    "h2_kg_h": 0.0
+   },
+   "anterior": "aef758440114388b5595a49371ed3e5937d096c29d8d851703359df3da5b4262",
+   "texto": "{\"anterior\": \"aef758440114388b5595a49371ed3e5937d096c29d8d851703359df3da5b4262\", \"conteudo\": {\"consumo_kw\": 0.0, \"h2_kg_h\": 0.0}, \"de\": \"planta\", \"hora\": 4, \"n\": 30, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "160dfe3b53f44be86cf49aa09d8ca7c421188259ce85d9bb211b922aa4cbd6ff"
+  },
+  {
+   "n": 31,
+   "hora": 5,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 0.0
+   },
+   "anterior": "160dfe3b53f44be86cf49aa09d8ca7c421188259ce85d9bb211b922aa4cbd6ff",
+   "texto": "{\"anterior\": \"160dfe3b53f44be86cf49aa09d8ca7c421188259ce85d9bb211b922aa4cbd6ff\", \"conteudo\": {\"potencia_disponivel_kw\": 0.0}, \"de\": \"planta\", \"hora\": 5, \"n\": 31, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "502501dd161480e24c784747d2f203b5d970644db4c1fd67aa8ae458dbedba64"
+  },
+  {
+   "n": 32,
+   "hora": 5,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.0,
+    "pedido_BC": 0.0,
+    "previsao_horas": 12
+   },
+   "anterior": "502501dd161480e24c784747d2f203b5d970644db4c1fd67aa8ae458dbedba64",
+   "texto": "{\"anterior\": \"502501dd161480e24c784747d2f203b5d970644db4c1fd67aa8ae458dbedba64\", \"conteudo\": {\"pedido_A\": 0.0, \"pedido_BC\": 0.0, \"previsao_horas\": 12}, \"de\": \"API\", \"hora\": 5, \"n\": 32, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "8d3a5a99d825d6cf850c833330194b659578381ce2f4c73f0f218bff7ef34d94"
+  },
+  {
+   "n": 33,
+   "hora": 5,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.0,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "8d3a5a99d825d6cf850c833330194b659578381ce2f4c73f0f218bff7ef34d94",
+   "texto": "{\"anterior\": \"8d3a5a99d825d6cf850c833330194b659578381ce2f4c73f0f218bff7ef34d94\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.0, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 5, \"n\": 33, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "2fae3be02441ee9b7438f7fe2f5fa4f562b8c179a8181f92696dea1631ac5863"
+  },
+  {
+   "n": 34,
+   "hora": 5,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.0,
+    "BC": 0.0
+   },
+   "anterior": "2fae3be02441ee9b7438f7fe2f5fa4f562b8c179a8181f92696dea1631ac5863",
+   "texto": "{\"anterior\": \"2fae3be02441ee9b7438f7fe2f5fa4f562b8c179a8181f92696dea1631ac5863\", \"conteudo\": {\"A\": 0.0, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 5, \"n\": 34, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "ed5f3ff5722d8575fd0a5bf06eb24929894b013bb8562a9d9743497db8b6b643"
+  },
+  {
+   "n": 35,
+   "hora": 5,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 0.0
+   },
+   "anterior": "ed5f3ff5722d8575fd0a5bf06eb24929894b013bb8562a9d9743497db8b6b643",
+   "texto": "{\"anterior\": \"ed5f3ff5722d8575fd0a5bf06eb24929894b013bb8562a9d9743497db8b6b643\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 0.0}, \"de\": \"planta\", \"hora\": 5, \"n\": 35, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "b0871f757819e78106910ac15a50c87bec4daf18cb486f384a9224460ab660ea"
+  },
+  {
+   "n": 36,
+   "hora": 5,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 0.0,
+    "h2_kg_h": 0.0
+   },
+   "anterior": "b0871f757819e78106910ac15a50c87bec4daf18cb486f384a9224460ab660ea",
+   "texto": "{\"anterior\": \"b0871f757819e78106910ac15a50c87bec4daf18cb486f384a9224460ab660ea\", \"conteudo\": {\"consumo_kw\": 0.0, \"h2_kg_h\": 0.0}, \"de\": \"planta\", \"hora\": 5, \"n\": 36, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "e7d8f1e8ff94b3d62d006d1344eb59c364c7332d6dc87c784080649280053df0"
+  },
+  {
+   "n": 37,
+   "hora": 6,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 6.8
+   },
+   "anterior": "e7d8f1e8ff94b3d62d006d1344eb59c364c7332d6dc87c784080649280053df0",
+   "texto": "{\"anterior\": \"e7d8f1e8ff94b3d62d006d1344eb59c364c7332d6dc87c784080649280053df0\", \"conteudo\": {\"potencia_disponivel_kw\": 6.8}, \"de\": \"planta\", \"hora\": 6, \"n\": 37, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "6e2fa110442929b611e10bf8cfd5a357a77dfca8c8d4b606a921c0547c10ab0e"
+  },
+  {
+   "n": 38,
+   "hora": 6,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.0,
+    "pedido_BC": 0.0,
+    "previsao_horas": 12
+   },
+   "anterior": "6e2fa110442929b611e10bf8cfd5a357a77dfca8c8d4b606a921c0547c10ab0e",
+   "texto": "{\"anterior\": \"6e2fa110442929b611e10bf8cfd5a357a77dfca8c8d4b606a921c0547c10ab0e\", \"conteudo\": {\"pedido_A\": 0.0, \"pedido_BC\": 0.0, \"previsao_horas\": 12}, \"de\": \"API\", \"hora\": 6, \"n\": 38, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "c8d007fdf3927eb9b9b30671d6326d56d2d78c0d44145ca69c242160fd74b728"
+  },
+  {
+   "n": 39,
+   "hora": 6,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.0,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "c8d007fdf3927eb9b9b30671d6326d56d2d78c0d44145ca69c242160fd74b728",
+   "texto": "{\"anterior\": \"c8d007fdf3927eb9b9b30671d6326d56d2d78c0d44145ca69c242160fd74b728\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.0, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 6, \"n\": 39, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "98cdcc5ce980554f1b9ca435b632b36a4317ad3e1bfc2b14261cc889e57e66a6"
+  },
+  {
+   "n": 40,
+   "hora": 6,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.0,
+    "BC": 0.0
+   },
+   "anterior": "98cdcc5ce980554f1b9ca435b632b36a4317ad3e1bfc2b14261cc889e57e66a6",
+   "texto": "{\"anterior\": \"98cdcc5ce980554f1b9ca435b632b36a4317ad3e1bfc2b14261cc889e57e66a6\", \"conteudo\": {\"A\": 0.0, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 6, \"n\": 40, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "cc8a9740613d44688c8e0f1b184c927bdb0657cfe2542bf2c35a3abeb7350aeb"
+  },
+  {
+   "n": 41,
+   "hora": 6,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 6.8
+   },
+   "anterior": "cc8a9740613d44688c8e0f1b184c927bdb0657cfe2542bf2c35a3abeb7350aeb",
+   "texto": "{\"anterior\": \"cc8a9740613d44688c8e0f1b184c927bdb0657cfe2542bf2c35a3abeb7350aeb\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 6.8}, \"de\": \"planta\", \"hora\": 6, \"n\": 41, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "e759603a59ff605d5ed3f8fa5883e0d2369e52a028e2ec9faa8b099a0833e6b4"
+  },
+  {
+   "n": 42,
+   "hora": 6,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 0.0,
+    "h2_kg_h": 0.0
+   },
+   "anterior": "e759603a59ff605d5ed3f8fa5883e0d2369e52a028e2ec9faa8b099a0833e6b4",
+   "texto": "{\"anterior\": \"e759603a59ff605d5ed3f8fa5883e0d2369e52a028e2ec9faa8b099a0833e6b4\", \"conteudo\": {\"consumo_kw\": 0.0, \"h2_kg_h\": 0.0}, \"de\": \"planta\", \"hora\": 6, \"n\": 42, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "cf0f651a55fe6d42376b22adf9291995a4ce41ec9c9fecff9dc7c55cbab55ead"
+  },
+  {
+   "n": 43,
+   "hora": 7,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 90.6
+   },
+   "anterior": "cf0f651a55fe6d42376b22adf9291995a4ce41ec9c9fecff9dc7c55cbab55ead",
+   "texto": "{\"anterior\": \"cf0f651a55fe6d42376b22adf9291995a4ce41ec9c9fecff9dc7c55cbab55ead\", \"conteudo\": {\"potencia_disponivel_kw\": 90.6}, \"de\": \"planta\", \"hora\": 7, \"n\": 43, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "7df515a3315e2018d1e842e33227073464ce9c833cca6db56555f47a128eca0e"
+  },
+  {
+   "n": 44,
+   "hora": 7,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.0,
+    "pedido_BC": 0.0,
+    "previsao_horas": 12
+   },
+   "anterior": "7df515a3315e2018d1e842e33227073464ce9c833cca6db56555f47a128eca0e",
+   "texto": "{\"anterior\": \"7df515a3315e2018d1e842e33227073464ce9c833cca6db56555f47a128eca0e\", \"conteudo\": {\"pedido_A\": 0.0, \"pedido_BC\": 0.0, \"previsao_horas\": 12}, \"de\": \"API\", \"hora\": 7, \"n\": 44, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "eb5e5e4e25f0a7bb826cd69373d8e63bdeb114efac92e0ed3d7d89f7182cbb14"
+  },
+  {
+   "n": 45,
+   "hora": 7,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.0,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "eb5e5e4e25f0a7bb826cd69373d8e63bdeb114efac92e0ed3d7d89f7182cbb14",
+   "texto": "{\"anterior\": \"eb5e5e4e25f0a7bb826cd69373d8e63bdeb114efac92e0ed3d7d89f7182cbb14\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.0, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 7, \"n\": 45, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "e22a48d058646761ff2ffdb06d46e95c106c4705212074b0e9d85c32f91d0914"
+  },
+  {
+   "n": 46,
+   "hora": 7,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.0,
+    "BC": 0.0
+   },
+   "anterior": "e22a48d058646761ff2ffdb06d46e95c106c4705212074b0e9d85c32f91d0914",
+   "texto": "{\"anterior\": \"e22a48d058646761ff2ffdb06d46e95c106c4705212074b0e9d85c32f91d0914\", \"conteudo\": {\"A\": 0.0, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 7, \"n\": 46, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "71e539a48a1fc0720e3f98144a4456a612b61fc6419c67a9ea166135cffc44db"
+  },
+  {
+   "n": 47,
+   "hora": 7,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 90.6
+   },
+   "anterior": "71e539a48a1fc0720e3f98144a4456a612b61fc6419c67a9ea166135cffc44db",
+   "texto": "{\"anterior\": \"71e539a48a1fc0720e3f98144a4456a612b61fc6419c67a9ea166135cffc44db\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 90.6}, \"de\": \"planta\", \"hora\": 7, \"n\": 47, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "c3048c87e8aed631412be857b7f0be4f877e1ea71b6c9a3eafa4536d4c18df8a"
+  },
+  {
+   "n": 48,
+   "hora": 7,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 0.0,
+    "h2_kg_h": 0.0
+   },
+   "anterior": "c3048c87e8aed631412be857b7f0be4f877e1ea71b6c9a3eafa4536d4c18df8a",
+   "texto": "{\"anterior\": \"c3048c87e8aed631412be857b7f0be4f877e1ea71b6c9a3eafa4536d4c18df8a\", \"conteudo\": {\"consumo_kw\": 0.0, \"h2_kg_h\": 0.0}, \"de\": \"planta\", \"hora\": 7, \"n\": 48, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "32748886e4fb04895ecda6628b1e10bf2bc20e0434b649061e3226b8b9704bbe"
+  },
+  {
+   "n": 49,
+   "hora": 8,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 142.6
+   },
+   "anterior": "32748886e4fb04895ecda6628b1e10bf2bc20e0434b649061e3226b8b9704bbe",
+   "texto": "{\"anterior\": \"32748886e4fb04895ecda6628b1e10bf2bc20e0434b649061e3226b8b9704bbe\", \"conteudo\": {\"potencia_disponivel_kw\": 142.6}, \"de\": \"planta\", \"hora\": 8, \"n\": 49, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "1114fecdde8bffbe7b460a8375d1fb5cbbbdf06180c2368cd5ee00a2949953d7"
+  },
+  {
+   "n": 50,
+   "hora": 8,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.15,
+    "pedido_BC": 0.0,
+    "previsao_horas": 12
+   },
+   "anterior": "1114fecdde8bffbe7b460a8375d1fb5cbbbdf06180c2368cd5ee00a2949953d7",
+   "texto": "{\"anterior\": \"1114fecdde8bffbe7b460a8375d1fb5cbbbdf06180c2368cd5ee00a2949953d7\", \"conteudo\": {\"pedido_A\": 0.15, \"pedido_BC\": 0.0, \"previsao_horas\": 12}, \"de\": \"API\", \"hora\": 8, \"n\": 50, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "15b591b895e38d585f3e7a7552ddf245d5a73c6c3f03fe7dde4fdffb4c99ada9"
+  },
+  {
+   "n": 51,
+   "hora": 8,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.15,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "15b591b895e38d585f3e7a7552ddf245d5a73c6c3f03fe7dde4fdffb4c99ada9",
+   "texto": "{\"anterior\": \"15b591b895e38d585f3e7a7552ddf245d5a73c6c3f03fe7dde4fdffb4c99ada9\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.15, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 8, \"n\": 51, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "9a4514954334e04dddf3f2d87b12f3a7fb6e8dd92d1c28dc3fecc3daf9006731"
+  },
+  {
+   "n": 52,
+   "hora": 8,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.15,
+    "BC": 0.0
+   },
+   "anterior": "9a4514954334e04dddf3f2d87b12f3a7fb6e8dd92d1c28dc3fecc3daf9006731",
+   "texto": "{\"anterior\": \"9a4514954334e04dddf3f2d87b12f3a7fb6e8dd92d1c28dc3fecc3daf9006731\", \"conteudo\": {\"A\": 0.15, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 8, \"n\": 52, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "888e42704f3d707f34fd7ff0b0c8b3eca090542676d3f2b57263859c6566138a"
+  },
+  {
+   "n": 53,
+   "hora": 8,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 142.6
+   },
+   "anterior": "888e42704f3d707f34fd7ff0b0c8b3eca090542676d3f2b57263859c6566138a",
+   "texto": "{\"anterior\": \"888e42704f3d707f34fd7ff0b0c8b3eca090542676d3f2b57263859c6566138a\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 142.6}, \"de\": \"planta\", \"hora\": 8, \"n\": 53, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "e3f23f3b2937274e9787e8c3fd9499658e2c7c21988313c0989e955a04276577"
+  },
+  {
+   "n": 54,
+   "hora": 8,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 138.99,
+    "h2_kg_h": 2.539
+   },
+   "anterior": "e3f23f3b2937274e9787e8c3fd9499658e2c7c21988313c0989e955a04276577",
+   "texto": "{\"anterior\": \"e3f23f3b2937274e9787e8c3fd9499658e2c7c21988313c0989e955a04276577\", \"conteudo\": {\"consumo_kw\": 138.99, \"h2_kg_h\": 2.539}, \"de\": \"planta\", \"hora\": 8, \"n\": 54, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "ffed50702bc5b5a6b75af340472d26028172657c6fefe81171689e8b948ae385"
+  },
+  {
+   "n": 55,
+   "hora": 9,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 201.5
+   },
+   "anterior": "ffed50702bc5b5a6b75af340472d26028172657c6fefe81171689e8b948ae385",
+   "texto": "{\"anterior\": \"ffed50702bc5b5a6b75af340472d26028172657c6fefe81171689e8b948ae385\", \"conteudo\": {\"potencia_disponivel_kw\": 201.5}, \"de\": \"planta\", \"hora\": 9, \"n\": 55, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "770d7af8768981697d6d7573eedd3466df9e71704d4608191ac1633051d6938b"
+  },
+  {
+   "n": 56,
+   "hora": 9,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.2,
+    "pedido_BC": 0.0,
+    "previsao_horas": 12
+   },
+   "anterior": "770d7af8768981697d6d7573eedd3466df9e71704d4608191ac1633051d6938b",
+   "texto": "{\"anterior\": \"770d7af8768981697d6d7573eedd3466df9e71704d4608191ac1633051d6938b\", \"conteudo\": {\"pedido_A\": 0.2, \"pedido_BC\": 0.0, \"previsao_horas\": 12}, \"de\": \"API\", \"hora\": 9, \"n\": 56, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "db110de180c21039195df85a42fb4e1544cea80cfb53da42b142cea56ab5adcb"
+  },
+  {
+   "n": 57,
+   "hora": 9,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.2,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "db110de180c21039195df85a42fb4e1544cea80cfb53da42b142cea56ab5adcb",
+   "texto": "{\"anterior\": \"db110de180c21039195df85a42fb4e1544cea80cfb53da42b142cea56ab5adcb\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.2, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 9, \"n\": 57, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "9bf21634343f1edf342600f16f576b05af5a217df87ff5906e331c9b07bd169e"
+  },
+  {
+   "n": 58,
+   "hora": 9,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.2,
+    "BC": 0.0
+   },
+   "anterior": "9bf21634343f1edf342600f16f576b05af5a217df87ff5906e331c9b07bd169e",
+   "texto": "{\"anterior\": \"9bf21634343f1edf342600f16f576b05af5a217df87ff5906e331c9b07bd169e\", \"conteudo\": {\"A\": 0.2, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 9, \"n\": 58, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "eefd96fb9c5a7adc565535a01e329b42eaec644078e97cd5301c431819c6749b"
+  },
+  {
+   "n": 59,
+   "hora": 9,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 201.5
+   },
+   "anterior": "eefd96fb9c5a7adc565535a01e329b42eaec644078e97cd5301c431819c6749b",
+   "texto": "{\"anterior\": \"eefd96fb9c5a7adc565535a01e329b42eaec644078e97cd5301c431819c6749b\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 201.5}, \"de\": \"planta\", \"hora\": 9, \"n\": 59, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "f4e9fee4b58ee1e000ae18dbe8fdd57b49896516fa967730d21b8af4472ad3d6"
+  },
+  {
+   "n": 60,
+   "hora": 9,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 187.64,
+    "h2_kg_h": 3.385
+   },
+   "anterior": "f4e9fee4b58ee1e000ae18dbe8fdd57b49896516fa967730d21b8af4472ad3d6",
+   "texto": "{\"anterior\": \"f4e9fee4b58ee1e000ae18dbe8fdd57b49896516fa967730d21b8af4472ad3d6\", \"conteudo\": {\"consumo_kw\": 187.64, \"h2_kg_h\": 3.385}, \"de\": \"planta\", \"hora\": 9, \"n\": 60, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "dae6ade5d5e8759604679eda6fb7d36049b218cf8fa85cf96b20d1a9c81563b8"
+  },
+  {
+   "n": 61,
+   "hora": 10,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 305.6
+   },
+   "anterior": "dae6ade5d5e8759604679eda6fb7d36049b218cf8fa85cf96b20d1a9c81563b8",
+   "texto": "{\"anterior\": \"dae6ade5d5e8759604679eda6fb7d36049b218cf8fa85cf96b20d1a9c81563b8\", \"conteudo\": {\"potencia_disponivel_kw\": 305.6}, \"de\": \"planta\", \"hora\": 10, \"n\": 61, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "4d1c01ed659c55414de4dede0ab7b6f4d3e4e5a3d37326fde5e88a4c51bf78cc"
+  },
+  {
+   "n": 62,
+   "hora": 10,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.3,
+    "pedido_BC": 0.0,
+    "previsao_horas": 12
+   },
+   "anterior": "4d1c01ed659c55414de4dede0ab7b6f4d3e4e5a3d37326fde5e88a4c51bf78cc",
+   "texto": "{\"anterior\": \"4d1c01ed659c55414de4dede0ab7b6f4d3e4e5a3d37326fde5e88a4c51bf78cc\", \"conteudo\": {\"pedido_A\": 0.3, \"pedido_BC\": 0.0, \"previsao_horas\": 12}, \"de\": \"API\", \"hora\": 10, \"n\": 62, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "574e4edf3b8be15598e01f183c48861f12e05e6d396c01ffa387c78104357e89"
+  },
+  {
+   "n": 63,
+   "hora": 10,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.3,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "574e4edf3b8be15598e01f183c48861f12e05e6d396c01ffa387c78104357e89",
+   "texto": "{\"anterior\": \"574e4edf3b8be15598e01f183c48861f12e05e6d396c01ffa387c78104357e89\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.3, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 10, \"n\": 63, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "fbf7fc1cfe3ef5856d2f9ab7e428cbf49402755eba0132363315d61dd4aa19d5"
+  },
+  {
+   "n": 64,
+   "hora": 10,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.3,
+    "BC": 0.0
+   },
+   "anterior": "fbf7fc1cfe3ef5856d2f9ab7e428cbf49402755eba0132363315d61dd4aa19d5",
+   "texto": "{\"anterior\": \"fbf7fc1cfe3ef5856d2f9ab7e428cbf49402755eba0132363315d61dd4aa19d5\", \"conteudo\": {\"A\": 0.3, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 10, \"n\": 64, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "2c711469a672f2d4df80914d5b16ef2ec2e6705e37ddbdfa056ce54028614a0e"
+  },
+  {
+   "n": 65,
+   "hora": 10,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 305.6
+   },
+   "anterior": "2c711469a672f2d4df80914d5b16ef2ec2e6705e37ddbdfa056ce54028614a0e",
+   "texto": "{\"anterior\": \"2c711469a672f2d4df80914d5b16ef2ec2e6705e37ddbdfa056ce54028614a0e\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 305.6}, \"de\": \"planta\", \"hora\": 10, \"n\": 65, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "9085abaa179572e56483f8c5a4c97ab00477d03304ded86690c1fce7fa6e1e33"
+  },
+  {
+   "n": 66,
+   "hora": 10,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 288.38,
+    "h2_kg_h": 5.077
+   },
+   "anterior": "9085abaa179572e56483f8c5a4c97ab00477d03304ded86690c1fce7fa6e1e33",
+   "texto": "{\"anterior\": \"9085abaa179572e56483f8c5a4c97ab00477d03304ded86690c1fce7fa6e1e33\", \"conteudo\": {\"consumo_kw\": 288.38, \"h2_kg_h\": 5.077}, \"de\": \"planta\", \"hora\": 10, \"n\": 66, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "9807ecfd09cc3adcb3dfd93c1c6e04b602e50e6554fe497db2aad254a9a2b305"
+  },
+  {
+   "n": 67,
+   "hora": 11,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 276.2
+   },
+   "anterior": "9807ecfd09cc3adcb3dfd93c1c6e04b602e50e6554fe497db2aad254a9a2b305",
+   "texto": "{\"anterior\": \"9807ecfd09cc3adcb3dfd93c1c6e04b602e50e6554fe497db2aad254a9a2b305\", \"conteudo\": {\"potencia_disponivel_kw\": 276.2}, \"de\": \"planta\", \"hora\": 11, \"n\": 67, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "003af6c233b44ba994e9a88cdfb218c94e28c39ab07be807bcc8fff5ccc53d0c"
+  },
+  {
+   "n": 68,
+   "hora": 11,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.25,
+    "pedido_BC": 0.0,
+    "previsao_horas": 12
+   },
+   "anterior": "003af6c233b44ba994e9a88cdfb218c94e28c39ab07be807bcc8fff5ccc53d0c",
+   "texto": "{\"anterior\": \"003af6c233b44ba994e9a88cdfb218c94e28c39ab07be807bcc8fff5ccc53d0c\", \"conteudo\": {\"pedido_A\": 0.25, \"pedido_BC\": 0.0, \"previsao_horas\": 12}, \"de\": \"API\", \"hora\": 11, \"n\": 68, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "0d5fbc66e1c43a7dadf448b243f23e66fbe42b41a028531bfd0afc045b8f942e"
+  },
+  {
+   "n": 69,
+   "hora": 11,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.25,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "0d5fbc66e1c43a7dadf448b243f23e66fbe42b41a028531bfd0afc045b8f942e",
+   "texto": "{\"anterior\": \"0d5fbc66e1c43a7dadf448b243f23e66fbe42b41a028531bfd0afc045b8f942e\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.25, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 11, \"n\": 69, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "c6cb652d8cdf16d3a0561980009fd8facaeb160868908e40f518f1f04c6b7e68"
+  },
+  {
+   "n": 70,
+   "hora": 11,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.25,
+    "BC": 0.0
+   },
+   "anterior": "c6cb652d8cdf16d3a0561980009fd8facaeb160868908e40f518f1f04c6b7e68",
+   "texto": "{\"anterior\": \"c6cb652d8cdf16d3a0561980009fd8facaeb160868908e40f518f1f04c6b7e68\", \"conteudo\": {\"A\": 0.25, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 11, \"n\": 70, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "35a253790e65280c466254238c3af1ac81216a7ccdf15e28a222e68da86c69d7"
+  },
+  {
+   "n": 71,
+   "hora": 11,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 276.2
+   },
+   "anterior": "35a253790e65280c466254238c3af1ac81216a7ccdf15e28a222e68da86c69d7",
+   "texto": "{\"anterior\": \"35a253790e65280c466254238c3af1ac81216a7ccdf15e28a222e68da86c69d7\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 276.2}, \"de\": \"planta\", \"hora\": 11, \"n\": 71, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "99160b9e05e69f44f9e874253c7fd65449350183bdcc10385536dd5569cf1d45"
+  },
+  {
+   "n": 72,
+   "hora": 11,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 237.43,
+    "h2_kg_h": 4.231
+   },
+   "anterior": "99160b9e05e69f44f9e874253c7fd65449350183bdcc10385536dd5569cf1d45",
+   "texto": "{\"anterior\": \"99160b9e05e69f44f9e874253c7fd65449350183bdcc10385536dd5569cf1d45\", \"conteudo\": {\"consumo_kw\": 237.43, \"h2_kg_h\": 4.231}, \"de\": \"planta\", \"hora\": 11, \"n\": 72, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "4dc15d748183dc0e62cc356cc5c19878eeca4fc015dc426b272b93f718fe4fec"
+  },
+  {
+   "n": 73,
+   "hora": 12,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 432.4
+   },
+   "anterior": "4dc15d748183dc0e62cc356cc5c19878eeca4fc015dc426b272b93f718fe4fec",
+   "texto": "{\"anterior\": \"4dc15d748183dc0e62cc356cc5c19878eeca4fc015dc426b272b93f718fe4fec\", \"conteudo\": {\"potencia_disponivel_kw\": 432.4}, \"de\": \"planta\", \"hora\": 12, \"n\": 73, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "8b8963016abc66a5a12f5c452d3860ff8a1dbfc037e22d894071123dd6e15a56"
+  },
+  {
+   "n": 74,
+   "hora": 12,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.4,
+    "pedido_BC": 0.0,
+    "previsao_horas": 11
+   },
+   "anterior": "8b8963016abc66a5a12f5c452d3860ff8a1dbfc037e22d894071123dd6e15a56",
+   "texto": "{\"anterior\": \"8b8963016abc66a5a12f5c452d3860ff8a1dbfc037e22d894071123dd6e15a56\", \"conteudo\": {\"pedido_A\": 0.4, \"pedido_BC\": 0.0, \"previsao_horas\": 11}, \"de\": \"API\", \"hora\": 12, \"n\": 74, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "2dd041a5f4d929e30af4005445ccc60e315ce88a9d801809c084878e2acd9b78"
+  },
+  {
+   "n": 75,
+   "hora": 12,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.4,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "2dd041a5f4d929e30af4005445ccc60e315ce88a9d801809c084878e2acd9b78",
+   "texto": "{\"anterior\": \"2dd041a5f4d929e30af4005445ccc60e315ce88a9d801809c084878e2acd9b78\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.4, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 12, \"n\": 75, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "9d745c9ed3a1e0813366aa4f1c84ab1813327f5d002dbab170bb497e046d753c"
+  },
+  {
+   "n": 76,
+   "hora": 12,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.4,
+    "BC": 0.0
+   },
+   "anterior": "9d745c9ed3a1e0813366aa4f1c84ab1813327f5d002dbab170bb497e046d753c",
+   "texto": "{\"anterior\": \"9d745c9ed3a1e0813366aa4f1c84ab1813327f5d002dbab170bb497e046d753c\", \"conteudo\": {\"A\": 0.4, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 12, \"n\": 76, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "27d380a5aedda5bcfb29adde848bb34d60422a785b5ba543252ec0e7e6251e62"
+  },
+  {
+   "n": 77,
+   "hora": 12,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 432.4
+   },
+   "anterior": "27d380a5aedda5bcfb29adde848bb34d60422a785b5ba543252ec0e7e6251e62",
+   "texto": "{\"anterior\": \"27d380a5aedda5bcfb29adde848bb34d60422a785b5ba543252ec0e7e6251e62\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 432.4}, \"de\": \"planta\", \"hora\": 12, \"n\": 77, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "72d1e7c912404998dbb1d7eedbc9579ddd28d5c59303e3afa786a9da1996e7ad"
+  },
+  {
+   "n": 78,
+   "hora": 12,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 393.74,
+    "h2_kg_h": 6.77
+   },
+   "anterior": "72d1e7c912404998dbb1d7eedbc9579ddd28d5c59303e3afa786a9da1996e7ad",
+   "texto": "{\"anterior\": \"72d1e7c912404998dbb1d7eedbc9579ddd28d5c59303e3afa786a9da1996e7ad\", \"conteudo\": {\"consumo_kw\": 393.74, \"h2_kg_h\": 6.77}, \"de\": \"planta\", \"hora\": 12, \"n\": 78, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "8e2d0ca5c073c14ffc39e7a1d49885822b693f24465c3a18e33a76e654621500"
+  },
+  {
+   "n": 79,
+   "hora": 13,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 398.5
+   },
+   "anterior": "8e2d0ca5c073c14ffc39e7a1d49885822b693f24465c3a18e33a76e654621500",
+   "texto": "{\"anterior\": \"8e2d0ca5c073c14ffc39e7a1d49885822b693f24465c3a18e33a76e654621500\", \"conteudo\": {\"potencia_disponivel_kw\": 398.5}, \"de\": \"planta\", \"hora\": 13, \"n\": 79, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "685f9a08848b4c0293aac490e7b1c42f9d9ce62c507f43f4e3bfad0a2d2838a8"
+  },
+  {
+   "n": 80,
+   "hora": 13,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.4,
+    "pedido_BC": 0.0,
+    "previsao_horas": 10
+   },
+   "anterior": "685f9a08848b4c0293aac490e7b1c42f9d9ce62c507f43f4e3bfad0a2d2838a8",
+   "texto": "{\"anterior\": \"685f9a08848b4c0293aac490e7b1c42f9d9ce62c507f43f4e3bfad0a2d2838a8\", \"conteudo\": {\"pedido_A\": 0.4, \"pedido_BC\": 0.0, \"previsao_horas\": 10}, \"de\": \"API\", \"hora\": 13, \"n\": 80, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "b2b59f302440362842fb67b50ab16561db325bad92ca9f4b2c273ef5bf4370f8"
+  },
+  {
+   "n": 81,
+   "hora": 13,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.4,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "b2b59f302440362842fb67b50ab16561db325bad92ca9f4b2c273ef5bf4370f8",
+   "texto": "{\"anterior\": \"b2b59f302440362842fb67b50ab16561db325bad92ca9f4b2c273ef5bf4370f8\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.4, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 13, \"n\": 81, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "07c323ea82ff80af7521c608f55a4f1957204868c8d31cf7d05feb12871d8478"
+  },
+  {
+   "n": 82,
+   "hora": 13,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.4,
+    "BC": 0.0
+   },
+   "anterior": "07c323ea82ff80af7521c608f55a4f1957204868c8d31cf7d05feb12871d8478",
+   "texto": "{\"anterior\": \"07c323ea82ff80af7521c608f55a4f1957204868c8d31cf7d05feb12871d8478\", \"conteudo\": {\"A\": 0.4, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 13, \"n\": 82, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "f5b2a079ecaefd820e32d3e1f73ef2db7b6d65271fd449738df35146954e7971"
+  },
+  {
+   "n": 83,
+   "hora": 13,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 398.5
+   },
+   "anterior": "f5b2a079ecaefd820e32d3e1f73ef2db7b6d65271fd449738df35146954e7971",
+   "texto": "{\"anterior\": \"f5b2a079ecaefd820e32d3e1f73ef2db7b6d65271fd449738df35146954e7971\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 398.5}, \"de\": \"planta\", \"hora\": 13, \"n\": 83, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "6c110a9f852e13254068f4e61f80552b5e799eaeb3fda2fdc267c0721206ad87"
+  },
+  {
+   "n": 84,
+   "hora": 13,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 393.74,
+    "h2_kg_h": 6.77
+   },
+   "anterior": "6c110a9f852e13254068f4e61f80552b5e799eaeb3fda2fdc267c0721206ad87",
+   "texto": "{\"anterior\": \"6c110a9f852e13254068f4e61f80552b5e799eaeb3fda2fdc267c0721206ad87\", \"conteudo\": {\"consumo_kw\": 393.74, \"h2_kg_h\": 6.77}, \"de\": \"planta\", \"hora\": 13, \"n\": 84, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "782936af684ac194f3455588e5863af7478bff6c10b08988f76140c0b43dbfe8"
+  },
+  {
+   "n": 85,
+   "hora": 14,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 371.3
+   },
+   "anterior": "782936af684ac194f3455588e5863af7478bff6c10b08988f76140c0b43dbfe8",
+   "texto": "{\"anterior\": \"782936af684ac194f3455588e5863af7478bff6c10b08988f76140c0b43dbfe8\", \"conteudo\": {\"potencia_disponivel_kw\": 371.3}, \"de\": \"planta\", \"hora\": 14, \"n\": 85, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "a9cfa0638ddc904eddd5a9697e02b8b10ba46933f804ac000d12a6df1ac8722b"
+  },
+  {
+   "n": 86,
+   "hora": 14,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.35,
+    "pedido_BC": 0.0,
+    "previsao_horas": 9
+   },
+   "anterior": "a9cfa0638ddc904eddd5a9697e02b8b10ba46933f804ac000d12a6df1ac8722b",
+   "texto": "{\"anterior\": \"a9cfa0638ddc904eddd5a9697e02b8b10ba46933f804ac000d12a6df1ac8722b\", \"conteudo\": {\"pedido_A\": 0.35, \"pedido_BC\": 0.0, \"previsao_horas\": 9}, \"de\": \"API\", \"hora\": 14, \"n\": 86, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "9675a49ae4fd97cb59940e1fd64ee6562655d28080a8cf36151acdbd996b5d96"
+  },
+  {
+   "n": 87,
+   "hora": 14,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.35,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "9675a49ae4fd97cb59940e1fd64ee6562655d28080a8cf36151acdbd996b5d96",
+   "texto": "{\"anterior\": \"9675a49ae4fd97cb59940e1fd64ee6562655d28080a8cf36151acdbd996b5d96\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.35, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 14, \"n\": 87, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "1aad866324647702f38804036c4e555f7c00fc854e2d93f0a8c37b206048dc06"
+  },
+  {
+   "n": 88,
+   "hora": 14,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.35,
+    "BC": 0.0
+   },
+   "anterior": "1aad866324647702f38804036c4e555f7c00fc854e2d93f0a8c37b206048dc06",
+   "texto": "{\"anterior\": \"1aad866324647702f38804036c4e555f7c00fc854e2d93f0a8c37b206048dc06\", \"conteudo\": {\"A\": 0.35, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 14, \"n\": 88, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "0e92e4f93ae0fb208c79214f4f728176cdcacf2c437c5e79f9aabd9556e8d286"
+  },
+  {
+   "n": 89,
+   "hora": 14,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 371.3
+   },
+   "anterior": "0e92e4f93ae0fb208c79214f4f728176cdcacf2c437c5e79f9aabd9556e8d286",
+   "texto": "{\"anterior\": \"0e92e4f93ae0fb208c79214f4f728176cdcacf2c437c5e79f9aabd9556e8d286\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 371.3}, \"de\": \"planta\", \"hora\": 14, \"n\": 89, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "60e72041c1464387299392fad91f68e179a5ba7efb97ea8cd0aad751ca4d4078"
+  },
+  {
+   "n": 90,
+   "hora": 14,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 340.48,
+    "h2_kg_h": 5.924
+   },
+   "anterior": "60e72041c1464387299392fad91f68e179a5ba7efb97ea8cd0aad751ca4d4078",
+   "texto": "{\"anterior\": \"60e72041c1464387299392fad91f68e179a5ba7efb97ea8cd0aad751ca4d4078\", \"conteudo\": {\"consumo_kw\": 340.48, \"h2_kg_h\": 5.924}, \"de\": \"planta\", \"hora\": 14, \"n\": 90, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "c71492c37bde99fb9cc1b33819352b9f103b25b160bb69b6e7c3fd42897e1dce"
+  },
+  {
+   "n": 91,
+   "hora": 15,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 457.3
+   },
+   "anterior": "c71492c37bde99fb9cc1b33819352b9f103b25b160bb69b6e7c3fd42897e1dce",
+   "texto": "{\"anterior\": \"c71492c37bde99fb9cc1b33819352b9f103b25b160bb69b6e7c3fd42897e1dce\", \"conteudo\": {\"potencia_disponivel_kw\": 457.3}, \"de\": \"planta\", \"hora\": 15, \"n\": 91, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "81ce23002955be20d50e752c0e23841308348ccd1cc9b500f40ce9ce22b65e84"
+  },
+  {
+   "n": 92,
+   "hora": 15,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.45,
+    "pedido_BC": 0.0,
+    "previsao_horas": 8
+   },
+   "anterior": "81ce23002955be20d50e752c0e23841308348ccd1cc9b500f40ce9ce22b65e84",
+   "texto": "{\"anterior\": \"81ce23002955be20d50e752c0e23841308348ccd1cc9b500f40ce9ce22b65e84\", \"conteudo\": {\"pedido_A\": 0.45, \"pedido_BC\": 0.0, \"previsao_horas\": 8}, \"de\": \"API\", \"hora\": 15, \"n\": 92, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "17eedff02812f5b4c2fa34490c266a802700ff4e72e9b457503cb0098c53da59"
+  },
+  {
+   "n": 93,
+   "hora": 15,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.45,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "17eedff02812f5b4c2fa34490c266a802700ff4e72e9b457503cb0098c53da59",
+   "texto": "{\"anterior\": \"17eedff02812f5b4c2fa34490c266a802700ff4e72e9b457503cb0098c53da59\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.45, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 15, \"n\": 93, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "5318083e28646436a2b86b7a38b9fc1dbee440d6b339189d312cd5ec5b764ca4"
+  },
+  {
+   "n": 94,
+   "hora": 15,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.45,
+    "BC": 0.0
+   },
+   "anterior": "5318083e28646436a2b86b7a38b9fc1dbee440d6b339189d312cd5ec5b764ca4",
+   "texto": "{\"anterior\": \"5318083e28646436a2b86b7a38b9fc1dbee440d6b339189d312cd5ec5b764ca4\", \"conteudo\": {\"A\": 0.45, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 15, \"n\": 94, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "ddcd8135f2e446f767165cf22c9597f91f27f526fb1640b77d1f5fdc48d0009a"
+  },
+  {
+   "n": 95,
+   "hora": 15,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 457.3
+   },
+   "anterior": "ddcd8135f2e446f767165cf22c9597f91f27f526fb1640b77d1f5fdc48d0009a",
+   "texto": "{\"anterior\": \"ddcd8135f2e446f767165cf22c9597f91f27f526fb1640b77d1f5fdc48d0009a\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 457.3}, \"de\": \"planta\", \"hora\": 15, \"n\": 95, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "68ed88f3435090a6e2e5c4068c09c5802943d4ea5e1976d2d1005ed7db61b800"
+  },
+  {
+   "n": 96,
+   "hora": 15,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 448.15,
+    "h2_kg_h": 7.616
+   },
+   "anterior": "68ed88f3435090a6e2e5c4068c09c5802943d4ea5e1976d2d1005ed7db61b800",
+   "texto": "{\"anterior\": \"68ed88f3435090a6e2e5c4068c09c5802943d4ea5e1976d2d1005ed7db61b800\", \"conteudo\": {\"consumo_kw\": 448.15, \"h2_kg_h\": 7.616}, \"de\": \"planta\", \"hora\": 15, \"n\": 96, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "413e0d7cf059710147e30183d8c233eb3e264fde4024422626732f7014260eb5"
+  },
+  {
+   "n": 97,
+   "hora": 16,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 384.9
+   },
+   "anterior": "413e0d7cf059710147e30183d8c233eb3e264fde4024422626732f7014260eb5",
+   "texto": "{\"anterior\": \"413e0d7cf059710147e30183d8c233eb3e264fde4024422626732f7014260eb5\", \"conteudo\": {\"potencia_disponivel_kw\": 384.9}, \"de\": \"planta\", \"hora\": 16, \"n\": 97, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "f4d801abc7c4d0932bf05d123b6224cb0b77f4a1b7235722867768604cae4265"
+  },
+  {
+   "n": 98,
+   "hora": 16,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.35,
+    "pedido_BC": 0.0,
+    "previsao_horas": 7
+   },
+   "anterior": "f4d801abc7c4d0932bf05d123b6224cb0b77f4a1b7235722867768604cae4265",
+   "texto": "{\"anterior\": \"f4d801abc7c4d0932bf05d123b6224cb0b77f4a1b7235722867768604cae4265\", \"conteudo\": {\"pedido_A\": 0.35, \"pedido_BC\": 0.0, \"previsao_horas\": 7}, \"de\": \"API\", \"hora\": 16, \"n\": 98, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "fe4ab660c4f733918e5ba165ad46a731a72aedc3f144022bd9641e4467c3fb43"
+  },
+  {
+   "n": 99,
+   "hora": 16,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.35,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "fe4ab660c4f733918e5ba165ad46a731a72aedc3f144022bd9641e4467c3fb43",
+   "texto": "{\"anterior\": \"fe4ab660c4f733918e5ba165ad46a731a72aedc3f144022bd9641e4467c3fb43\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.35, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 16, \"n\": 99, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "8e14b4c197893bb38b6a26ff10ad3f76b973d31dee70b62dc082f8a39dad7c32"
+  },
+  {
+   "n": 100,
+   "hora": 16,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.35,
+    "BC": 0.0
+   },
+   "anterior": "8e14b4c197893bb38b6a26ff10ad3f76b973d31dee70b62dc082f8a39dad7c32",
+   "texto": "{\"anterior\": \"8e14b4c197893bb38b6a26ff10ad3f76b973d31dee70b62dc082f8a39dad7c32\", \"conteudo\": {\"A\": 0.35, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 16, \"n\": 100, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "8701617bcb8c357b519fd97e8b03c2e1a104f35e4ea6530fe3bc91e9932e5f6a"
+  },
+  {
+   "n": 101,
+   "hora": 16,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 384.9
+   },
+   "anterior": "8701617bcb8c357b519fd97e8b03c2e1a104f35e4ea6530fe3bc91e9932e5f6a",
+   "texto": "{\"anterior\": \"8701617bcb8c357b519fd97e8b03c2e1a104f35e4ea6530fe3bc91e9932e5f6a\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 384.9}, \"de\": \"planta\", \"hora\": 16, \"n\": 101, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "f1ef8424bdd8479614a7dfade2ea5e42065f7a1507511dc73aea8d043bb95af4"
+  },
+  {
+   "n": 102,
+   "hora": 16,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 340.48,
+    "h2_kg_h": 5.924
+   },
+   "anterior": "f1ef8424bdd8479614a7dfade2ea5e42065f7a1507511dc73aea8d043bb95af4",
+   "texto": "{\"anterior\": \"f1ef8424bdd8479614a7dfade2ea5e42065f7a1507511dc73aea8d043bb95af4\", \"conteudo\": {\"consumo_kw\": 340.48, \"h2_kg_h\": 5.924}, \"de\": \"planta\", \"hora\": 16, \"n\": 102, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "2ba92d2a196b84ef61b5ac8322a2d62a7f3a0f42fbf9216c974594c19bafb323"
+  },
+  {
+   "n": 103,
+   "hora": 17,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 190.2
+   },
+   "anterior": "2ba92d2a196b84ef61b5ac8322a2d62a7f3a0f42fbf9216c974594c19bafb323",
+   "texto": "{\"anterior\": \"2ba92d2a196b84ef61b5ac8322a2d62a7f3a0f42fbf9216c974594c19bafb323\", \"conteudo\": {\"potencia_disponivel_kw\": 190.2}, \"de\": \"planta\", \"hora\": 17, \"n\": 103, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "20544fb88f28826d0439576eadd322bdf13d19755d9d0368acef274309d6943e"
+  },
+  {
+   "n": 104,
+   "hora": 17,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.0,
+    "pedido_BC": 0.0,
+    "previsao_horas": 6
+   },
+   "anterior": "20544fb88f28826d0439576eadd322bdf13d19755d9d0368acef274309d6943e",
+   "texto": "{\"anterior\": \"20544fb88f28826d0439576eadd322bdf13d19755d9d0368acef274309d6943e\", \"conteudo\": {\"pedido_A\": 0.0, \"pedido_BC\": 0.0, \"previsao_horas\": 6}, \"de\": \"API\", \"hora\": 17, \"n\": 104, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "eb35754d316dc8e208ed63bfd3d7f5a72418ec0b9978ce1d94e602d5674ca0e5"
+  },
+  {
+   "n": 105,
+   "hora": 17,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.0,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "eb35754d316dc8e208ed63bfd3d7f5a72418ec0b9978ce1d94e602d5674ca0e5",
+   "texto": "{\"anterior\": \"eb35754d316dc8e208ed63bfd3d7f5a72418ec0b9978ce1d94e602d5674ca0e5\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.0, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 17, \"n\": 105, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "fde46d2660d54d572a816da741fc7c92b74e30c19a6f93bfdb8825b515ec2dd2"
+  },
+  {
+   "n": 106,
+   "hora": 17,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.0,
+    "BC": 0.0
+   },
+   "anterior": "fde46d2660d54d572a816da741fc7c92b74e30c19a6f93bfdb8825b515ec2dd2",
+   "texto": "{\"anterior\": \"fde46d2660d54d572a816da741fc7c92b74e30c19a6f93bfdb8825b515ec2dd2\", \"conteudo\": {\"A\": 0.0, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 17, \"n\": 106, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "62df5a8c1c2217c78faf35b1fdebf28895aecb07f17bd64b1637a80dd8e45f1b"
+  },
+  {
+   "n": 107,
+   "hora": 17,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 190.2
+   },
+   "anterior": "62df5a8c1c2217c78faf35b1fdebf28895aecb07f17bd64b1637a80dd8e45f1b",
+   "texto": "{\"anterior\": \"62df5a8c1c2217c78faf35b1fdebf28895aecb07f17bd64b1637a80dd8e45f1b\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 190.2}, \"de\": \"planta\", \"hora\": 17, \"n\": 107, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "7dfeaaa2952b85dc9377f29a6ef81b31991588fde2b2c51fa7e19a79f1c3a96b"
+  },
+  {
+   "n": 108,
+   "hora": 17,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 0.0,
+    "h2_kg_h": 0.0
+   },
+   "anterior": "7dfeaaa2952b85dc9377f29a6ef81b31991588fde2b2c51fa7e19a79f1c3a96b",
+   "texto": "{\"anterior\": \"7dfeaaa2952b85dc9377f29a6ef81b31991588fde2b2c51fa7e19a79f1c3a96b\", \"conteudo\": {\"consumo_kw\": 0.0, \"h2_kg_h\": 0.0}, \"de\": \"planta\", \"hora\": 17, \"n\": 108, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "e57de9106c4bda7ba25f85af5ec009772ece8f234c880dea316dc0f92220b33e"
+  },
+  {
+   "n": 109,
+   "hora": 18,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 22.6
+   },
+   "anterior": "e57de9106c4bda7ba25f85af5ec009772ece8f234c880dea316dc0f92220b33e",
+   "texto": "{\"anterior\": \"e57de9106c4bda7ba25f85af5ec009772ece8f234c880dea316dc0f92220b33e\", \"conteudo\": {\"potencia_disponivel_kw\": 22.6}, \"de\": \"planta\", \"hora\": 18, \"n\": 109, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "3cf2714363e4f8f3f22bb91fcd10428a43321cd10cd659c42b6a219a1e176393"
+  },
+  {
+   "n": 110,
+   "hora": 18,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.0,
+    "pedido_BC": 0.0,
+    "previsao_horas": 5
+   },
+   "anterior": "3cf2714363e4f8f3f22bb91fcd10428a43321cd10cd659c42b6a219a1e176393",
+   "texto": "{\"anterior\": \"3cf2714363e4f8f3f22bb91fcd10428a43321cd10cd659c42b6a219a1e176393\", \"conteudo\": {\"pedido_A\": 0.0, \"pedido_BC\": 0.0, \"previsao_horas\": 5}, \"de\": \"API\", \"hora\": 18, \"n\": 110, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "a028c8acca83589929a6c1f7879e470637828a99bd77848f171ad460fcb73034"
+  },
+  {
+   "n": 111,
+   "hora": 18,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.0,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "a028c8acca83589929a6c1f7879e470637828a99bd77848f171ad460fcb73034",
+   "texto": "{\"anterior\": \"a028c8acca83589929a6c1f7879e470637828a99bd77848f171ad460fcb73034\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.0, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 18, \"n\": 111, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "dec49ac40e8f0adc719539e64ba0b8f159aa628f23c12451aeeb52f674afe381"
+  },
+  {
+   "n": 112,
+   "hora": 18,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.0,
+    "BC": 0.0
+   },
+   "anterior": "dec49ac40e8f0adc719539e64ba0b8f159aa628f23c12451aeeb52f674afe381",
+   "texto": "{\"anterior\": \"dec49ac40e8f0adc719539e64ba0b8f159aa628f23c12451aeeb52f674afe381\", \"conteudo\": {\"A\": 0.0, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 18, \"n\": 112, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "52fca44929aa1ee11aa227f532f8f92521eed25e91462d36e8fb420f93af91d3"
+  },
+  {
+   "n": 113,
+   "hora": 18,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 22.6
+   },
+   "anterior": "52fca44929aa1ee11aa227f532f8f92521eed25e91462d36e8fb420f93af91d3",
+   "texto": "{\"anterior\": \"52fca44929aa1ee11aa227f532f8f92521eed25e91462d36e8fb420f93af91d3\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 22.6}, \"de\": \"planta\", \"hora\": 18, \"n\": 113, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "8cb4832e3f394e06458a491ca0bdb8be8b0c4fc60598d90c34785e521fb3b274"
+  },
+  {
+   "n": 114,
+   "hora": 18,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 0.0,
+    "h2_kg_h": 0.0
+   },
+   "anterior": "8cb4832e3f394e06458a491ca0bdb8be8b0c4fc60598d90c34785e521fb3b274",
+   "texto": "{\"anterior\": \"8cb4832e3f394e06458a491ca0bdb8be8b0c4fc60598d90c34785e521fb3b274\", \"conteudo\": {\"consumo_kw\": 0.0, \"h2_kg_h\": 0.0}, \"de\": \"planta\", \"hora\": 18, \"n\": 114, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "84a6dc2b38b7b6e85eada551ae6e08a527b6ff9d159c991afda13d67dca466bf"
+  },
+  {
+   "n": 115,
+   "hora": 19,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 0.0
+   },
+   "anterior": "84a6dc2b38b7b6e85eada551ae6e08a527b6ff9d159c991afda13d67dca466bf",
+   "texto": "{\"anterior\": \"84a6dc2b38b7b6e85eada551ae6e08a527b6ff9d159c991afda13d67dca466bf\", \"conteudo\": {\"potencia_disponivel_kw\": 0.0}, \"de\": \"planta\", \"hora\": 19, \"n\": 115, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "2789c6273695d82f5f1e7698162c3c6b754659de2adbef80d0e706b034be23b6"
+  },
+  {
+   "n": 116,
+   "hora": 19,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.0,
+    "pedido_BC": 0.0,
+    "previsao_horas": 4
+   },
+   "anterior": "2789c6273695d82f5f1e7698162c3c6b754659de2adbef80d0e706b034be23b6",
+   "texto": "{\"anterior\": \"2789c6273695d82f5f1e7698162c3c6b754659de2adbef80d0e706b034be23b6\", \"conteudo\": {\"pedido_A\": 0.0, \"pedido_BC\": 0.0, \"previsao_horas\": 4}, \"de\": \"API\", \"hora\": 19, \"n\": 116, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "01d01ea0369b8ac93547b9bb8e2a3eb7c1cf594f0cb49291b4c95400269c4f5e"
+  },
+  {
+   "n": 117,
+   "hora": 19,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.0,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "01d01ea0369b8ac93547b9bb8e2a3eb7c1cf594f0cb49291b4c95400269c4f5e",
+   "texto": "{\"anterior\": \"01d01ea0369b8ac93547b9bb8e2a3eb7c1cf594f0cb49291b4c95400269c4f5e\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.0, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 19, \"n\": 117, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "e3ddd77a970096e275af65da6c2daef30c62f8887986ac4b8e3355eddc0a4e93"
+  },
+  {
+   "n": 118,
+   "hora": 19,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.0,
+    "BC": 0.0
+   },
+   "anterior": "e3ddd77a970096e275af65da6c2daef30c62f8887986ac4b8e3355eddc0a4e93",
+   "texto": "{\"anterior\": \"e3ddd77a970096e275af65da6c2daef30c62f8887986ac4b8e3355eddc0a4e93\", \"conteudo\": {\"A\": 0.0, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 19, \"n\": 118, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "240df3c1322c3091126d79982459e42a83875d23c9c5632c39a7de354e98ca4c"
+  },
+  {
+   "n": 119,
+   "hora": 19,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 0.0
+   },
+   "anterior": "240df3c1322c3091126d79982459e42a83875d23c9c5632c39a7de354e98ca4c",
+   "texto": "{\"anterior\": \"240df3c1322c3091126d79982459e42a83875d23c9c5632c39a7de354e98ca4c\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 0.0}, \"de\": \"planta\", \"hora\": 19, \"n\": 119, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "10666273579c04535f57e240ac53eb2f8572468b76005768ef7eefc9dce12a50"
+  },
+  {
+   "n": 120,
+   "hora": 19,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 0.0,
+    "h2_kg_h": 0.0
+   },
+   "anterior": "10666273579c04535f57e240ac53eb2f8572468b76005768ef7eefc9dce12a50",
+   "texto": "{\"anterior\": \"10666273579c04535f57e240ac53eb2f8572468b76005768ef7eefc9dce12a50\", \"conteudo\": {\"consumo_kw\": 0.0, \"h2_kg_h\": 0.0}, \"de\": \"planta\", \"hora\": 19, \"n\": 120, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "2eb2c199714c38f417262df8b4f3185e6c19df8f5116a9bc80002ef38b6b2e9d"
+  },
+  {
+   "n": 121,
+   "hora": 20,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 0.0
+   },
+   "anterior": "2eb2c199714c38f417262df8b4f3185e6c19df8f5116a9bc80002ef38b6b2e9d",
+   "texto": "{\"anterior\": \"2eb2c199714c38f417262df8b4f3185e6c19df8f5116a9bc80002ef38b6b2e9d\", \"conteudo\": {\"potencia_disponivel_kw\": 0.0}, \"de\": \"planta\", \"hora\": 20, \"n\": 121, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "cf07be3a2971f8195a58b1adaaffe0db66c7fdfb72e54bea8fb73d9204504561"
+  },
+  {
+   "n": 122,
+   "hora": 20,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.0,
+    "pedido_BC": 0.0,
+    "previsao_horas": 3
+   },
+   "anterior": "cf07be3a2971f8195a58b1adaaffe0db66c7fdfb72e54bea8fb73d9204504561",
+   "texto": "{\"anterior\": \"cf07be3a2971f8195a58b1adaaffe0db66c7fdfb72e54bea8fb73d9204504561\", \"conteudo\": {\"pedido_A\": 0.0, \"pedido_BC\": 0.0, \"previsao_horas\": 3}, \"de\": \"API\", \"hora\": 20, \"n\": 122, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "436ce1f9c2359e610274c619d0c853dc8c7817034184f892ce01e2115bc5d8be"
+  },
+  {
+   "n": 123,
+   "hora": 20,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.0,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "436ce1f9c2359e610274c619d0c853dc8c7817034184f892ce01e2115bc5d8be",
+   "texto": "{\"anterior\": \"436ce1f9c2359e610274c619d0c853dc8c7817034184f892ce01e2115bc5d8be\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.0, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 20, \"n\": 123, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "d7ba41d74be6950fbcbac6f5fb96e452b288a002895d3a16de728b1076dbb097"
+  },
+  {
+   "n": 124,
+   "hora": 20,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.0,
+    "BC": 0.0
+   },
+   "anterior": "d7ba41d74be6950fbcbac6f5fb96e452b288a002895d3a16de728b1076dbb097",
+   "texto": "{\"anterior\": \"d7ba41d74be6950fbcbac6f5fb96e452b288a002895d3a16de728b1076dbb097\", \"conteudo\": {\"A\": 0.0, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 20, \"n\": 124, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "3ededa5c741b930cad884ea1cc0e8a3f546d3382ae7077246a581f37ce462928"
+  },
+  {
+   "n": 125,
+   "hora": 20,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 0.0
+   },
+   "anterior": "3ededa5c741b930cad884ea1cc0e8a3f546d3382ae7077246a581f37ce462928",
+   "texto": "{\"anterior\": \"3ededa5c741b930cad884ea1cc0e8a3f546d3382ae7077246a581f37ce462928\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 0.0}, \"de\": \"planta\", \"hora\": 20, \"n\": 125, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "208f2b1c08129385120aebf8990b5742dfdf14444fcf0557b2a2038fd00660a2"
+  },
+  {
+   "n": 126,
+   "hora": 20,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 0.0,
+    "h2_kg_h": 0.0
+   },
+   "anterior": "208f2b1c08129385120aebf8990b5742dfdf14444fcf0557b2a2038fd00660a2",
+   "texto": "{\"anterior\": \"208f2b1c08129385120aebf8990b5742dfdf14444fcf0557b2a2038fd00660a2\", \"conteudo\": {\"consumo_kw\": 0.0, \"h2_kg_h\": 0.0}, \"de\": \"planta\", \"hora\": 20, \"n\": 126, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "eb79474ae21466ebad71791681dfbfe1a9ff5ed1c7ef3d6b216018e48ca66085"
+  },
+  {
+   "n": 127,
+   "hora": 21,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 0.0
+   },
+   "anterior": "eb79474ae21466ebad71791681dfbfe1a9ff5ed1c7ef3d6b216018e48ca66085",
+   "texto": "{\"anterior\": \"eb79474ae21466ebad71791681dfbfe1a9ff5ed1c7ef3d6b216018e48ca66085\", \"conteudo\": {\"potencia_disponivel_kw\": 0.0}, \"de\": \"planta\", \"hora\": 21, \"n\": 127, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "018f3d678045c9b5bb309f12dd9f6ba6f9145971d7e94e482a21034c166f22eb"
+  },
+  {
+   "n": 128,
+   "hora": 21,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.0,
+    "pedido_BC": 0.0,
+    "previsao_horas": 2
+   },
+   "anterior": "018f3d678045c9b5bb309f12dd9f6ba6f9145971d7e94e482a21034c166f22eb",
+   "texto": "{\"anterior\": \"018f3d678045c9b5bb309f12dd9f6ba6f9145971d7e94e482a21034c166f22eb\", \"conteudo\": {\"pedido_A\": 0.0, \"pedido_BC\": 0.0, \"previsao_horas\": 2}, \"de\": \"API\", \"hora\": 21, \"n\": 128, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "be6b643f4b000e9d34925c19b32df6f7bfc51fa4a7a9968a9e7cfe160311779b"
+  },
+  {
+   "n": 129,
+   "hora": 21,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.0,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "be6b643f4b000e9d34925c19b32df6f7bfc51fa4a7a9968a9e7cfe160311779b",
+   "texto": "{\"anterior\": \"be6b643f4b000e9d34925c19b32df6f7bfc51fa4a7a9968a9e7cfe160311779b\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.0, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 21, \"n\": 129, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "5a1853da5d506cd1cd3df89aa96f50ebcca4a18bb1a6908567bba13ff868d485"
+  },
+  {
+   "n": 130,
+   "hora": 21,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.0,
+    "BC": 0.0
+   },
+   "anterior": "5a1853da5d506cd1cd3df89aa96f50ebcca4a18bb1a6908567bba13ff868d485",
+   "texto": "{\"anterior\": \"5a1853da5d506cd1cd3df89aa96f50ebcca4a18bb1a6908567bba13ff868d485\", \"conteudo\": {\"A\": 0.0, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 21, \"n\": 130, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "28bfe6485a21223ab54fda77dd98750c0b3b50722e0982f471813dd1d0e5392b"
+  },
+  {
+   "n": 131,
+   "hora": 21,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 0.0
+   },
+   "anterior": "28bfe6485a21223ab54fda77dd98750c0b3b50722e0982f471813dd1d0e5392b",
+   "texto": "{\"anterior\": \"28bfe6485a21223ab54fda77dd98750c0b3b50722e0982f471813dd1d0e5392b\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 0.0}, \"de\": \"planta\", \"hora\": 21, \"n\": 131, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "2d88a1eba8bc604032ec8fe52a1145ffcba88bf6ad639bcd47f051ae4cab9af4"
+  },
+  {
+   "n": 132,
+   "hora": 21,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 0.0,
+    "h2_kg_h": 0.0
+   },
+   "anterior": "2d88a1eba8bc604032ec8fe52a1145ffcba88bf6ad639bcd47f051ae4cab9af4",
+   "texto": "{\"anterior\": \"2d88a1eba8bc604032ec8fe52a1145ffcba88bf6ad639bcd47f051ae4cab9af4\", \"conteudo\": {\"consumo_kw\": 0.0, \"h2_kg_h\": 0.0}, \"de\": \"planta\", \"hora\": 21, \"n\": 132, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "b1bd9dbedef606fdc5ddc9aeecd2fd4e23ab9cee926800a2669cb986cf93ceef"
+  },
+  {
+   "n": 133,
+   "hora": 22,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 0.0
+   },
+   "anterior": "b1bd9dbedef606fdc5ddc9aeecd2fd4e23ab9cee926800a2669cb986cf93ceef",
+   "texto": "{\"anterior\": \"b1bd9dbedef606fdc5ddc9aeecd2fd4e23ab9cee926800a2669cb986cf93ceef\", \"conteudo\": {\"potencia_disponivel_kw\": 0.0}, \"de\": \"planta\", \"hora\": 22, \"n\": 133, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "f49f38890febc0e48e3998af37c882a7397615933babfe9c26a31cd281be7595"
+  },
+  {
+   "n": 134,
+   "hora": 22,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.0,
+    "pedido_BC": 0.0,
+    "previsao_horas": 1
+   },
+   "anterior": "f49f38890febc0e48e3998af37c882a7397615933babfe9c26a31cd281be7595",
+   "texto": "{\"anterior\": \"f49f38890febc0e48e3998af37c882a7397615933babfe9c26a31cd281be7595\", \"conteudo\": {\"pedido_A\": 0.0, \"pedido_BC\": 0.0, \"previsao_horas\": 1}, \"de\": \"API\", \"hora\": 22, \"n\": 134, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "0ba2dfe585fa5757012b23433f40329df36a584d4e4e8b27c22e27c17799b42b"
+  },
+  {
+   "n": 135,
+   "hora": 22,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.0,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "0ba2dfe585fa5757012b23433f40329df36a584d4e4e8b27c22e27c17799b42b",
+   "texto": "{\"anterior\": \"0ba2dfe585fa5757012b23433f40329df36a584d4e4e8b27c22e27c17799b42b\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.0, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 22, \"n\": 135, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "90cce5d4c849b9ba02d42fcd983eeee96567dd12f3874cff563dd13791ee6edc"
+  },
+  {
+   "n": 136,
+   "hora": 22,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.0,
+    "BC": 0.0
+   },
+   "anterior": "90cce5d4c849b9ba02d42fcd983eeee96567dd12f3874cff563dd13791ee6edc",
+   "texto": "{\"anterior\": \"90cce5d4c849b9ba02d42fcd983eeee96567dd12f3874cff563dd13791ee6edc\", \"conteudo\": {\"A\": 0.0, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 22, \"n\": 136, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "fee83ec3fb09d4a4731c3298964cf0d4752b9e7f5ba63018b8d58fc54c8074ba"
+  },
+  {
+   "n": 137,
+   "hora": 22,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 0.0
+   },
+   "anterior": "fee83ec3fb09d4a4731c3298964cf0d4752b9e7f5ba63018b8d58fc54c8074ba",
+   "texto": "{\"anterior\": \"fee83ec3fb09d4a4731c3298964cf0d4752b9e7f5ba63018b8d58fc54c8074ba\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 0.0}, \"de\": \"planta\", \"hora\": 22, \"n\": 137, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "013985690b80533436356e36a233b0dd2ab817f3477b1796dbfb5934f90ee51b"
+  },
+  {
+   "n": 138,
+   "hora": 22,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 0.0,
+    "h2_kg_h": 0.0
+   },
+   "anterior": "013985690b80533436356e36a233b0dd2ab817f3477b1796dbfb5934f90ee51b",
+   "texto": "{\"anterior\": \"013985690b80533436356e36a233b0dd2ab817f3477b1796dbfb5934f90ee51b\", \"conteudo\": {\"consumo_kw\": 0.0, \"h2_kg_h\": 0.0}, \"de\": \"planta\", \"hora\": 22, \"n\": 138, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "5a9cb480fd79e9b822b8dab520ce8b75573fce7ada2c6c208f1fed5478eeef39"
+  },
+  {
+   "n": 139,
+   "hora": 23,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "sol",
+   "conteudo": {
+    "potencia_disponivel_kw": 0.0
+   },
+   "anterior": "5a9cb480fd79e9b822b8dab520ce8b75573fce7ada2c6c208f1fed5478eeef39",
+   "texto": "{\"anterior\": \"5a9cb480fd79e9b822b8dab520ce8b75573fce7ada2c6c208f1fed5478eeef39\", \"conteudo\": {\"potencia_disponivel_kw\": 0.0}, \"de\": \"planta\", \"hora\": 23, \"n\": 139, \"para\": \"CLP\", \"tipo\": \"sol\"}",
+   "codigo": "ea96af138349ddd0bf3e35650ea99c5777d5b5491a64db3fbf61a0bcb8d9f20e"
+  },
+  {
+   "n": 140,
+   "hora": 23,
+   "de": "API",
+   "para": "CLP",
+   "tipo": "pedido",
+   "conteudo": {
+    "pedido_A": 0.0,
+    "pedido_BC": 0.0,
+    "previsao_horas": 0
+   },
+   "anterior": "ea96af138349ddd0bf3e35650ea99c5777d5b5491a64db3fbf61a0bcb8d9f20e",
+   "texto": "{\"anterior\": \"ea96af138349ddd0bf3e35650ea99c5777d5b5491a64db3fbf61a0bcb8d9f20e\", \"conteudo\": {\"pedido_A\": 0.0, \"pedido_BC\": 0.0, \"previsao_horas\": 0}, \"de\": \"API\", \"hora\": 23, \"n\": 140, \"para\": \"CLP\", \"tipo\": \"pedido\"}",
+   "codigo": "5da08ec60b928e315f640598636619cf23e3c138b8add30231eb5a79990a9c3a"
+  },
+  {
+   "n": 141,
+   "hora": 23,
+   "de": "CLP",
+   "para": "API",
+   "tipo": "resposta",
+   "conteudo": {
+    "aceito": true,
+    "situacao": 1,
+    "aplicado_A": 0.0,
+    "aplicado_BC": 0.0
+   },
+   "anterior": "5da08ec60b928e315f640598636619cf23e3c138b8add30231eb5a79990a9c3a",
+   "texto": "{\"anterior\": \"5da08ec60b928e315f640598636619cf23e3c138b8add30231eb5a79990a9c3a\", \"conteudo\": {\"aceito\": true, \"aplicado_A\": 0.0, \"aplicado_BC\": 0.0, \"situacao\": 1}, \"de\": \"CLP\", \"hora\": 23, \"n\": 141, \"para\": \"API\", \"tipo\": \"resposta\"}",
+   "codigo": "b603fba8a276e6f77863a1581a8c06952cf12a82acb5c65993cf1cecdf906f92"
+  },
+  {
+   "n": 142,
+   "hora": 23,
+   "de": "CLP",
+   "para": "planta",
+   "tipo": "carga aplicada",
+   "conteudo": {
+    "A": 0.0,
+    "BC": 0.0
+   },
+   "anterior": "b603fba8a276e6f77863a1581a8c06952cf12a82acb5c65993cf1cecdf906f92",
+   "texto": "{\"anterior\": \"b603fba8a276e6f77863a1581a8c06952cf12a82acb5c65993cf1cecdf906f92\", \"conteudo\": {\"A\": 0.0, \"BC\": 0.0}, \"de\": \"CLP\", \"hora\": 23, \"n\": 142, \"para\": \"planta\", \"tipo\": \"carga aplicada\"}",
+   "codigo": "1628e72b8e7b460588e34c7a7c715581956d5afeb5f99a72b331fd36813f46b6"
+  },
+  {
+   "n": 143,
+   "hora": 23,
+   "de": "planta",
+   "para": "CLP",
+   "tipo": "medições",
+   "conteudo": {
+    "publicado_no_clp": true,
+    "sol_kw": 0.0
+   },
+   "anterior": "1628e72b8e7b460588e34c7a7c715581956d5afeb5f99a72b331fd36813f46b6",
+   "texto": "{\"anterior\": \"1628e72b8e7b460588e34c7a7c715581956d5afeb5f99a72b331fd36813f46b6\", \"conteudo\": {\"publicado_no_clp\": true, \"sol_kw\": 0.0}, \"de\": \"planta\", \"hora\": 23, \"n\": 143, \"para\": \"CLP\", \"tipo\": \"medições\"}",
+   "codigo": "1423d90561ac4891cffc937417c622ab4aefd716d7517471bfe84ceb4e73799e"
+  },
+  {
+   "n": 144,
+   "hora": 23,
+   "de": "planta",
+   "para": "painel",
+   "tipo": "resultado",
+   "conteudo": {
+    "consumo_kw": 0.0,
+    "h2_kg_h": 0.0
+   },
+   "anterior": "1423d90561ac4891cffc937417c622ab4aefd716d7517471bfe84ceb4e73799e",
+   "texto": "{\"anterior\": \"1423d90561ac4891cffc937417c622ab4aefd716d7517471bfe84ceb4e73799e\", \"conteudo\": {\"consumo_kw\": 0.0, \"h2_kg_h\": 0.0}, \"de\": \"planta\", \"hora\": 23, \"n\": 144, \"para\": \"painel\", \"tipo\": \"resultado\"}",
+   "codigo": "a6f4ad4a5cf8e88bbdd2b69e6710907bf76f3d1a411c5a7404a6fe9b11f59271"
+  }
+ ],
+ "codigo_final": "a6f4ad4a5cf8e88bbdd2b69e6710907bf76f3d1a411c5a7404a6fe9b11f59271",
+ "parametros": [
+  {
+   "nome": "Potência nominal do eletrolisador",
+   "valor": 1250,
+   "unidade": "kW",
+   "fonte": "TCC, Tabela 1 (EDP 2023)"
+  },
+  {
+   "nome": "Carga mínima por pilha",
+   "valor": 15,
+   "unidade": "%",
+   "fonte": "TCC, Tabela 1 (Tegani et al., 2026)"
+  },
+  {
+   "nome": "Pilha A: células e corrente",
+   "valor": "120 células, 3.750 A",
+   "unidade": "",
+   "fonte": "TCC, Tabela 1 (Silva 2024)"
+  },
+  {
+   "nome": "Pilha BC: células e corrente",
+   "valor": "142 células, 900 A",
+   "unidade": "",
+   "fonte": "TCC, Tabela 1 (Silva 2024)"
+  },
+  {
+   "nome": "Tensão de Faraday (base PCS)",
+   "valor": 1.48,
+   "unidade": "V",
+   "fonte": "Silva 2024, p. 58"
+  },
+  {
+   "nome": "Consumo medido da planta",
+   "valor": 63.04,
+   "unidade": "kWh/kg",
+   "fonte": "Silva 2024, p. 65"
+  },
+  {
+   "nome": "Auxiliares (BoP)",
+   "valor": 10.65,
+   "unidade": "%",
+   "fonte": "Silva 2024, p. 65"
+  },
+  {
+   "nome": "Retificador",
+   "valor": 94.61,
+   "unidade": "%",
+   "fonte": "TCC, Tabela 1"
+  },
+  {
+   "nome": "Usina solar",
+   "valor": "5.568 módulos × 535 Wp (2,98 MWp)",
+   "unidade": "",
+   "fonte": "TCC, Tabela 1 (Silva 2024)"
+  },
+  {
+   "nome": "Desempenho do sistema solar",
+   "valor": 85,
+   "unidade": "%",
+   "fonte": "premissa (config antigo)"
+  },
+  {
+   "nome": "Desgaste em operação",
+   "valor": 6.0,
+   "unidade": "µV/h",
+   "fonte": "Tegani et al., 2026 (taxa usada pelo controlador)"
+  },
+  {
+   "nome": "Desgaste por partida",
+   "valor": 150.0,
+   "unidade": "µV",
+   "fonte": "Tegani et al., 2026"
+  },
+  {
+   "nome": "Desgaste parado",
+   "valor": 2.5,
+   "unidade": "µV/h",
+   "fonte": "Tegani et al., 2026"
+  },
+  {
+   "nome": "Fim de vida (aumento de tensão)",
+   "valor": 10,
+   "unidade": "%",
+   "fonte": "DOE / TCC, seção 7.4"
+  },
+  {
+   "nome": "Custo de troca da pilha",
+   "valor": 1443750,
+   "unidade": "R$",
+   "fonte": "15% do capital (DOE), capital é estimativa"
+  },
+  {
+   "nome": "Preço do hidrogênio",
+   "valor": 22.0,
+   "unidade": "R$/kg",
+   "fonte": "ESTIMATIVA (faixa R$ 20 a 40)"
+  },
+  {
+   "nome": "Horizonte da previsão",
+   "valor": 12,
+   "unidade": "horas",
+   "fonte": "ESTIMATIVA"
+  },
+  {
+   "nome": "Histerese da decisão",
+   "valor": 20.0,
+   "unidade": "R$",
+   "fonte": "ESTIMATIVA"
+  },
+  {
+   "nome": "Watchdog do CLP",
+   "valor": 60,
+   "unidade": "s",
+   "fonte": "projeto (CLP de demonstração)"
+  },
+  {
+   "nome": "Tarifa fora da ponta (cenário B)",
+   "valor": 157.3,
+   "unidade": "R$/MWh",
+   "fonte": "ANEEL REH 3.442/2025, com ESS/EER/CCEE estimados e tributos 1,41"
+  },
+  {
+   "nome": "Tarifa na ponta (cenário B)",
+   "valor": 2661.8,
+   "unidade": "R$/MWh",
+   "fonte": "ANEEL REH 3.442/2025"
+  },
+  {
+   "nome": "Demanda contratada",
+   "valor": 1250,
+   "unidade": "kW",
+   "fonte": "premissa (potência nominal)"
+  },
+  {
+   "nome": "Custo fixo de demanda (cenário B)",
+   "valor": 607640,
+   "unidade": "R$/ano",
+   "fonte": "ANEEL, Verde, 28,73 R$/kW·mês"
+  }
+ ],
+ "arquivos_de_entrada": [
+  {
+   "arquivo": "dados_demo/dia_A_2025-04-28.csv",
+   "sha256": "6312c08ed2d137547957311db9297d88182d2f1db106f6d7d130d0d9a2ee9f65",
+   "bytes": 605
+  },
+  {
+   "arquivo": "dados_demo/previsao_A_2025-04-28.csv",
+   "sha256": "eb3df1c78a6dec2547f259b38c7a7e19caef822bb83190b9fd171f28a6c8b430",
+   "bytes": 382
+  },
+  {
+   "arquivo": "dados_demo/ano_2025_sol.csv",
+   "sha256": "00dd23962d9c32cf1eb627b484637add34f21da71882f36f79decc66afa6e377",
+   "bytes": 244597
+  },
+  {
+   "arquivo": "dados_demo/cenario_B_2025_cumaru.csv",
+   "sha256": "1b4ac9795f7ce81e3ae0400fdb2dd47b72591dfce9d851f510b3962fcd7e031d",
+   "bytes": 242608
+  }
+ ],
+ "captura_esp32": "Wi-Fi conectado. IP do ESP32: 10.10.0.2\nPergunta 1: GET /oi -> Codigo HTTP: 200\nPergunta 2: POST /decisao -> Codigo HTTP: 200\n{\"acao\":\"operar\",\"carga\":0.7,\"carga_bc\":0.0,\"clp_aceito\":true}\nFim do teste.",
+ "resumo": {
+  "h2_total_kg": 48.2,
+  "horas_operando": 9,
+  "clp_recusas": 0,
+  "sol_total_kwh": 3280.0,
+  "consumo_total_kwh": 2769.0
+ },
+ "gerado_em": "2026-12-05 17:30:56"
+}

@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proteção do eletrolisador: laboratório e monitoramento</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <span class="logo" aria-hidden="true"></span>
+    <div>
+      <h1>Filtro e módulo de proteção do eletrolisador</h1>
+      <p id="subtitulo">Planta piloto de 1,25 MW (simulação)</p>
+    </div>
+  </div>
+  <nav class="partes" aria-label="Partes do site">
+    <button data-parte="planta" class="ativa">Planta</button>
+    <button data-parte="lab">Laboratório</button>
+    <button data-parte="monitor">Monitoramento</button>
+  </nav>
+  <span id="chipSimulado" class="chip aviso-chip" title="Nada aqui foi medido na planta">DADOS SIMULADOS</span>
+</header>
+
+<!-- ================================================================ PARTE 1: PLANTA -->
+<div id="parte-planta" class="parte ativa">
+<main>
+  <section class="intro">
+    <h2>O problema em uma frase</h2>
+    <p>O conversor que alimenta o eletrolisador com energia solar deixa uma <b>ondulação</b> na corrente (o <b>ripple</b>, em 10 mil vezes por segundo). Quando o sol está fraco, essa ondulação fica grande em proporção à corrente e pode desgastar o eletrolisador. A solução estudada é um <b>filtro de capacitores</b> sempre ligado e um <b>módulo vigia</b> que avisa quando o filtro envelheceu.</p>
+  </section>
+
+  <article class="cartao largo">
+    <h2>Onde fica cada peça (uma das quatro linhas da planta)</h2>
+    <svg id="svgPlanta" viewBox="0 0 960 330" role="img" aria-label="Diagrama de blocos da planta" class="diagrama">
+      <defs><marker id="seta" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="currentColor"/></marker></defs>
+      <!-- linha de potência -->
+      <g class="fio" stroke-width="3">
+        <line x1="150" y1="110" x2="190" y2="110" marker-end="url(#seta)"/>
+        <line x1="340" y1="110" x2="660" y2="110" marker-end="url(#seta)"/>
+      </g>
+      <!-- nó e ramo do filtro -->
+      <g class="fio" stroke-width="3"><line x1="480" y1="110" x2="480" y2="190"/></g>
+      <circle cx="480" cy="110" r="5" class="no"/>
+      <!-- blocos -->
+      <g class="bloco b0"><rect x="20" y="70" width="130" height="80" rx="12"/><text x="85" y="104" class="t1">Campo solar</text><text x="85" y="124" class="t2" id="pSolar">3 MW de pico</text></g>
+      <g class="bloco b1"><rect x="190" y="70" width="150" height="80" rx="12"/><text x="265" y="100" class="t1">Conversor</text><text x="265" y="119" class="t2">buck (abaixador)</text><text x="265" y="137" class="t2" id="pConv">um por módulo</text></g>
+      <g class="bloco b2"><rect x="410" y="190" width="140" height="70" rx="12"/><text x="480" y="220" class="t1">Filtro</text><text x="480" y="240" class="t2" id="pFiltro">filme, 5 mF</text></g>
+      <g class="bloco b4"><rect x="660" y="70" width="150" height="80" rx="12"/><text x="735" y="100" class="t1">Eletrolisador</text><text x="735" y="119" class="t2" id="pEletro">4 módulos</text><text x="735" y="137" class="t2" id="pEletro2">22 kg/h de H₂</text></g>
+      <!-- sensores -->
+      <g class="sensor"><circle cx="390" cy="110" r="14"/><text x="390" y="115" class="ts">1</text></g>
+      <g class="sensor"><circle cx="590" cy="110" r="14"/><text x="590" y="115" class="ts">2</text></g>
+      <!-- módulo vigia -->
+      <g class="fio fino" stroke-width="2"><path d="M390,124 V300 H695 V270" fill="none"/><path d="M590,124 V230 H610" fill="none"/></g>
+      <g class="bloco b3"><rect x="610" y="190" width="170" height="80" rx="12"/><text x="695" y="218" class="t1">Módulo vigia</text><text x="695" y="237" class="t2">ESP32 + conversor A/D</text><text x="695" y="255" class="t2">lê os sensores 1 e 2</text></g>
+      <g class="fio fino" stroke-width="2"><path d="M780,230 L830,230" marker-end="url(#seta)"/></g>
+      <g class="bloco b5"><rect x="830" y="190" width="110" height="80" rx="12"/><text x="885" y="222" class="t1">Celular</text><text x="885" y="241" class="t2">app (Wi-Fi)</text></g>
+      <text x="498" y="165" class="t3">ramo do filtro</text>
+      <text x="390" y="62" class="t3" text-anchor="middle">sensor de corrente 1 (antes do filtro)</text>
+      <text x="590" y="62" class="t3" text-anchor="middle">sensor 2 (depois)</text>
+    </svg>
+    <p class="nota">Os números de cada bloco vêm do config.py. A planta real é a piloto da EDP em Pecém (dados públicos); a divisão em módulos e os componentes são estimativas do projeto.</p>
+  </article>
+
+  <div class="grade-pecas">
+    <article class="cartao"><span class="num">1</span><h3>Conversor</h3><p>Transforma a tensão do campo solar na tensão do eletrolisador, ligando e desligando 10 mil vezes por segundo. Esse liga-desliga deixa a ondulação na corrente. Com a potência cheia a ondulação é de cerca de 4% da corrente; com o sol fraco ela passa de 15%, e é aí que o risco aparece.</p></article>
+    <article class="cartao"><span class="num">2</span><h3>Filtro</h3><p>Um banco de capacitores de filme ligado o tempo todo ao lado do eletrolisador. Ele desvia a ondulação, como uma esponja. Com o filtro novo, a ondulação que chega ao eletrolisador cai para menos de 2,5%. Com o tempo os capacitores perdem capacidade e o filtro piora, sem aviso.</p></article>
+    <article class="cartao"><span class="num">3</span><h3>Módulo vigia e os dois sensores</h3><p>O sensor 1 mede a ondulação antes do filtro; o sensor 2 mede depois. A razão entre as duas medidas diz quanto do filtro resta (por exemplo, "92% da original"). O ESP32 faz essa conta, decide se avisa a manutenção e o que fazer no sol fraco.</p></article>
+    <article class="cartao"><span class="num">4</span><h3>Eletrolisador</h3><p>Quatro módulos em paralelo, cada um com seu conversor, seu filtro e seu módulo vigia. É a peça cara: a ondulação acima do limite de dano (10% pico a pico, uma hipótese do projeto) encurta a vida dele.</p></article>
+    <article class="cartao"><span class="num">5</span><h3>Aplicativo</h3><p>Mostra o estado em tempo real (nesta demonstração, um ano simulado reproduzido), a saúde do filtro, os alertas e o prejuízo evitado. Recebe os dados do ESP32 por Wi-Fi.</p></article>
+  </div>
+
+  <div class="chamada">
+    <p>Para a banca: <b>Laboratório</b> mostra o circuito e a conta, e deixa mexer nos parâmetros. <b>Monitoramento</b> mostra a solução funcionando ao longo de um ano.</p>
+    <button data-vai="lab" class="primario">Ir para o Laboratório</button>
+  </div>
+</main>
+</div>
+
+<!-- ================================================================ PARTE 2: LABORATÓRIO -->
+<div id="parte-lab" class="parte">
+<main class="lab">
+  <section class="intro">
+    <h2>Laboratório: mexa nos controles e veja o filtro, os sensores e a conta</h2>
+    <p>Tudo aqui é calculado no próprio site com as mesmas equações do Python (divisor de impedâncias com a resistência, a indutância e a capacitância reais do capacitor). Um teste automático confere que o site e o Python dão o mesmo número, e a caixa de conferência no fim mostra isso na tela.</p>
+  </section>
+
+  <div class="lab-grade">
+    <!-- ------------- controles -->
+    <aside class="cartao controles-lab">
+      <h2>Controles</h2>
+      <fieldset class="seg" aria-label="Situação do filtro">
+        <legend>Situação do filtro</legend>
+        <label><input type="radio" name="sit" value="sem"><span>Sem filtro</span></label>
+        <label><input type="radio" name="sit" value="novo"><span>Filtro novo</span></label>
+        <label><input type="radio" name="sit" value="velho" checked><span>Filtro envelhecido</span></label>
+      </fieldset>
+      <div class="ctl">
+        <div class="ctl-t"><label for="rC">Capacitância do filtro</label><output id="oC">92%</output></div>
+        <input type="range" id="rC" min="1" max="100" step="1" value="92">
+        <p class="nota">em % da capacitância original (5 mF por módulo). Abaixo de uns 30%, o filtro começa a atrapalhar.</p>
+      </div>
+      <div class="ctl">
+        <div class="ctl-t"><label for="rP">Potência do sol</label><output id="oP">55%</output></div>
+        <input type="range" id="rP" min="20" max="100" step="5" value="55">
+        <p class="nota">% da potência de um módulo. Menos sol, mais ondulação em proporção.</p>
+      </div>
+      <div class="ctl">
+        <div class="ctl-t"><label for="rR">Ruído do sensor</label><output id="oR">0,0%</output></div>
+        <input type="range" id="rR" min="0" max="3" step="0.1" value="0">
+        <p class="nota">erro aleatório de cada leitura dos sensores. <button type="button" id="btnSorteio" class="mini">Sortear outro</button></p>
+      </div>
+      <div class="exemplos">
+        <span class="nota">Exemplos prontos:</span>
+        <button type="button" class="mini" data-ex="novo">Filtro novo, sol cheio</button>
+        <button type="button" class="mini" data-ex="limite">No limite de troca (95%)</button>
+        <button type="button" class="mini" data-ex="res">Ressonância (22%, sol fraco)</button>
+      </div>
+    </aside>
+
+    <!-- ------------- circuito -->
+    <section class="cartao">
+      <h2>Circuito equivalente de um módulo (para 10 kHz)</h2>
+      <svg id="svgCircuito" viewBox="0 0 640 300" class="diagrama circuito" role="img" aria-label="Circuito equivalente">
+        <!-- fonte -->
+        <g class="fio" stroke-width="2.2">
+          <path d="M40,114 V60 H520 V90"/>
+          <path d="M40,166 V220 H520"/>
+          <path d="M360,60 V90"/><path d="M360,162 V220"/>
+          <path d="M520,140 V220"/>
+        </g>
+        <circle cx="360" cy="60" r="4.5" class="no"/>
+        <circle cx="40" cy="140" r="26" class="comp"/><path d="M26,140 q7,-14 14,0 t14,0" class="onda"/>
+        <text x="76" y="134" class="t3">fonte chaveada</text>
+        <text x="76" y="150" class="t3" id="cV">140 V, D = 0,50</text>
+        <!-- L buck -->
+        <rect x="90" y="48" width="60" height="24" rx="4" class="comp"/><text x="120" y="64" class="t2" text-anchor="middle">L buck</text>
+        <text x="120" y="38" class="t3" text-anchor="middle" id="cL">22 µH</text>
+        <rect x="210" y="48" width="60" height="24" rx="4" class="comp"/><text x="240" y="64" class="t2" text-anchor="middle">R</text>
+        <text x="240" y="38" class="t3" text-anchor="middle" id="cRl">0,2 mΩ</text>
+        <!-- sensor 1 -->
+        <circle cx="310" cy="60" r="13" class="sensor"/><text x="310" y="65" class="ts" text-anchor="middle">1</text>
+        <text x="310" y="30" class="t3" text-anchor="middle">sensor 1</text>
+        <!-- filtro: ESR, ESL, C -->
+        <g id="gFiltroCirc">
+          <rect x="342" y="90" width="36" height="22" rx="3" class="comp"/><text x="360" y="105" class="t3" text-anchor="middle">ESR</text>
+          <rect x="342" y="118" width="36" height="22" rx="3" class="comp"/><text x="360" y="133" class="t3" text-anchor="middle">ESL</text>
+          <line x1="344" y1="152" x2="376" y2="152" class="placa"/><line x1="344" y1="162" x2="376" y2="162" class="placa"/>
+          <text x="388" y="112" class="t3" id="cEsr">ESR</text>
+          <text x="388" y="136" class="t3" id="cEsl">ESL</text>
+          <text x="388" y="160" class="t3" id="cC">C</text>
+          <text x="360" y="245" class="t2" text-anchor="middle" id="cFiltroNome">Filtro</text>
+        </g>
+        <!-- stack -->
+        <circle cx="470" cy="60" r="13" class="sensor"/><text x="470" y="65" class="ts" text-anchor="middle">2</text>
+        <text x="470" y="30" class="t3" text-anchor="middle">sensor 2</text>
+        <rect x="502" y="90" width="36" height="22" rx="3" class="comp"/><text x="520" y="105" class="t3" text-anchor="middle">R</text>
+        <rect x="502" y="118" width="36" height="22" rx="3" class="comp"/><text x="520" y="133" class="t3" text-anchor="middle">L</text>
+        <text x="548" y="105" class="t3" id="cRs">R</text>
+        <text x="548" y="133" class="t3" id="cLc">L</text>
+        <text x="520" y="245" class="t2" text-anchor="middle">Eletrolisador (stack + cabo)</text>
+      </svg>
+      <p id="legCirc" class="nota"></p>
+    </section>
+  </div>
+
+  <!-- ------------- avisos -->
+  <div id="avisoRes" class="faixa"></div>
+
+  <!-- ------------- números principais -->
+  <div class="grade">
+    <article class="cartao"><h2>Ripple antes do filtro</h2><p class="valor" id="lAntes">-</p><p class="nota">pico a pico, % da corrente média</p></article>
+    <article class="cartao"><h2>Ripple depois do filtro</h2><p class="valor" id="lDepois">-</p><p class="nota" id="lDepoisNota">limite de dano: 10%</p></article>
+    <article class="cartao"><h2>Corrente média do módulo</h2><p class="valor" id="lIdc">-</p><p class="nota" id="lIdcNota">-</p></article>
+    <article class="cartao"><h2>Ressonância do filtro</h2><p class="valor" id="lFres">-</p><p class="nota">frequência em que o filtro "toca" com o cabo (10 kHz é a do conversor)</p></article>
+  </div>
+
+  <!-- ------------- gráficos -->
+  <div class="duas">
+    <article class="cartao"><h2>Corrente antes do filtro (sensor 1)</h2><canvas id="gAntes" height="220"></canvas>
+      <div class="legenda"><span class="l1">corrente do conversor (só a ondulação)</span><span class="l4">tempo em µs</span><span class="l3">limite de dano (±5%)</span></div></article>
+    <article class="cartao"><h2>Corrente depois do filtro (sensor 2, no eletrolisador)</h2><canvas id="gDepois" height="220"></canvas>
+      <div class="legenda"><span class="l2">com o filtro</span><span class="l4">sem filtro (para comparar)</span><span class="l3">limite de dano (±5%)</span></div></article>
+  </div>
+  <article class="cartao largo"><h2>Ripple que chega ao eletrolisador, para cada capacitância (na potência escolhida)</h2><canvas id="gCurva" height="230"></canvas>
+    <div class="legenda"><span class="l2">depois do filtro</span><span class="l4">sem filtro</span><span class="l3">limite de dano</span></div>
+    <p class="nota">Veja o morro perto de 20% a 25%: ali o filtro ressoa com o cabo e deixa o ripple <b>maior</b> do que se não existisse. Por isso o módulo avisa a troca muito antes, com 95% da capacitância.</p></article>
+
+  <!-- ------------- conta passo a passo -->
+  <article class="cartao largo">
+    <h2>O que os dois sensores medem e a conta, passo a passo</h2>
+    <ol id="passos" class="passos"></ol>
+    <p id="resumoEst" class="resumo"></p>
+  </article>
+
+  <!-- ------------- conferência -->
+  <article class="cartao largo">
+    <h2>Conferência: o mesmo resultado por três caminhos</h2>
+    <p class="nota">Compara, para os controles escolhidos acima (sem o ruído do sensor), o cálculo do site, o resultado do Python (<span id="fontePy">-</span>) e a fórmula do livro. A diferença do site para o Python deve ser praticamente zero, porque as equações são as mesmas; a fórmula do livro é uma conta mais simples e por isso difere um pouco.</p>
+    <div class="tabela-rolagem"><table class="conf" id="tabConf"></table></div>
+    <p id="vereditoConf" class="resumo"></p>
+  </article>
+</main>
+</div>
+
+<!-- ================================================================ PARTE 3: MONITORAMENTO -->
+<div id="parte-monitor" class="parte">
+<section class="intro faixa-intro">
+  <h2>Monitoramento: a solução funcionando durante um ano</h2>
+  <p>Um ano de dados simulado é reproduzido como se fosse ao vivo. Use a velocidade e a barra de posição para andar no tempo. Cada tela explica o que mostra e por que importa.</p>
+</section>
+
+<section class="controles" aria-label="Controles da reprodução">
+  <label>Ano
+    <select id="selAno"></select>
+  </label>
+  <label>Fonte
+    <select id="selFonte">
+      <option value="sim">Reprodução do ano simulado</option>
+      <option value="http">Ao vivo (HTTP, /ultimo.json)</option>
+    </select>
+  </label>
+  <button id="btnPlay" class="primario" type="button">Pausar</button>
+  <label>Velocidade
+    <select id="selVel">
+      <option value="10">10 min por segundo</option>
+      <option value="60">1 hora por segundo</option>
+      <option value="360">6 horas por segundo</option>
+      <option value="1440" selected>1 dia por segundo</option>
+      <option value="10080">7 dias por segundo</option>
+    </select>
+  </label>
+  <input id="barra" type="range" min="0" max="1" step="1" value="0" aria-label="Posição no ano">
+  <span id="relogio" class="relogio">Dia 1, 00:00</span>
+</section>
+
+<main>
+  <!-- Tela 1 -->
+  <section id="tela-agora" class="tela ativa">
+    <p class="explica"><b>O que mostra:</b> a situação neste instante da simulação. <b>Por que importa:</b> é a tela de quem opera a planta; o ripple depois do filtro precisa ficar abaixo do limite de dano.</p>
+    <div class="grade">
+      <article class="cartao"><h2>Ripple antes do filtro</h2><p class="valor" id="vAntes">0,0%</p><p class="nota">pico a pico, da corrente do conversor</p></article>
+      <article class="cartao"><h2>Ripple depois do filtro</h2><p class="valor" id="vDepois">0,0%</p><p class="nota" id="notaDepois">limite de dano: 10%</p></article>
+      <article class="cartao"><h2>Potência da planta</h2><p class="valor" id="vPot">0%</p><p class="nota" id="vH2">0 kg/h de H₂</p></article>
+      <article class="cartao"><h2>Eletrolisador</h2><p class="valor" id="vEstado"><span class="chip ok">Parado</span></p><p class="nota" id="vFiltroResumo">Filtro: -</p></article>
+    </div>
+    <article class="cartao largo">
+      <h2>Ripple no dia (antes e depois do filtro)</h2>
+      <canvas id="gDia" height="240"></canvas>
+      <div class="legenda"><span class="l1">antes do filtro</span><span class="l2">depois do filtro</span><span class="l3">limite de dano</span></div>
+    </article>
+  </section>
+
+  <!-- Tela 2 -->
+  <section id="tela-filtro" class="tela">
+    <p class="explica"><b>O que mostra:</b> quanto resta da capacitância original do filtro, estimada pelos dois sensores, e quando a troca será necessária. <b>Por que importa:</b> o filtro envelhece em silêncio; sem esta medida, ninguém percebe até o ripple voltar a ser perigoso.</p>
+    <div class="grade">
+      <article class="cartao"><h2>Capacitância estimada</h2><p class="valor grande" id="fEst">100%</p><p class="nota">da original, medida pelos dois sensores</p></article>
+      <article class="cartao"><h2>Situação do filtro</h2><p class="valor" id="fEstado"><span class="chip ok">Normal</span></p><p class="nota" id="fPrev">Previsão de troca: -</p></article>
+      <article class="cartao"><h2>Valor real (só na simulação)</h2><p class="valor" id="fReal">100%</p><p class="nota">na planta real esse número não existe</p></article>
+    </div>
+    <article class="cartao largo">
+      <h2>Capacitância ao longo do ano</h2>
+      <canvas id="gFiltro" height="260"></canvas>
+      <div class="legenda"><span class="l1">estimada</span><span class="l4">real (simulação)</span><span class="l2">limite de aviso</span><span class="l3">limite de troca</span></div>
+    </article>
+  </section>
+
+  <!-- Tela 3 -->
+  <section id="tela-alertas" class="tela">
+    <p class="explica"><b>O que mostra:</b> os avisos que o módulo enviaria à manutenção. <b>Por que importa:</b> o aviso vem anos antes do ripple perigoso, e é isso que permite trocar o filtro no momento certo e sem parar a planta.</p>
+    <article class="cartao largo">
+      <h2>Alertas até agora</h2>
+      <ul id="listaAlertas" class="alertas"></ul>
+    </article>
+  </section>
+
+  <!-- Tela 4 -->
+  <section id="tela-historico" class="tela">
+    <p class="explica"><b>O que mostra:</b> um valor por dia, até o dia atual. <b>Por que importa:</b> mostra o efeito do filtro no que interessa à planta, o hidrogênio produzido e o que se perde quando o eletrolisador precisa esperar.</p>
+    <article class="cartao largo">
+      <div class="linha-titulo">
+        <h2>Histórico diário</h2>
+        <select id="selMetrica">
+          <option value="h2_kg">Hidrogênio produzido (kg/dia)</option>
+          <option value="h2_perdido_kg">Hidrogênio não produzido por causa do ripple (kg/dia)</option>
+          <option value="horas_espera">Horas em espera (h/dia)</option>
+          <option value="ripple_depois_max">Maior ripple depois do filtro (pico a pico)</option>
+        </select>
+      </div>
+      <canvas id="gHist" height="280"></canvas>
+    </article>
+  </section>
+
+  <!-- Tela 5 -->
+  <section id="tela-prejuizo" class="tela">
+    <p class="explica"><b>O que mostra:</b> quanto dinheiro a solução evita perder, somado dia a dia. <b>Por que importa:</b> traduz o ripple em reais (vida do eletrolisador e hidrogênio). Os reais usam estimativas marcadas no config.py.</p>
+    <div class="grade">
+      <article class="cartao"><h2>Prejuízo evitado até agora</h2><p class="valor grande" id="pTotal">R$ 0</p><p class="nota">filtro mais módulo, contra não ter nenhum dos dois</p></article>
+      <article class="cartao"><h2>Evitado pelo aviso</h2><p class="valor grande" id="pAviso">R$ 0</p><p class="nota">contra o filtro envelhecer sem ninguém perceber</p></article>
+    </div>
+    <article class="cartao largo">
+      <h2>Acumulado no ano (R$)</h2>
+      <canvas id="gPrej" height="260"></canvas>
+      <div class="legenda"><span class="l1">filtro e módulo</span><span class="l2">só pelo aviso</span></div>
+      <p class="nota">Valores em reais calculados com estimativas (custo do equipamento, vida de referência, preço do hidrogênio). Servem para comparar cenários, não são medidas da planta.</p>
+    </article>
+  </section>
+
+  <!-- Tela 6 -->
+  <section id="tela-comparar" class="tela">
+    <p class="explica"><b>O que mostra:</b> os dois anos simulados lado a lado, com o mesmo relógio. À esquerda, o aviso é atendido e o filtro é trocado. À direita, o aviso é ignorado por anos. <b>Por que importa:</b> é a prova de que o aviso vale: sem ele, o filtro chega a um ponto em que atrapalha e o eletrolisador precisa esperar no sol fraco.</p>
+    <div class="duas">
+      <article class="cartao"><h2 id="cmpTitulo0">-</h2>
+        <h3 class="sub">Capacitância do filtro</h3><canvas id="cmpFiltro0" height="200"></canvas>
+        <h3 class="sub">Maior ripple do dia, depois do filtro</h3><canvas id="cmpRipple0" height="170"></canvas>
+        <table class="resumo-tab" id="cmpTab0"></table></article>
+      <article class="cartao"><h2 id="cmpTitulo1">-</h2>
+        <h3 class="sub">Capacitância do filtro</h3><canvas id="cmpFiltro1" height="200"></canvas>
+        <h3 class="sub">Maior ripple do dia, depois do filtro</h3><canvas id="cmpRipple1" height="170"></canvas>
+        <table class="resumo-tab" id="cmpTab1"></table></article>
+    </div>
+    <div class="legenda"><span class="l1">estimada</span><span class="l4">real (simulação)</span><span class="l2">limite de aviso / ripple</span><span class="l3">limite de troca / de dano</span></div>
+  </section>
+</main>
+
+<nav class="abas" aria-label="Telas do monitoramento">
+  <button data-tela="agora" class="ativa">Agora</button>
+  <button data-tela="filtro">Filtro</button>
+  <button data-tela="alertas">Alertas <span id="nAlertas" class="contador">0</span></button>
+  <button data-tela="historico">Histórico</button>
+  <button data-tela="prejuizo">Prejuízo</button>
+  <button data-tela="comparar">Os dois anos</button>
+</nav>
+</div>
+
+<script src="dados/ano_simulado.js"></script>
+<script src="dados/laboratorio.js"></script>
+<script src="lab_modelo.js"></script>
+<script src="app.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

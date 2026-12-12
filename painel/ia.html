@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Controlador H2 · painel da IA</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body class="ia">
+<header>
+  <img src="logo-ia.svg" alt="Logo: gota azul com folha verde">
+  <div>
+    <h1>Controlador H₂ · painel da IA</h1>
+    <div class="sub" id="estado-api">conectando à API…</div>
+  </div>
+  <span class="chip" id="chip-hora">–</span>
+  <span class="estado off" id="estado-oi"><span class="ponto"></span><span id="estado-oi-txt">sem conexão</span></span>
+</header>
+
+<div class="grade" style="grid-template-columns:1fr">
+  <section class="cartao">
+    <h2>Cenários da banca</h2>
+    <p class="explica">Cada botão carrega um cenário simulado (dados da malha, caso-base do TCC; ver premissas). A sombra passageira depende de simulação de 1 minuto e fica desabilitada.</p>
+    <div class="escolha-cenarios" id="botoes-cenarios"><span class="explica">sem dados</span></div>
+  </section>
+
+  <section class="cartao">
+    <h2>Canais do ciclo</h2>
+    <p class="explica">Caminho de uma decisão. Clique em Reproduzir para ver cada bloco acender na ordem do ciclo.</p>
+    <div class="diagrama" id="diagrama">
+      <div class="bloco" data-i="0"><b>Sensores</b><span>medem a planta</span></div><div class="seta">&rarr;</div>
+      <div class="bloco" data-i="1"><b>Fontes</b><span>confirmam o dado</span></div><div class="seta">&rarr;</div>
+      <div class="bloco" data-i="2"><b>IA</b><span>escolhe a hipótese</span></div><div class="seta">&rarr;</div>
+      <div class="bloco" data-i="3"><b>CLP</b><span>aceita ou recusa</span></div><div class="seta">&rarr;</div>
+      <div class="bloco" data-i="4"><b>Interface</b><span>mostra o resultado</span></div>
+      <button class="primario" id="btn-reproduzir" style="margin-left:auto">Reproduzir</button>
+    </div>
+  </section>
+
+  <section class="cartao">
+    <h2>Resultado do cenário</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="kpi-h2">sem dados</div><div class="r">H₂ total (kg)</div></div>
+      <div class="kpi"><div class="v" id="kpi-dec">sem dados</div><div class="r">horas com decisão</div></div>
+      <div class="kpi"><div class="v" id="kpi-rec">sem dados</div><div class="r">horas com CLP recusado</div></div>
+    </div>
+  </section>
+
+  <section class="cartao">
+    <h2>Linha do tempo <span class="explica" id="tempo-titulo"></span></h2>
+    <ul class="tempo" id="tempo"><li><div class="icone">–</div><div class="det">escolha um cenário</div></li></ul>
+  </section>
+
+  <section class="cartao">
+    <h2>Curva de aprendizado da taxa de desgaste</h2>
+    <p class="explica">A IA começa na taxa da literatura e aprende a taxa real pela medição de tensão. Todos os valores vêm de <code>GET /aprendizado</code>; sem a API, o gráfico fica vazio.</p>
+    <svg class="curva" id="curva" viewBox="0 0 700 260" preserveAspectRatio="none"></svg>
+  </section>
+</div>
+
+<div class="grade" style="grid-template-columns:1fr 1fr">
+  <section class="cartao">
+    <h2>O que a IA recebe (pelo CLP)</h2>
+    <p class="explica">Cada valor vem de um sensor próprio, lido pelo CLP. A origem diz se o valor é real ou estimativa.</p>
+    <table><thead><tr><th>Sensor</th><th>Valor</th><th>Origem</th></tr></thead><tbody id="tab-sensores"></tbody></table>
+  </section>
+
+  <section class="cartao">
+    <h2>Saúde das pilhas</h2>
+    <p class="explica">Quanto cada pilha já gastou da vida útil, e quanto falta no ritmo atual (estimativa).</p>
+    <table><thead><tr><th>Pilha</th><th>Horas ligada</th><th>Partidas</th><th>Vida usada</th><th>Dias até a troca</th><th>Custo consumido</th></tr></thead><tbody id="tab-saude"></tbody></table>
+  </section>
+
+  <section class="cartao">
+    <h2>Última decisão</h2>
+    <div class="decisao" id="caixa-decisao"><div class="acao" id="dec-acao">–</div><div class="explica" id="dec-motivo" style="margin:4px 0 0"></div></div>
+    <div class="linha-kv" style="margin-top:10px"><span>Pilha A (carga)</span><span id="dec-a">–</span></div>
+    <div class="linha-kv"><span>Pilha BC (carga)</span><span id="dec-bc">–</span></div>
+  </section>
+
+  <section class="cartao">
+    <h2>Restrições ativas</h2>
+    <p class="explica">Limites de segurança e qualidade que estão mexendo na decisão agora.</p>
+    <div id="restricoes" class="explica">nenhuma</div>
+  </section>
+</div>
+
+<div class="rodape"><span id="rodape-txt">sem dados</span><span class="ponto"></span></div>
+
+<script>
+const API = "http://127.0.0.1:8000";
+const ORIGEM = {
+  potencia_solar: ["modelo calibrado (SAM e clima real)", "modelo"],
+  corrente_A: ["modelo calibrado (Silva 2024)", "modelo"],
+  corrente_BC: ["modelo calibrado (Silva 2024)", "modelo"],
+  vazao_h2: ["modelo calibrado (Silva 2024)", "modelo"],
+  temperatura_ar: ["REAL: Open-Meteo, Pecém 2025", "real"],
+  umidade_ar: ["REAL: Open-Meteo, Pecém 2025", "real"],
+  temperatura_pilha: ["estimativa do projeto", "estimativa"],
+  pressao: ["estimativa do projeto", "estimativa"],
+  condutividade: ["estimativa do projeto", "estimativa"],
+  pureza_h2_o2: ["estimativa do projeto", "estimativa"],
+};
+const UNIDADE = { potencia_solar: "kW", corrente_A: "A", corrente_BC: "A", vazao_h2: "kg/h",
+  temperatura_ar: "°C", umidade_ar: "%", temperatura_pilha: "°C", pressao: "bar", condutividade: "µS/cm", pureza_h2_o2: "%" };
+const f = (x, c = 1) => (x === null || x === undefined) ? "–" : Number(x).toLocaleString("pt-BR", { maximumFractionDigits: c, minimumFractionDigits: c });
+const pct = (x) => `${f(x * 100, 1)}%`;
+
+async function ler(caminho) {
+  const r = await fetch(API + caminho, { cache: "no-store" });
+  if (!r.ok) throw new Error(caminho + " " + r.status);
+  return r.json();
+}
+
+async function atualizar() {
+  try {
+    const [sens, saude, ult] = await Promise.all([ler("/sensores"), ler("/saude"), ler("/ultima_decisao")]);
+    document.getElementById("estado-api").textContent = "API no ar · atualiza a cada 2 s";
+    document.getElementById("rodape-txt").textContent = "Sistema operando: leituras ao vivo do CLP.";
+    document.getElementById("chip-hora").textContent = new Date().toLocaleTimeString("pt-BR");
+
+    const tabS = document.getElementById("tab-sensores");
+    tabS.innerHTML = "";
+    for (const [nome, valor] of Object.entries(sens.valores)) {
+      const [orig, tipo] = ORIGEM[nome] || ["–", ""];
+      const falha = sens.falhas.includes(nome);
+      tabS.insertAdjacentHTML("beforeend",
+        `<tr><td>${nome.replace(/_/g, " ")}</td><td>${falha ? '<span style="color:var(--vermelho)">sem resposta</span>' : f(valor, 2) + " " + (UNIDADE[nome] || "")}</td><td>${orig}</td></tr>`);
+    }
+
+    const tabH = document.getElementById("tab-saude");
+    tabH.innerHTML = "";
+    for (const [pilha, h] of Object.entries(saude)) {
+      tabH.insertAdjacentHTML("beforeend",
+        `<tr><td>${pilha}</td><td>${f(h.horas, 0)}</td><td>${h.partidas}</td><td>${pct(h.fracao_vida_usada)}</td>
+         <td>${h.dias_ate_troca === null ? "–" : f(h.dias_ate_troca, 0)}</td><td>R$ ${f(h.custo_da_troca_consumido_r, 0)}</td></tr>`);
+    }
+
+    const caixa = document.getElementById("caixa-decisao");
+    const acao = ult.acao || "–";
+    document.getElementById("dec-acao").textContent = acao === "operar" ? "Operar" : acao === "esperar" ? "Esperar" : acao;
+    caixa.className = "decisao" + (acao === "esperar" ? " espera" : acao.startsWith("CLP") ? " recusa" : "");
+    document.getElementById("dec-motivo").textContent = ult.motivo || "";
+    document.getElementById("dec-a").textContent = ult.carga_A === undefined ? "–" : pct(ult.carga_A);
+    document.getElementById("dec-bc").textContent = ult.carga_BC === undefined ? "–" : pct(ult.carga_BC);
+
+    const rest = document.getElementById("restricoes");
+    rest.innerHTML = (ult.restricoes && ult.restricoes.length) ? ult.restricoes.map((m) => `<div>• ${m}</div>`).join("") : "nenhuma";
+    if (document.getElementById("curva").textContent.includes("sem dados")) desenharCurva();
+  } catch (erro) {
+    document.getElementById("rodape-txt").textContent = "sem dados";
+    document.getElementById("estado-api").textContent = "API fora do ar: " + erro.message + " (rode o uvicorn da api)";
+    const sd = (n) => `<tr><td colspan="${n}">sem dados</td></tr>`;
+    document.getElementById("tab-sensores").innerHTML = sd(3);
+    document.getElementById("tab-saude").innerHTML = sd(6);
+    document.getElementById("dec-acao").textContent = "sem dados";
+    document.getElementById("caixa-decisao").className = "decisao";
+    document.getElementById("dec-motivo").textContent = "";
+    document.getElementById("dec-a").textContent = "sem dados";
+    document.getElementById("dec-bc").textContent = "sem dados";
+    document.getElementById("restricoes").textContent = "sem dados";
+    for (const id of ["kpi-h2", "kpi-dec", "kpi-rec"]) document.getElementById(id).textContent = "sem dados";
+    document.getElementById("tempo-titulo").textContent = "";
+    document.getElementById("tempo").innerHTML = '<li><div class="icone">–</div><div class="det">sem dados</div></li>';
+    document.getElementById("curva").innerHTML = '<text x="350" y="130" text-anchor="middle">sem dados</text>';
+    document.getElementById("chip-hora").textContent = "–";
+  }
+}
+atualizar();
+setInterval(atualizar, 2000);
+const pt = (x, c = 2) => Number(x).toLocaleString("pt-BR", { maximumFractionDigits: c });
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let cenarioAtual = null;
+
+async function verOi() {
+  const el = document.getElementById("estado-oi");
+  try { await ler("/oi"); el.className = "estado"; document.getElementById("estado-oi-txt").textContent = "Online"; return true; }
+  catch (e) { el.className = "estado off"; document.getElementById("estado-oi-txt").textContent = "sem conexão"; return false; }
+}
+
+async function montarBotoes() {
+  const caixa = document.getElementById("botoes-cenarios");
+  try {
+    const nomes = await ler("/cenarios");
+    caixa.innerHTML = "";
+    for (const nome of nomes) {
+      const b = document.createElement("button");
+      b.textContent = nome.replace(/_/g, " ");
+      b.dataset.nome = nome;
+      b.setAttribute("aria-pressed", "false");
+      b.onclick = () => escolher(nome);
+      caixa.appendChild(b);
+    }
+    // a lista não diz quem está indisponível: consultar cada cenário (o texto vem de "motivo")
+    for (const nome of nomes) {
+      const c = await ler("/cenarios/" + nome);
+      if (!c.disponivel) {
+        const b = caixa.querySelector(`[data-nome="${nome}"]`);
+        b.disabled = true;
+        caixa.insertAdjacentHTML("beforeend", `<p class="nota">${esc(nome)}: indisponível: ${esc(c.motivo)}</p>`);
+      }
+    }
+  } catch (e) { caixa.innerHTML = '<span class="explica">sem dados (API fora do ar)</span>'; }
+}
+
+async function escolher(nome) {
+  document.querySelectorAll("#botoes-cenarios button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.nome === nome)));
+  try {
+    const c = await ler("/cenarios/" + nome);
+    cenarioAtual = c;
+    document.getElementById("tempo-titulo").textContent = "· " + nome.replace(/_/g, " ");
+    const r = c.resultado || {};
+    const val = (x, d) => (x === undefined || x === null) ? "sem dados" : pt(x, d);
+    document.getElementById("kpi-h2").textContent = val(r.h2_total_kg, 1);
+    document.getElementById("kpi-dec").textContent = val(r.horas_com_decisao, 0);
+    document.getElementById("kpi-rec").textContent = val(r.horas_clp_recusado, 0);
+    const ul = document.getElementById("tempo");
+    ul.innerHTML = "";
+    for (const l of c.linha_do_tempo) {
+      const espera = l.decisao.startsWith("esperar");
+      const recusa = /clp_aceito=false/i.test(l.resultado) || l.decisao.startsWith("sem decisão");
+      ul.insertAdjacentHTML("beforeend",
+        `<li class="${recusa ? "recusa" : espera ? "espera" : ""}"><div class="icone">${String(l.hora).padStart(2, "0")}h</div>
+         <div><div class="titulo">${esc(l.decisao)}</div>
+         <div class="det"><b>fonte:</b> ${esc(l.fonte)} · <b>dado:</b> ${esc(l.dado)} · <b>hipótese:</b> ${esc(l.hipotese)}</div>
+         <div class="det"><b>resultado:</b> ${esc(l.resultado)}</div></div></li>`);
+    }
+    if (!c.linha_do_tempo.length) ul.innerHTML = '<li><div class="icone">–</div><div class="det">sem dados</div></li>';
+  } catch (e) {
+    document.getElementById("tempo").innerHTML = '<li><div class="icone">–</div><div class="det">sem dados</div></li>';
+    for (const id of ["kpi-h2", "kpi-dec", "kpi-rec"]) document.getElementById(id).textContent = "sem dados";
+  }
+}
+
+async function reproduzir() {
+  const btn = document.getElementById("btn-reproduzir");
+  btn.disabled = true;
+  const blocos = document.querySelectorAll("#diagrama .bloco");
+  for (const b of blocos) {
+    blocos.forEach((x) => x.classList.remove("aceso"));
+    b.classList.add("aceso");
+    await new Promise((ok) => setTimeout(ok, 700));
+  }
+  blocos.forEach((x) => x.classList.remove("aceso"));
+  btn.disabled = false;
+}
+
+async function desenharCurva() {
+  const svg = document.getElementById("curva");
+  try {
+    const c = await ler("/aprendizado?dias=60");
+    const W = 700, H = 260, m = { e: 50, d: 20, t: 20, b: 34 };
+    const todos = [...c.estimada_uv_h, c.verdadeira_uv_h, c.literatura_uv_h];
+    const ymin = Math.floor(Math.min(...todos) - 1), ymax = Math.ceil(Math.max(...todos) + 1);
+    const dmax = c.dia[c.dia.length - 1];
+    const X = (d) => m.e + (d / dmax) * (W - m.e - m.d);
+    const Y = (v) => H - m.b - ((v - ymin) / (ymax - ymin)) * (H - m.t - m.b);
+    const pts = c.dia.map((d, i) => `${X(d).toFixed(1)},${Y(c.estimada_uv_h[i]).toFixed(1)}`).join(" ");
+    const linha = (v, cor, rot) => `<line x1="${m.e}" x2="${W - m.d}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cor}" stroke-dasharray="6 4"/>
+      <text x="${W - m.d - 4}" y="${Y(v) - 5}" text-anchor="end" style="fill:${cor}">${rot}</text>`;
+    let eixo = "";
+    for (let v = ymin; v <= ymax; v += Math.max(1, Math.round((ymax - ymin) / 5))) eixo += `<text x="${m.e - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+    for (let d = 0; d <= dmax; d += 10) eixo += `<text x="${X(d)}" y="${H - 14}" text-anchor="middle">${d}</text>`;
+    svg.innerHTML = eixo +
+      linha(c.literatura_uv_h, "#f0b043", `literatura: ${pt(c.literatura_uv_h, 1)} µV/h`) +
+      linha(c.verdadeira_uv_h, "#ff7a6b", `verdadeira: ${pt(c.verdadeira_uv_h, 1)} µV/h (escondida da IA, valor da simulação)`) +
+      `<polyline points="${pts}" fill="none" stroke="#22c55e" stroke-width="2.5"/>
+       <text x="${m.e}" y="12">µV/h</text><text x="${W - m.d}" y="${H - 2}" text-anchor="end">dia</text>
+       <text x="${X(dmax)}" y="${Y(c.estimada_uv_h[c.estimada_uv_h.length - 1]) + 16}" text-anchor="end" style="fill:#22c55e">estimada pela IA</text>`;
+  } catch (e) { svg.innerHTML = '<text x="350" y="130" text-anchor="middle">sem dados</text>'; }
+}
+
+document.getElementById("btn-reproduzir").onclick = reproduzir;
+verOi(); setInterval(verOi, 5000);
+montarBotoes();
+desenharCurva();
+
+</script>
+</body>
+</html>

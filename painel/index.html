@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Controlador H2 · painel</title>
+  <link rel="stylesheet" href="estilo.css">
+  <script type="importmap">
+    { "imports": { "three": "./lib/three.module.js" } }
+  </script>
+</head>
+<body>
+<header>
+  <img src="logo.svg" alt="Logo do controlador">
+  <div>
+    <h1>Controlador supervisório do eletrolisador PEM</h1>
+    <div class="sub" id="subtitulo">Carregando o dia…</div>
+  </div>
+  <span class="chip" id="chip-fonte">dados reais, em replay</span>
+  <div class="controles">
+    <select id="seletor-dia" aria-label="Escolher o dia">
+      <option value="dados/dia_A.json">Dia normal (28/04/2025)</option>
+      <option value="dados/dia_A_falha.json">Dia com falha da API às 12h e 13h</option>
+    </select>
+    <button id="btn-voltar" title="Voltar uma hora">◀</button>
+    <button id="btn-play" class="primario">Reproduzir</button>
+    <button id="btn-avancar" title="Avançar uma hora">▶</button>
+    <select id="velocidade" aria-label="Velocidade">
+      <option value="2500">lento</option>
+      <option value="1200" selected>normal</option>
+      <option value="500">rápido</option>
+    </select>
+    <button id="btn-nuvem" title="Ir para o meio-dia, com nuvens">Ir para a nuvem (12h)</button>
+    <button id="btn-restricoes">Restrições e parâmetros</button>
+  </div>
+</header>
+
+<div class="grade">
+  <aside class="cartao controlador" aria-label="Controlador">
+    <div class="simbolo">
+      <img src="logo.svg" alt="">
+      <div>
+        <div class="explica" style="margin:0">Controlador</div>
+        <div class="hora" id="hora">--:--</div>
+      </div>
+    </div>
+    <p class="explica">Decide, a cada hora, quantas pilhas ligar e com que carga. Só o CLP aplica a decisão.</p>
+
+    <div class="linha-kv"><span>Sol agora</span><span id="k-sol">–</span></div>
+    <div class="linha-kv"><span>Previsão das próximas horas</span><span id="k-prev">–</span></div>
+    <div class="previsao-barras" id="barras-previsao" aria-label="Previsão do sol"></div>
+
+    <div class="decisao" id="caixa-decisao">
+      <div class="acao" id="k-acao">–</div>
+      <div id="k-motivo" class="explica" style="margin:4px 0 0"></div>
+    </div>
+
+    <div class="linha-kv" style="margin-top:10px"><span>Pilha A (carga)</span><span id="k-cargaA">–</span></div>
+    <div class="linha-kv"><span>Pilha BC (carga)</span><span id="k-cargaBC">–</span></div>
+    <div class="linha-kv"><span>CLP</span><span id="k-clp">–</span></div>
+    <div class="linha-kv"><span>Consumo da planta</span><span id="k-consumo">–</span></div>
+    <div class="linha-kv"><span>Hidrogênio nesta hora</span><span id="k-h2">–</span></div>
+    <div class="linha-kv"><span>Hidrogênio acumulado</span><span id="k-h2acum">–</span></div>
+  </aside>
+
+  <main class="cartao" aria-label="Visões">
+    <div class="abas" role="tablist">
+      <button role="tab" aria-selected="true" data-aba="3d">Planta em 3D (ilustrativa)</button>
+      <button role="tab" aria-selected="false" data-aba="tabela">Prática: números do dia</button>
+      <button role="tab" aria-selected="false" data-aba="canal">Ligação: o canal</button>
+    </div>
+
+    <section class="vista ativa" id="vista-3d" aria-label="Planta em 3D">
+      <p class="explica">Ilustração da planta. As cores e alturas acompanham a decisão do controlador hora a hora. Os números vêm do dia real, não do desenho.</p>
+      <div id="cena3d">
+        <div class="legenda3d">
+          <div><span class="cor" style="background:#f0b043"></span>placas solares (sol medido)</div>
+          <div><span class="cor" style="background:#2d6cdf"></span>pilha A (carga)</div>
+          <div><span class="cor" style="background:#1f8a70"></span>pilha BC (carga)</div>
+          <div><span class="cor" style="background:#9aa8b6"></span>hidrogênio no tanque</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="vista" id="vista-tabela" aria-label="Números do dia">
+      <p class="explica">Cada linha é uma hora. A linha marcada é a hora que está sendo mostrada. As horas futuras aparecem esmaecidas.</p>
+      <svg class="grafico" id="grafico" viewBox="0 0 800 220" preserveAspectRatio="none" role="img" aria-label="Sol e consumo ao longo do dia"></svg>
+      <div style="overflow:auto; max-height:320px">
+        <table>
+          <thead>
+            <tr><th>Hora</th><th>Sol (kW)</th><th>Decisão</th><th>Carga A</th><th>Carga BC</th><th>CLP</th><th>Consumo (kW)</th><th>H₂ (kg/h)</th></tr>
+          </thead>
+          <tbody id="corpo-tabela"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="vista" id="vista-canal" aria-label="Ligação entre as peças">
+      <p class="explica">Cada peça é um programa separado, e elas só se falam por mensagens (os canais). Clique numa peça para ver a tela dela e as mensagens que ela trocou. As mensagens aparecem conforme o dia avança.</p>
+      <svg id="malha" viewBox="0 0 900 430" role="img" aria-label="Malha: controlador no centro, peças ao redor e os canais entre elas"></svg>
+      <div class="cartao" id="tela-peca" style="margin-top:12px">
+        <div class="explica">Clique numa peça na malha acima.</div>
+      </div>
+      <div class="cartao" style="margin-top:12px">
+        <h2>Validação</h2>
+        <p class="explica">Cada mensagem traz um código (SHA-256) calculado a partir do texto dela e do código da mensagem anterior. Se alguém mudar uma mensagem, o código dela deixa de bater, e a cadeia quebra a partir dali.</p>
+        <button id="btn-validar" class="primario">Conferir a cadeia de mensagens</button>
+        <span id="resultado-validacao" class="explica" style="margin-left:10px"></span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="cartao restricoes" id="caixa-restricoes" hidden style="margin:0 18px 18px">
+  <h2>Restrições e parâmetros do projeto</h2>
+  <p class="explica">Cada número tem a sua origem. Os marcados como ESTIMATIVA são escolhas do projeto e precisam ser ditos na banca.</p>
+  <table>
+    <thead><tr><th>Parâmetro</th><th>Valor</th><th>Unidade</th><th>Origem</th></tr></thead>
+    <tbody id="corpo-restricoes"></tbody>
+  </table>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

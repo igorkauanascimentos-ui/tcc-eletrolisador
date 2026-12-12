@@ -1,0 +1,4 @@
+A normal       H2   48.24 kg  partidas 1  recusas do CLP 0  tanque 48 kg  
+A nuvem        H2   32.39 kg  partidas 2  recusas do CLP 0  tanque 32 kg  
+B normal       H2  441.61 kg  partidas 2  recusas do CLP 0  tanque 442 kg  compra   7326.1 kWh  custo R$  3,195.36
+B eventos      H2  416.22 kg  partidas 3  recusas do CLP 0  tanque 416 kg  compra  16999.3 kWh  custo R$  4,648.40

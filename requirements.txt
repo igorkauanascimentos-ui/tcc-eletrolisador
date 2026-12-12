@@ -1,0 +1,12 @@
+numpy
+scipy
+scikit-learn
+matplotlib
+pandas
+pytest
+ziglang
+fastapi
+uvicorn
+httpx
+pymodbus==3.6.9
+pypdf

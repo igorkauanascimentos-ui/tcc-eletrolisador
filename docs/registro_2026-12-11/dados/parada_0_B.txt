@@ -1,0 +1,6 @@
+parada = 0.0 uV/h -> custo por hora parada R$ 0.00 (1 h)
+cenário B: dias simulados 365
+ingênua      margem       -789,108 R$   H2   179.58 t   partidas   730   energia comprada    3965.7 MWh
+escalonada   margem       -962,388 R$   H2   180.83 t   partidas   730   energia comprada    4121.1 MWh
+controlador  margem        807,120 R$   H2   124.47 t   partidas   358   energia comprada    2150.3 MWh
+ótimo        margem      1,027,290 R$   H2   137.11 t   partidas   541   energia comprada    1705.9 MWh

@@ -1,0 +1,5 @@
+cenário B: dias simulados 365
+ingênua      margem      1,924,514 R$   H2   179.58 t   partidas   730   energia comprada    3965.7 MWh
+escalonada   margem      1,833,613 R$   H2   180.83 t   partidas   730   energia comprada    4121.1 MWh
+controlador  margem      1,949,618 R$   H2   160.39 t   partidas   546   energia comprada    3414.5 MWh
+ótimo        margem      2,018,550 R$   H2   167.54 t   partidas   619   energia comprada    3397.5 MWh

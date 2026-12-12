@@ -1,0 +1,6 @@
+partida = 15.0 uV -> custo por partida R$ 101.50
+cenário A: dias simulados 365
+ingênua      margem        785,092 R$   H2    65.78 t   partidas   730   energia comprada       0.0 MWh
+escalonada   margem        828,022 R$   H2    66.05 t   partidas   737   energia comprada       0.0 MWh
+controlador  margem        857,438 R$   H2    66.23 t   partidas   727   energia comprada       0.0 MWh
+ótimo        margem        915,451 R$   H2    65.66 t   partidas   725   energia comprada       0.0 MWh

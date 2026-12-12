@@ -1,0 +1,32 @@
+{
+ "regra_B": "dia com maior corte anual (MWh, meias horas x 0,5) do Conj. Cumaru, 2025",
+ "B": [
+  [
+   "2025-10-02",
+   4299
+  ],
+  [
+   "2025-10-23",
+   3926
+  ],
+  [
+   "2025-10-03",
+   3925
+  ]
+ ],
+ "regra_A": "dia com menor razão entre irradiação às 12h e a mediana de 15 dias vizinhos, com nuvens >= 80% às 12h (Open-Meteo, lat -3.55, lon -38.87)",
+ "A": [
+  [
+   "2025-04-28",
+   0.21
+  ],
+  [
+   "2025-01-15",
+   0.22
+  ],
+  [
+   "2025-02-19",
+   0.24
+  ]
+ ]
+}
