@@ -1,460 +1,662 @@
-import * as THREE from "three";
+// Painel de apresentação da banca: Supercontroladora H2.
+// Regra de honestidade desta interface: dado da simulação aparece sem marca; valor inventado para ilustrar
+// um problema aparece com a marca EXEMPLO; limite que veio de fonte aparece com a fonte; limite do projeto
+// aparece como "adotado pelo projeto".
 
-// ---------- constantes ----------
-// Valores do TCC e da simulação. Marcados no texto da interface quando são exemplo.
-const KWH_POR_KG = 63.04;     // consumo medido da planta (Silva 2024, p. 65)
-const A_PILHA_A = 3750;       // corrente nominal da pilha A (TCC, Tabela 1)
-const A_PILHA_BC = 900;       // corrente nominal da pilha BC (TCC, Tabela 1)
-const TOLERANCIA = 0.01;      // 1% para dizer que o cálculo confere com a medição
-const LINK_WOKWI = "";        // URL do projeto Wokwi (ainda não informada)
+// ---------- constantes do projeto ----------
+const FARADAY = 96485;            // C/mol (constante física)
+const M_H2 = 2.016;               // g/mol
+const CEL_A = 120, CEL_BC = 142;  // células das pilhas (TCC, Tabela 1, Silva 2024)
+const A_A = 3750, A_BC = 900;     // corrente nominal das pilhas (TCC, Tabela 1)
+const P_NOM_KW = 1250;            // potência nominal do eletrolisador (EDP 2023)
+const H2_NOM_KG_H = 22.3;         // produção nominal (EDP 2023)
+const USINA_KW = 2980;            // usina solar dedicada, 2,98 MWp
+const KWH_REF = 63.04;            // consumo específico medido na planta real (Silva 2024, p. 65)
+const TOL_FARADAY = 0.01;         // 1%
+const TOL_ESPECIFICO = 0.15;      // 15% em torno do consumo específico de referência
+const LIMITE_RIPPLE = 0.10;       // pu pico a pico (LIMITE_DANO_PP do projeto)
+const FREQS = [120, 300, 1000, 10000];
+const LINK_WOKWI = "";            // URL do projeto Wokwi (ainda não informada)
 
-const CENARIOS = [
-  { id: "normal", nome: "Operação normal", exemplo: false, arquivo: "dados/dia_A.json", hora: null, destaque: null },
-  { id: "sol", nome: "Baixa geração solar", exemplo: false, arquivo: "dados/dia_A.json", hora: "sol_baixo", destaque: "placas" },
-  { id: "api", nome: "Falha de API (12h e 13h)", exemplo: false, arquivo: "dados/dia_A_falha.json", hora: 12, destaque: null },
-  { id: "ripple", nome: "Ripple anômalo 10 kHz", exemplo: true, arquivo: "dados/dia_A.json", hora: 12, destaque: "retificador" },
-  { id: "temp", nome: "Superaquecimento", exemplo: true, arquivo: "dados/dia_A.json", hora: 12, destaque: "pilhaA" },
-  { id: "filtro", nome: "Degradação do filtro", exemplo: true, arquivo: "dados/dia_A.json", hora: 12, destaque: "filtro" },
-];
-
-const DESC = {
-  placas: "Placas solares: potência da simulação (sol_kw)",
-  inversor: "Inversor: converte o sol em corrente contínua (ilustrativo)",
-  retificador: "Retificador: alimenta as pilhas com a corrente pedida pelo controlador",
-  filtro: "Filtro de capacitor de filme: atenua o ripple (ilustrativo)",
-  pilhaA: "Pilha A: carga = pedido do controlador",
-  pilhaBC: "Pilha BC: carga = pedido do controlador",
-  tanque: "Tanque de H₂: nível = H₂ acumulado na simulação",
+// ---------- fontes ----------
+const REFS = {
+  parache: { curto: "Parache et al. (2022)", cit: "Parache, F. et al. (2022). Impact of Power Converter Current Ripple on the Degradation of PEM Electrolyzer Performances. Membranes, 12(2), 109.", url: "https://doi.org/10.3390/membranes12020109", sustenta: "Em ensaio de 3.000 h com 4 eletrolisadores, o ripple triangular de 10 kHz foi a condição mais degradante. Também foram testados triangular de 1 kHz e senoidal de 300 Hz. Células pequenas (cerca de 2 A, ripple de cerca de 10%): extrapolar para o equipamento industrial é incerto.", conf: "Resumo da página da revista, conferido em 15/12/2026" },
+  gallay: { curto: "Gallay (2015)", cit: "Gallay, R. (2015). Metallized Film Capacitor Lifetime Evaluation and Failure Mode Analysis. CERN Yellow Reports, CERN-2015-003.", url: "https://doi.org/10.5170/CERN-2015-003.45", sustenta: "O fim de vida de capacitores de filme costuma ser definido como queda de 5% da capacitância. A autocicatrização do filme reduz a capacitância aos poucos até esse ponto.", conf: "Resumo da página do arXiv/CERN, conferido em 15/12/2026" },
+  endrodi: { curto: "Endrődi et al. (2025)", cit: "Endrődi, B. et al. (2025). Challenges and Opportunities of the Dynamic Operation of PEM Water Electrolyzers. Energies, 18(9), 2154.", url: "https://www.mdpi.com/1996-1073/18/9/2154", sustenta: "A operação intermitente muda pressão, temperatura e taxa de reação, e as partidas e paradas desgastam componentes.", conf: "Resumo da página da revista, conferido em 15/12/2026" },
+  bonanno: { curto: "Bonanno et al. (2024)", cit: "Revisão sobre eletrólise PEM em temperatura elevada: \"Review and Prospects of PEM Water Electrolysis at Elevated Temperature Operation\" (2024). Primeiro autor e periódico a conferir.", url: "https://orbit.dtu.dk/en/publications/review-and-prospects-of-pem-water-electrolysis-at-elevated-temper/", sustenta: "A faixa de operação usual de eletrolisadores PEM é de 50 a 80 °C; acima disso a literatura trata como operação em temperatura elevada, com mais desgaste.", conf: "Trecho de resultado de busca; autoria a conferir" },
+  iso: { curto: "ISO 22734-1:2025", cit: "ISO 22734-1:2025. Hydrogen generators using water electrolysis, Part 1: Safety.", url: "https://www.iso.org/standard/82766.html", sustenta: "A norma tem cláusulas de segurança de pressão (4.2.3), de temperatura (4.2.4) e do circuito de controle de segurança (4.6.2). Os valores de ajuste são do fabricante e não são públicos.", conf: "Sumário publicado; texto pago, não lido" },
+  modbus: { curto: "Modbus (2012)", cit: "Modbus Organization (2012). MODBUS Application Protocol Specification V1.1b3.", url: "https://modbus.org/specs.php", sustenta: "Quando o servidor recusa uma requisição, ele responde com o código da função somado a 0x80 (resposta de exceção). Sem resposta, o cliente chega ao tempo limite.", conf: "Resumo de resultados de busca; texto original a conferir" },
+  jombo: { curto: "Jombo et al. (2024)", cit: "Jombo, G.; Zhang, Y.; Lu, N. (2024). Sensor Fault Detection and Diagnosis: Methods and Challenges. 12th IFAC SAFEPROCESS.", url: "https://uhra.herts.ac.uk/id/eprint/14536/", sustenta: "Define a falha de sensor \"travado\" (fica preso em um valor) e descreve a detecção por resíduo: diferença entre o valor medido e o valor previsto por um modelo.", conf: "Resumo da página do repositório, conferido em 15/12/2026" },
+  rsc: { curto: "RSC EES (2025)", cit: "Artigo aberto sobre eletrólise PEM em carga baixa, Energy & Environmental Science (2025), DOI 10.1039/D5EE00048C. Título a conferir.", url: "https://pubs.rsc.org/en/content/articlehtml/2025/ee/d5ee00048c", sustenta: "Em carga baixa o hidrogênio que atravessa a membrana fica menos diluído no oxigênio do anodo. O risco é maior com densidade de corrente menor.", conf: "Trecho de resultado de busca; título a conferir" },
+  p2h: { curto: "arXiv:2301.12242", cit: "Extended Load Flexibility of Utility-Scale P2H Plants: Optimal Production Scheduling Considering Dynamic Thermal and HTO Impurity Effects (arXiv:2301.12242).", url: "https://arxiv.org/abs/2301.12242", sustenta: "Usa 2% de H₂ em O₂ como limite de desligamento, metade do limite inferior de explosividade (4%). O foco são eletrolisadores alcalinos: serve de analogia, não de valor para PEM.", conf: "Trecho de resultado de busca" },
+  chen: { curto: "Chen et al. (2022)", cit: "Chen, Chou, Blaabjerg, Davari (2022). Applied Sciences, 12(4), 1906.", url: "", sustenta: "Fonte do projeto para conversores intercalados e meta de ripple abaixo de 5%. O trecho exato ainda precisa ser conferido.", conf: "Citada no projeto; texto a conferir" },
+  edp: { curto: "EDP, GESEL/UFRJ (2023)", cit: "Apresentação pública da EDP no GESEL/UFRJ (2023), piloto do Porto do Pecém.", url: "", sustenta: "Eletrolisador PEM de 1,25 MW, 22,3 kg/h de H₂, saída a 40 barg, usina solar dedicada de 3 MWp.", conf: "Documento do projeto" },
+  tegani: { curto: "Tegani et al. (2026)", cit: "Tegani et al. (2026), fonte do projeto para o modelo de desgaste em volts por célula e a carga mínima de 15% por pilha.", url: "", sustenta: "Carga mínima de 15% por pilha. A base do desgaste por partida (150 µV por célula) não é declarada pelos autores: é premissa do projeto.", conf: "Documento do projeto" },
+  silva: { curto: "Silva (2024)", cit: "Silva (2024), dissertação usada na Tabela 1 do TCC.", url: "", sustenta: "Consumo medido da planta de 63,04 kWh/kg, auxiliares de 10,65%, tensão de Faraday de 1,48 V, pilhas de 120 e 142 células.", conf: "Documento do projeto" },
 };
 
-const NOS = [
-  { id: "wokwi", nome: "Wokwi (ESP32)", status: "confirmado", papel: "Placa ESP32 simulada no navegador. Faz GET /oi e POST /decisao na API pelo túnel.", tipo: "link", url: () => LINK_WOKWI, nota: "Link do projeto ainda não informado. Cole a URL em LINK_WOKWI, no arquivo painel/apresentacao.js.", imagem: "../docs/registro_2026-12-15/wokwi_print_rodada_limpa.jpg" },
-  { id: "scada", nome: "ScadaBR 1.2", status: "confirmado", papel: "Tela de supervisão. Lê as variáveis do CLP por Modbus TCP.", tipo: "link", url: () => "http://localhost:8080/ScadaBR/", nota: "Só abre no computador onde o ScadaBR está rodando (Tomcat, porta 8080)." },
-  { id: "sam", nome: "SAM (NREL)", status: "em revisão", papel: "Geração solar anual de referência: 4.999 MWh, comparada com o modelo próprio (5.065 MWh). Falta comprovar a execução no projeto.", tipo: "arquivo", caminho: "Print a gravar: docs/midia/sam_caso.png (ainda não existe)." },
-  { id: "proteus", nome: "Proteus", status: "a comprovar", papel: "Citado como ferramenta de simulação. Não há arquivo, log nem menção no projeto. Precisa de vídeo ou print da simulação.", tipo: "arquivo", caminho: "Vídeo a gravar: docs/midia/proteus.mp4 (ainda não existe)." },
-  { id: "nodered", nome: "Node-RED", status: "em revisão", papel: "Instalado com dashboard FlowFuse. O resumo diz que foi descartado; o plano de integração diz que é canal visual. Papel a definir.", tipo: "arquivo", caminho: "Print a gravar: docs/midia/nodered.png (ainda não existe)." },
-  { id: "cloudflare", nome: "Cloudflare Tunnel", status: "confirmado", papel: "Túnel temporário que expôs a API (porta 8000) para o Wokwi em 15/12. Já encerrado.", tipo: "arquivo", caminho: "docs/registro_2026-12-15/tunel_cloudflared.log" },
-  { id: "github", nome: "GitHub", status: "confirmado", papel: "Repositório público do projeto, com o código e a documentação.", tipo: "link", url: () => "https://github.com/igorkauanascimentos-ui/tcc-eletrolisador" },
-  { id: "excel", nome: "Excel", status: "confirmado", papel: "Planilha de conferência de um dia, com fórmulas abertas. Diferença entre a planilha e o modelo: zero.", tipo: "arquivo", caminho: "docs/registro_2026-12-13/planilha_conferencia_2025-04-28.xlsx" },
-  { id: "clp", nome: "CLP simulado", status: "confirmado", papel: "Servidor Modbus TCP na porta 5020. Recebe as medições e manda os pedidos das pilhas.", tipo: "arquivo", caminho: "clp/servidor.py" },
+const SEM_FONTE = [
+  "Limite de alarme de temperatura da pilha (70 °C no exemplo): valor adotado pelo projeto. O valor real é do fabricante; a ISO 22734-1 (cláusula 4.2.4) exige a função, mas não publica o número.",
+  "Pontos de ajuste de pressão: a ISO 22734-1 (cláusula 4.2.3) exige a função; o valor é do fabricante. O número de 40 barg é só a referência pública da EDP.",
+  "Tempo limite do CLP (3 s) e número de repetições (2): exemplos do projeto.",
+  "Atenuação do ramo de 10 kHz (0,0099), indutância e resistências do ramo: parâmetros de exemplo, sem medição.",
+  "Expoente k da dose de desgaste por ripple: hipótese do modelo.",
+  "Classes de ripple de 1 kHz, 300 Hz e mista: hipóteses de trabalho do projeto. Só o triangular de 10 kHz tem base experimental (Parache et al., 2022).",
+  "Aviso do filtro em 97% da capacitância e troca em 95%: estimativas do projeto. O critério de 5% é a convenção de fim de vida para filtros de filme (Gallay, 2015).",
 ];
 
-// ---------- estado e utilidades ----------
-const ESTADO = { dados: null, arquivo: null, cenario: CENARIOS[0], hora: 12, rodando: false, timer: null, cena: null, fluxo: true, destaque: null, hover: null, token: 0 };
+// ---------- cenários ----------
+const CENARIOS = [
+  { id: "normal", nome: "Operação normal", icone: "✅", grupo: "sim", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "pico", nome: "Pico de geração solar", icone: "☀️", grupo: "sim", arquivo: "dados/dia_A.json", hora: "pico" },
+  { id: "baixa", nome: "Pouco sol (início da manhã)", icone: "🌥️", grupo: "sim", arquivo: "dados/dia_A.json", hora: "baixa" },
+  { id: "nuvem", nome: "Queda brusca de geração (nuvem)", icone: "☁️", grupo: "sim", arquivo: "dados/dia_A.json", hora: "nuvem" },
+  { id: "api", nome: "Falha da API (12h e 13h)", icone: "📡", grupo: "sim", arquivo: "dados/dia_A_falha.json", hora: 12 },
+  { id: "ripple10k", nome: "Ripple nocivo de 10 kHz", icone: "〰️", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "misto", nome: "Ripple misto 10 kHz + 120 Hz", icone: "🌊", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "toleravel", nome: "Ripple tolerável de 1 kHz (IA não age)", icone: "🙂", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "temp", nome: "Superaquecimento da pilha", icone: "🌡️", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "filtro", nome: "Envelhecimento do filtro (97%)", icone: "🔋", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "sensor", nome: "Sensor de corrente travado", icone: "🛠️", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "clp", curto: "Modbus TCP 5020", nome: "CLP sem resposta", icone: "🎛️", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "pressao", nome: "Pressão alta no tanque", icone: "⚠️", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
+];
+
+// ---------- estado ----------
+const ES = { dados: null, arquivo: null, cenario: CENARIOS[0], hora: 12, rodando: false, timer: null, token: 0, pronto: false, sel: null, log: [], cont: null, rotulos: true };
 const $ = (id) => document.getElementById(id);
-const fmt = (x, casas = 1) => (x === null || x === undefined || Number.isNaN(x)) ? "–" : Number(x).toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
-const casasDe = (un) => (un === "pu pp" ? 2 : (un === "°C" || un === "%" || un === "W/m²" || un === "bar") ? 0 : 1);
+const fmt = (x, c = 1) => (x === null || x === undefined || Number.isNaN(x)) ? "–" : Number(x).toLocaleString("pt-BR", { minimumFractionDigits: c, maximumFractionDigits: c });
+const horaTxt = (h) => `${String(h).padStart(2, "0")}h`;
+const refChips = (ids) => ids.map((id) => `<a class="refchip" href="${REFS[id].url || "#"}" ${REFS[id].url ? 'target="_blank" rel="noopener"' : 'onclick="return false"'} title="${REFS[id].cit.replace(/"/g, "&quot;")}">${REFS[id].curto}</a>`).join("");
 
-function valoresExemplo(c) {
-  return {
-    ripple: c.id === "ripple" ? 0.14 : null,   // limite do projeto: 0,10 pu pp
-    temp: c.id === "temp" ? 71 : null,
-    filtro: c.id === "filtro" ? 97 : null,     // aviso de manutenção em 97%
-  };
+// ---------- cálculos do projeto ----------
+function faraday(h) {
+  const i1 = h.carga_A * A_A, i2 = h.carga_BC * A_BC;
+  return ((i1 * CEL_A + i2 * CEL_BC) * 3600 * M_H2) / (2 * FARADAY) / 1000;
+}
+const acumH2 = (horas, i) => horas.slice(0, i + 1).reduce((s, x) => s + x.h2_kg_h, 0);
+
+function resolverHora(c, d) {
+  const hs = d.horas;
+  if (c.hora === "pico") return hs.reduce((b, h, i) => (h.sol_kw > hs[b].sol_kw ? i : b), 0);
+  if (c.hora === "baixa") return Math.max(0, hs.findIndex((h) => h.sol_kw > 0 && h.sol_kw < 100));
+  if (c.hora === "nuvem") {
+    let melhor = 12, queda = 0;
+    for (let i = 9; i <= 16; i++) { const p = hs[i - 1]; const q = p.sol_kw >= 300 ? (p.sol_kw - hs[i].sol_kw) / p.sol_kw : 0; if (q > queda) { queda = q; melhor = i; } }
+    return melhor;
+  }
+  return c.hora;
 }
 
-function sinais(h, c) {
-  const ex = valoresExemplo(c);
+// ---------- conteúdo de cada cenário ----------
+const nd = (nome, un) => ({ nome, valor: null, un, casas: 0, origem: "não simulado", estado: "nd" });
+
+function sinaisBase(h) {
   return [
-    { nome: "Irradiância", valor: h.irradiacao_w_m2, un: "W/m²", origem: "dado meteorológico (simulação)", exemplo: false },
-    { nome: "Potência solar", valor: h.sol_kw, un: "kW", origem: "usina (simulação)", exemplo: false },
-    { nome: "Corrente pilha A", valor: h.carga_A * A_PILHA_A, un: "A", origem: "carga × 3.750 A", exemplo: false },
-    { nome: "Corrente pilha BC", valor: h.carga_BC * A_PILHA_BC, un: "A", origem: "carga × 900 A", exemplo: false },
-    { nome: "Ripple 10 kHz", valor: ex.ripple, un: "pu pp", origem: "sensor de corrente", exemplo: true },
-    { nome: "Temperatura do stack", valor: ex.temp, un: "°C", origem: "sensor", exemplo: true },
-    { nome: "Pressão de H₂", valor: null, un: "bar", origem: "não simulada", exemplo: false },
-    { nome: "Capacitância do filtro", valor: ex.filtro, un: "%", origem: "estimativa", exemplo: true },
+    { nome: "Irradiância", valor: h.irradiacao_w_m2, un: "W/m²", casas: 0, origem: "dado meteorológico (simulação)", estado: "ok" },
+    { nome: "Potência solar disponível", valor: h.sol_kw, un: "kW", casas: 1, origem: "usina solar (simulação)", estado: "ok" },
+    { nome: "Corrente da pilha A", valor: h.carga_A * A_A, un: "A", casas: 0, origem: "carga × 3.750 A", estado: "ok" },
+    { nome: "Preço da energia (PLD)", valor: h.pld_r_mwh, un: "R$/MWh", casas: 0, origem: "dado de mercado (simulação)", estado: "ok" },
   ];
 }
 
-function analise(h, c) {
-  if (c.id === "ripple") return { passos: ["sinal validado: corrente lida em janelas de 50 ms", "padrão confirmado: 10 kHz acima de 0,10 pu por 3 janelas", "solução calculada: ligar o ramo de correção de 10 kHz"], acao: "HR16 = 0b0100 (ramo 10 kHz ligado)" };
-  if (c.id === "temp") return { passos: ["sinal validado: temperatura de 71 °C", "padrão confirmado: acima do limite por 3 leituras", "solução calculada: reduzir o pedido da pilha A em 20%"], acao: `pedido pilha A: ${fmt(h.carga_A, 2)} → ${fmt(h.carga_A * 0.8, 2)}` };
-  if (c.id === "filtro") return { passos: ["sinal validado: atenuação de 10 kHz medida", "padrão confirmado: capacitância em 97% (limite do aviso)", "solução calculada: aviso de manutenção e nova previsão de troca"], acao: "aviso enviado à manutenção" };
-  if (c.id === "api") return { passos: [`sinal: API sem resposta na hora ${h.hora}`, "padrão confirmado: falha de comunicação, não de sensor", `solução calculada: ${h.motivo}`], acao: `CLP ${h.aceito ? "aceitou" : "recusou"} o pedido · pilha A ${fmt(h.carga_A, 2)} · pilha BC ${fmt(h.carga_BC, 2)}` };
-  return { passos: [`sinal validado: sol de ${fmt(h.sol_kw, 1)} kW`, `padrão confirmado: ${h.acao === "operar" ? "sol suficiente para operar" : "sol insuficiente para operar"}`, `solução calculada: ${h.motivo}`], acao: `pedido pilha A ${fmt(h.carga_A, 2)} · pilha BC ${fmt(h.carga_BC, 2)} · CLP ${h.aceito ? "aceitou" : "recusou"}` };
+function conteudo(c, d, i) {
+  const h = d.horas[i], ant = d.horas[Math.max(0, i - 1)];
+  const opera = h.acao === "operar";
+  const pedido = [`pedido da pilha A = ${fmt(h.carga_A, 2)}`, `pedido da pilha BC = ${fmt(h.carga_BC, 2)}`];
+  const retornoCLP = h.aceito ? { txt: "CLP aceitou o pedido e confirmou a execução", ok: true } : { txt: "CLP não aceitou o pedido", ok: false };
+  const naoSim = [nd("Ripple 10 kHz", "pu pp"), nd("Temperatura da pilha", "°C"), nd("Pressão do tanque", "bar"), nd("Capacitância do filtro", "%")];
+  const out = {
+    gravidade: "normal", farol: "verde", exemplo: c.grupo === "ex", titulo: "Operação normal", sub: "O controlador decidiu com os dados da simulação.",
+    sinais: [...sinaisBase(h), ...naoSim], espectro: null, passos: [], acao: { linhas: pedido, retorno: retornoCLP },
+    porque: { nivel: "parcial", evid: [], alts: [], limites: [] }, fontes: ["solar"], alvo: "eletrolisador", destaque: null, cor: 0xff4d4f, visual: {},
+  };
+  const margemTxt = "Modelo de margem horária do projeto: valor do H₂ (R$ 22/kg) menos custo de energia, desgaste e partida.";
+
+  // ----- cenários com dados da simulação -----
+  if (c.grupo === "sim" && c.id !== "api") {
+    const queda = ant.sol_kw > 0 ? (ant.sol_kw - h.sol_kw) / ant.sol_kw : 0;
+    const nuvem = queda >= 0.08 && ant.sol_kw >= 300;
+    out.passos = [
+      { t: nuvem ? `A potência solar caiu de ${fmt(ant.sol_kw)} para ${fmt(h.sol_kw)} kW em 1 h (queda de ${fmt(queda * 100, 0)}%), com ${fmt(h.nuvens_pct, 0)}% de nuvens. Valores dentro da faixa física da usina (0 a ${USINA_KW} kW).` : `Sol de ${fmt(h.sol_kw)} kW e irradiância de ${fmt(h.irradiacao_w_m2, 0)} W/m² chegaram do CLP, dentro da faixa física da usina (0 a ${USINA_KW} kW).`, r: "Conferência de faixa e de atualização antes de decidir." },
+      { t: opera ? "O sol disponível sustenta a operação: o H₂ produzido vale mais que o desgaste e o custo de partida na janela de previsão." : "O sol disponível não compensa operar nesta hora: o H₂ não cobriria o desgaste e a partida.", r: margemTxt },
+      { t: h.motivo, r: `A previsão das próximas ${h.previsao_proximas_kw.length} h entra na conta, não só a hora atual.` },
+    ];
+    out.acao = { linhas: pedido, retorno: retornoCLP };
+    out.porque = {
+      nivel: "parcial",
+      evid: [{ t: "A literatura aponta que partidas e paradas desgastam o eletrolisador PEM, por isso o controlador não liga e desliga a cada oscilação do sol.", refs: ["endrodi"] }],
+      alts: opera
+        ? ["Esperar: perderia H₂ que cobre o desgaste, segundo a margem calculada.", "Pedir mais carga que o sol disponível: a usina é dedicada e não há rede para complementar."]
+        : ["Operar mesmo assim: a margem da hora seria negativa (o texto da decisão traz o valor).", "Ligar só para manter a pilha quente: não há modelo térmico na simulação para sustentar essa regra."],
+      limites: ["O preço do H₂ (R$ 22/kg) e o custo de partida (150 µV por célula) são premissas do projeto. A base do desgaste por partida não é declarada por Tegani et al. (2026).", "A simulação usa dados horários; variações dentro da hora (nuvens rápidas) não aparecem."],
+      resultado: opera ? `Nesta hora a simulação produz ${fmt(h.h2_kg_h, 2)} kg de H₂ com ${fmt(h.consumo_kw)} kW.` : "Nesta hora a simulação não produz H₂ e evita o desgaste de uma partida.",
+    };
+    out.porque.refsExtra = ["tegani"];
+    if (nuvem) { out.gravidade = "alerta"; out.farol = "ambar"; out.titulo = "Queda de geração detectada"; out.sub = "O controlador acompanha a nuvem pela previsão e pelo sol medido."; out.destaque = "solar"; out.cor = 0xf2b441; }
+    else if (!opera) { out.titulo = "Aguardando sol suficiente"; out.sub = "Espera é uma decisão válida: evita partida sem ganho."; }
+    else if (c.id === "pico") { out.titulo = "Pico de geração do dia"; out.sub = "Maior potência solar do dia simulado."; }
+    return out;
+  }
+
+  // ----- falha da API (dados da simulação) -----
+  if (c.id === "api") {
+    const falhou = h.acao === "sem decisão";
+    if (!falhou) { out.titulo = "API respondendo"; out.sub = "Neste horário não há falha. Vá para 12h ou 13h para ver o modo padrão."; out.passos = [{ t: `Sol de ${fmt(h.sol_kw)} kW recebido e pedido da API entregue ao CLP.`, r: "Mensagens da malha conferidas por código SHA-256." }, { t: "Pedido dentro dos limites da pilha.", r: "O CLP confere os limites antes de aceitar." }, { t: h.motivo, r: "" }]; out.acao = { linhas: pedido, retorno: retornoCLP }; out.porque = { nivel: "projeto", evid: [], alts: [], limites: [] }; return out; }
+    const perdido = d.horas.filter((x) => x.acao === "sem decisão").reduce((s, x) => s + faraday({ carga_A: 0.4, carga_BC: 0 }), 0);
+    out.gravidade = "falha"; out.farol = "vermelho"; out.titulo = "API fora do ar: CLP em modo padrão"; out.sub = "A falha é tratada pelo CLP, sem depender da API."; out.destaque = "modulo"; out.cor = 0xff4d4f; out.fontes = ["solar"]; out.alvo = "eletrolisador";
+    out.sinais = [...sinaisBase(h).slice(0, 2), { nome: "Comunicação com a API", valor: null, un: "", casas: 0, origem: "sem resposta (falha injetada)", estado: "falha", texto: "fora do ar" }, ...naoSim];
+    out.passos = [
+      { t: `Hora ${h.hora}: o sol chegou ao CLP (${fmt(h.sol_kw)} kW), mas a API não entregou o pedido (falha injetada na simulação).`, r: "Mensagem de falha registrada na cadeia de mensagens da malha." },
+      { t: "O watchdog do CLP (temporizador que vigia a API) venceu: a falha é de comunicação, não de sensor.", r: "Os sensores continuam normais." },
+      { t: "O CLP assume o modo padrão: cargas zeradas nas duas pilhas até a API voltar.", r: "Decisão de segurança: sem pedido válido, nenhuma pilha recebe carga." },
+    ];
+    out.acao = { linhas: ["CLP: modo padrão (motivo: watchdog)", "pedido da pilha A = 0,00", "pedido da pilha BC = 0,00"], retorno: { txt: "Consumo e H₂ da hora: zero. A malha registrou 2 recusas do CLP no dia.", ok: false } };
+    out.porque = {
+      nivel: "projeto",
+      evid: [{ t: "O comportamento (watchdog e cargas zeradas) é o implementado no CLP simulado e aparece nas mensagens da malha desta simulação.", refs: [] }],
+      alts: ["Manter a última carga: o pedido ficaria desatualizado enquanto o sol muda (risco de operar sem sol).", "Operar na carga máxima: contraria a premissa de usina dedicada, sem rede de apoio."],
+      limites: ["Custo da falha nesta simulação: o dia produz 34,7 kg de H₂ em vez de 48,2 kg (13,5 kg a menos, 28%).", "A falha é injetada pelo teste; o tempo real do watchdog não foi medido em hardware."],
+      resultado: "O custo está em produção perdida, não em dano ao equipamento.",
+    };
+    out.porque.refsExtra = ["modbus"];
+    return out;
+  }
+
+  // ----- exemplos ilustrativos (valores inventados, marcados) -----
+  const ex = (nome, valor, un, casas, origem, estado) => ({ nome, valor, un, casas, origem, estado, exemplo: true });
+  const sinaisSemRipple = sinaisBase(h);
+
+  if (c.id === "ripple10k" || c.id === "misto") {
+    const misto = c.id === "misto";
+    const pp = misto ? { 120: 0.11, 300: 0.01, 1000: 0.02, 10000: 0.12 } : { 120: 0.01, 300: 0.00, 1000: 0.02, 10000: 0.14 };
+    const mascara = FREQS.reduce((s, f, k) => s + (pp[f] >= LIMITE_RIPPLE ? 1 << k : 0), 0);
+    const ligados = FREQS.filter((f) => pp[f] >= LIMITE_RIPPLE);
+    out.gravidade = "alerta"; out.farol = "ambar"; out.exemplo = true;
+    out.titulo = misto ? "Ripple misto detectado" : "Ripple nocivo de 10 kHz detectado"; out.sub = "A IA liga só o ramo da frequência que passou do limite."; out.destaque = "eletronica"; out.cor = 0xff4d4f; out.fontes = ["filtro"]; out.alvo = "filtro";
+    out.sinais = [...sinaisSemRipple, ex("Ripple 10 kHz", pp[10000], "pu pp", 2, "sensor de corrente (exemplo)", "falha"), ...(misto ? [ex("Ripple 120 Hz", pp[120], "pu pp", 2, "sensor de corrente (exemplo)", "falha")] : []), nd("Temperatura da pilha", "°C"), nd("Pressão do tanque", "bar"), nd("Capacitância do filtro", "%")];
+    out.espectro = { pp, mascara };
+    out.passos = [
+      { t: "Corrente lida a 200 kHz em janelas de 50 ms, antes e depois do filtro, por ADC externo de 16 bits.", r: "O ADC interno do ESP32 não tem resolução nem banda para isso." },
+      { t: misto ? `Goertzel (bins exatos de 20 Hz): 10 kHz = ${fmt(pp[10000], 2)} e 120 Hz = ${fmt(pp[120], 2)} pu pp, ambos acima de ${fmt(LIMITE_RIPPLE, 2)} por 3 janelas seguidas (150 ms). Classe: misto 10 kHz + 120 Hz.` : `Goertzel (bin exato de 20 Hz): 10 kHz = ${fmt(pp[10000], 2)} pu pp, acima de ${fmt(LIMITE_RIPPLE, 2)} por 3 janelas seguidas (150 ms). Classe: triangular 10 kHz.`, r: "Limite de dano do projeto: 0,10 pu pico a pico. Histerese: liga após 3 janelas acima, desliga após 3 abaixo." },
+      { t: misto ? "Ligar os ramos de 10 kHz e de 120 Hz." : "Ligar apenas o ramo de 10 kHz.", r: "Um ramo LC (indutor e capacitor) por frequência, em paralelo com a carga." },
+    ];
+    out.acao = { linhas: [`máscara de ramos = 0b${mascara.toString(2).padStart(4, "0")} (${mascara})`, `ramos ligados: ${ligados.map((f) => (f >= 1000 ? `${f / 1000} kHz` : `${f} Hz`)).join(" + ")}`, "escrita no registrador HR16 do CLP"], retorno: { txt: `CLP confirmou: eco IR16 = ${mascara}`, ok: true } };
+    out.porque = {
+      nivel: "parcial",
+      evid: [{ t: "O ripple triangular de 10 kHz foi a condição mais degradante no ensaio de 3.000 h. Os casos de 1 kHz e 300 Hz foram testados e não foram os piores.", refs: ["parache"] }, { t: "No projeto, a leitura do ensaio é 96,6 µV/h de degradação com ripple de 10 kHz contra 19,7 µV/h na referência.", refs: ["parache"] }],
+      alts: ["Desligar a pilha: perderia a produção para resolver um problema que o ramo resolve.", "Não agir: na simulação de 2025, 5,64% da operação fica exposta ao ripple nocivo e a dose de desgaste acumula.", "Ligar todos os ramos sempre: o filtro de filme já fica ligado o tempo todo; os ramos são seletivos para não agir sem necessidade."],
+      limites: ["O ensaio usou células de 16 cm² e cerca de 2 A. A extrapolação para 1,25 MW é incerta (Parache et al., 2022).", "A atenuação do ramo (0,0099) vem de parâmetros de exemplo; o efeito físico do ramo não foi medido, e o atraso de 150 ms para ligar não entra na conta.", misto ? "A classe mista é hipótese de trabalho do projeto: não há ensaio publicado específico." : "As amplitudes desta tela são EXEMPLO."],
+      resultado: misto ? "" : "Simulação anual de 2025 (parâmetros de exemplo): com o ramo de 10 kHz a dose de desgaste cai de 53.431,8 para 529,0 (−99,0%, com k = 1).",
+    };
+    out.porque.refsExtra = ["chen"];
+    out.visual = { ripplePp: pp[10000] };
+    return out;
+  }
+
+  if (c.id === "toleravel") {
+    const pp = { 120: 0.01, 300: 0.00, 1000: 0.08, 10000: 0.01 };
+    out.titulo = "Ripple de 1 kHz abaixo do limite"; out.sub = "A IA reconhece que não precisa agir. Agir sem necessidade também tem custo."; out.exemplo = true; out.fontes = ["filtro"]; out.alvo = null; out.destaque = null;
+    out.sinais = [...sinaisSemRipple, ex("Ripple 1 kHz", pp[1000], "pu pp", 2, "sensor de corrente (exemplo)", "ok"), nd("Temperatura da pilha", "°C"), nd("Pressão do tanque", "bar"), nd("Capacitância do filtro", "%")];
+    out.espectro = { pp, mascara: 0 };
+    out.passos = [
+      { t: "Corrente lida em janelas de 50 ms, antes e depois do filtro.", r: "Mesmo caminho de medição do cenário nocivo." },
+      { t: `Goertzel: 1 kHz = ${fmt(pp[1000], 2)} pu pp, abaixo do limite de ${fmt(LIMITE_RIPPLE, 2)}. Classe: triangular 1 kHz (tolerável, hipótese de trabalho).`, r: "Nenhuma frequência acima do limite de dano." },
+      { t: "Nenhum ramo é ligado. O filtro de filme, sempre ligado, continua atenuando em segundo plano.", r: "Seletividade: o módulo só age quando há ripple nocivo." },
+    ];
+    out.acao = { linhas: ["máscara de ramos = 0b0000 (0)", "nenhuma escrita nova no CLP"], retorno: { txt: "Sem comando: o estado dos ramos é mantido", ok: true } };
+    out.porque = {
+      nivel: "parcial",
+      evid: [{ t: "O próprio artigo do ensaio observa que, até cerca de 1 kHz, o efeito do ripple sobre a vida útil é mais tênue do que em frequências mais altas.", refs: ["parache"] }],
+      alts: ["Ligar o ramo de 1 kHz mesmo assim: gastaria o ramo (e o chaveamento) sem ganho comprovado.", "Alarmar o operador: geraria alarme falso e desgastaria a confiança no sistema."],
+      limites: ["A classe de 1 kHz como tolerável é hipótese de trabalho do projeto. Se a amplitude passasse de 0,10, o ramo de 1 kHz seria ligado por precaução.", "Amplitudes desta tela são EXEMPLO."],
+      resultado: "Este cenário mostra o valor do classificador: distinguir o ripple nocivo do tolerável evita ação desnecessária.",
+    };
+    out.porque.refsExtra = [];
+    return out;
+  }
+
+  if (c.id === "temp") {
+    const t = 71;
+    out.gravidade = "alerta"; out.farol = "ambar"; out.exemplo = true; out.titulo = "Temperatura da pilha acima do alarme"; out.sub = "A IA responde em níveis: primeiro o resfriamento, depois a carga."; out.destaque = "eletrolisador"; out.cor = 0xff8a1f; out.fontes = ["eletrolisador"]; out.alvo = "resfriador";
+    out.sinais = [...sinaisBase(h), nd("Ripple 10 kHz", "pu pp"), ex("Temperatura da pilha", t, "°C", 0, "sensor (exemplo); alarme do projeto: 70 °C", "alerta"), nd("Pressão do tanque", "bar"), nd("Capacitância do filtro", "%")];
+    out.passos = [
+      { t: `Temperatura de ${t} °C validada: dentro da faixa física do sensor (0 a 100 °C) e variando de forma contínua.`, r: "Sensor da saída da pilha (posição adotada no exemplo)." },
+      { t: "Acima de 70 °C por 3 leituras seguidas. A faixa usual de operação PEM é 50 a 80 °C, e o desgaste aumenta com a temperatura.", r: "Alarme de 70 °C: valor adotado pelo projeto, a calibrar com o fabricante." },
+      { t: "Nível 1: ventiladores do resfriador seco no máximo. Nível 2, se a temperatura não cair em 3 leituras: reduzir o pedido da pilha A em 20%. Nível 3: acima de 80 °C, parar.", r: "Escada de ações adotada pelo projeto (exemplo)." },
+    ];
+    out.acao = { linhas: ["resfriador: ventiladores em 100%", `pedido da pilha A: ${fmt(h.carga_A, 2)} → ${fmt(h.carga_A * 0.8, 2)} (se persistir)`], retorno: { txt: "CLP confirmou o comando do resfriador", ok: true } };
+    out.porque = {
+      nivel: "parcial",
+      evid: [{ t: "PEM opera tipicamente entre 50 e 80 °C; a revisão trata acima disso como temperatura elevada, com mais desgaste.", refs: ["bonanno"] }, { t: "A operação dinâmica altera a temperatura do eletrolisador, e isso entra no desgaste.", refs: ["endrodi"] }, { t: "A norma exige uma função de segurança de temperatura independente do controle. A IA antecipa a falha; o intertravamento de segurança continua sendo o último recurso.", refs: ["iso"] }],
+      alts: ["Reduzir a carga primeiro: perderia H₂ antes de tentar o resfriamento, que não custa produção.", "Parar logo no primeiro alarme: parada brusca desgasta e perde produção sem necessidade."],
+      limites: ["Não encontrei limite público de temperatura de fabricante. Os 70 °C e os 80 °C são valores do projeto, a calibrar.", "Não há modelo térmico na simulação: este cenário é ilustrativo."],
+      resultado: "",
+    };
+    out.porque.refsExtra = [];
+    out.visual = { carga: 1 };
+    return out;
+  }
+
+  if (c.id === "filtro") {
+    out.gravidade = "alerta"; out.farol = "ambar"; out.exemplo = true; out.titulo = "Filtro chegou ao limite de aviso"; out.sub = "Manutenção preditiva: avisa antes do fim de vida."; out.destaque = "filtro"; out.cor = 0xf2b441; out.fontes = ["filtro"]; out.alvo = null;
+    out.sinais = [...sinaisBase(h), nd("Ripple 10 kHz", "pu pp"), nd("Temperatura da pilha", "°C"), nd("Pressão do tanque", "bar"), ex("Capacitância do filtro", 97, "%", 0, "estimada pela atenuação de 10 kHz (exemplo)", "alerta")];
+    out.passos = [
+      { t: "Atenuação de 10 kHz medida entre o sensor antes e o sensor depois do filtro.", r: "A capacitância é estimada pela atenuação (método do projeto)." },
+      { t: "Capacitância estimada em 97% da inicial, no limite de aviso do projeto.", r: "Aviso em 97% e troca em 95%: estimativas do projeto." },
+      { t: "Abrir aviso de manutenção e recalcular a previsão de troca. A planta continua operando.", r: "O filtro ainda protege: o fim de vida é em 95%." },
+    ];
+    out.acao = { linhas: ["aviso de manutenção registrado", "previsão de troca recalculada (limite de 95%)"], retorno: { txt: "Sem comando ao CLP: a planta segue operando", ok: true } };
+    out.porque = {
+      nivel: "parcial",
+      evid: [{ t: "Em capacitores de filme, o fim de vida é convencionalmente definido como queda de 5% da capacitância, e a capacitância cai aos poucos por autocicatrização.", refs: ["gallay"] }],
+      alts: ["Esperar a falha: o filtro perde a atenuação sem aviso e o eletrolisador volta a receber ripple nocivo.", "Trocar já: gastaria uma peça que ainda tem vida útil."],
+      limites: ["O aviso em 97% é estimativa do projeto (a convenção citada é 5%).", "A estimativa pela atenuação depende da calibração dos dois sensores."],
+      resultado: "",
+    };
+    out.porque.refsExtra = [];
+    out.visual = { filtro: 97 };
+    return out;
+  }
+
+  if (c.id === "sensor") {
+    const esperado = h.carga_A * A_A;
+    out.gravidade = "alerta"; out.farol = "ambar"; out.exemplo = true; out.titulo = "Sensor de corrente travado"; out.sub = "A IA desconfia do sensor antes de confiar nele."; out.destaque = "filtro"; out.cor = 0xf2b441; out.fontes = ["filtro"]; out.alvo = null;
+    out.sinais = [...sinaisBase(h), ex("Leitura do sensor antes do filtro", esperado, "A", 0, "travada em um valor (exemplo)", "falha"), nd("Temperatura da pilha", "°C"), nd("Pressão do tanque", "bar"), nd("Capacitância do filtro", "%")];
+    out.passos = [
+      { t: `A leitura ficou em ${fmt(esperado, 0)} A, sem nenhuma variação, por 10 janelas seguidas, enquanto o pedido de carga mudou.`, r: "Falha do tipo travado (stuck): o sensor fica preso em um valor." },
+      { t: "Resíduo fora da tolerância: a corrente esperada (carga × corrente nominal) mudou e a medida não acompanhou.", r: "Detecção por resíduo: medido contra previsto por modelo." },
+      { t: "Ignorar o sensor, usar a corrente estimada pelo CLP, suspender a detecção de ripple e avisar a manutenção. O filtro passivo continua protegendo.", r: "O filtro de filme está sempre ligado: a proteção básica não depende do sensor." },
+    ];
+    out.acao = { linhas: ["alerta de manutenção: sensor antes do filtro", "detecção de ripple em modo conservador"], retorno: { txt: "Alerta registrado; sem comando de carga", ok: true } };
+    out.porque = {
+      nivel: "fonte",
+      evid: [{ t: "A literatura de diagnóstico de sensores define a falha de sensor travado e a detecção por resíduo (medido contra previsto), que é o método usado aqui.", refs: ["jombo"] }],
+      alts: ["Confiar na leitura: o módulo acharia que não há ripple e deixaria de agir.", "Parar a planta: o filtro passivo ainda protege, parar perderia produção sem necessidade."],
+      limites: ["Tolerância do resíduo e número de janelas (10) são exemplos do projeto.", "O artigo é uma revisão geral de sensores, não específica de conversores para eletrólise."],
+      resultado: "",
+    };
+    out.porque.refsExtra = [];
+    return out;
+  }
+
+  if (c.id === "clp") {
+    out.gravidade = "falha"; out.farol = "vermelho"; out.exemplo = true; out.titulo = "CLP não respondeu ao pedido"; out.sub = "O controlador não assume que o comando foi executado."; out.destaque = "modulo"; out.cor = 0xff4d4f; out.fontes = ["eletrolisador"]; out.alvo = "eletrolisador";
+    out.sinais = [...sinaisBase(h), { nome: "Eco do CLP", valor: null, un: "", casas: 0, origem: "sem resposta em 3 s (exemplo)", estado: "falha", texto: "sem resposta", exemplo: true }, nd("Temperatura da pilha", "°C"), nd("Pressão do tanque", "bar")];
+    out.passos = [
+      { t: "O pedido de carga foi enviado ao CLP por escrita de registradores (Modbus TCP, porta 5020).", r: "O CLP responde com eco ou com resposta de exceção." },
+      { t: "Sem eco e sem resposta de exceção dentro de 3 s: tempo limite. A falha é do CLP ou da rede, não do pedido.", r: "Uma resposta de exceção traria o código da função somado a 0x80." },
+      { t: "Repetir até 2 vezes. Se persistir, manter a última carga confirmada, acender o farol vermelho e alertar o operador.", r: "Tempo limite e repetições: valores de exemplo do projeto." },
+    ];
+    out.acao = { linhas: ["repetição 1 de 2: sem eco", "repetição 2 de 2: sem eco", "mantida a última carga confirmada"], retorno: { txt: "CLP não confirmou: alerta ao operador", ok: false } };
+    out.porque = {
+      nivel: "parcial",
+      evid: [{ t: "A especificação do Modbus define a resposta de exceção (função + 0x80). Ausência de qualquer resposta caracteriza tempo limite no cliente.", refs: ["modbus"] }, { t: "Antes de ligar ou desligar, a norma de segurança exige circuito de controle de segurança próprio, independente do controle.", refs: ["iso"] }],
+      alts: ["Assumir que o comando foi executado: a planta ficaria numa carga diferente da que o controlador acredita.", "Mandar comando de parada pelo mesmo canal: se o CLP está mudo, o comando também não chegaria."],
+      limites: ["Não consultei o texto original da especificação do Modbus; a descrição vem de resultado de busca.", "Tempo limite e repetições são EXEMPLO."],
+      resultado: "",
+    };
+    out.porque.refsExtra = [];
+    return out;
+  }
+
+  if (c.id === "pressao") {
+    out.gravidade = "falha"; out.farol = "vermelho"; out.exemplo = true; out.titulo = "Pressão do tanque acima do limite"; out.sub = "A IA para a produção; a válvula de alívio mecânica é independente."; out.destaque = "tanque"; out.cor = 0xff4d4f; out.fontes = ["tanque"]; out.alvo = "eletrolisador";
+    out.sinais = [...sinaisBase(h), nd("Ripple 10 kHz", "pu pp"), nd("Temperatura da pilha", "°C"), ex("Pressão do tanque", 41.8, "bar", 1, "sensor (exemplo); referência EDP: 40 barg", "falha"), nd("Capacitância do filtro", "%")];
+    out.passos = [
+      { t: "Pressão de 41,8 bar validada: dentro da faixa do sensor e subindo nas últimas leituras.", r: "Sensor no tanque de H₂." },
+      { t: "Acima da referência de 40 barg (dado público da EDP) por 3 leituras seguidas.", r: "Limite de operação adotado pelo projeto: 40 barg. O ajuste real é do fabricante." },
+      { t: "Parar a produção: pedido de carga zero nas duas pilhas, até a pressão baixar com o consumo ou a descarga.", r: "A válvula de alívio mecânica e o intertravamento da norma não dependem da IA." },
+    ];
+    out.acao = { linhas: ["pedido da pilha A = 0,00", "pedido da pilha BC = 0,00", "alerta ao operador: pressão alta"], retorno: { txt: "CLP aceitou: produção parada", ok: true } };
+    out.porque = {
+      nivel: "parcial",
+      evid: [{ t: "A norma de geradores de hidrogênio por eletrólise tem requisitos de segurança de pressão (cláusula 4.2.3) e um circuito de controle de segurança (4.6.2). A norma não publica os valores de ajuste.", refs: ["iso"] }, { t: "Dados públicos do piloto: saída do hidrogênio a 40 barg.", refs: ["edp"] }],
+      alts: ["Reduzir a carga pela metade: a produção continuaria enchendo o tanque acima do limite.", "Depender só da IA: a segurança tem de funcionar mesmo se a IA falhar (válvula de alívio e intertravamento independentes)."],
+      limites: ["Os 41,8 bar são EXEMPLO. O limite de 40 barg é só referência pública.", "A IA aqui é uma camada antes do intertravamento, não a substitui."],
+      resultado: "",
+    };
+    out.porque.refsExtra = [];
+    return out;
+  }
+  return out;
 }
 
-function acumuladoH2(horas, hora) {
-  return horas.filter((x) => x.hora <= hora).reduce((s, x) => s + x.h2_kg_h, 0);
+// ---------- ponte com a maquete 3D ----------
+const modelo = (msg) => { const f = $("modelo"); if (f && f.contentWindow) f.contentWindow.postMessage(msg, "*"); };
+const HUB = { normal: 0x66b3ff, alerta: 0xf2b441, falha: 0xff4d4f, ok: 0x2fcf7e };
+
+function enviarEstado(h, cont) {
+  const d = ES.dados;
+  modelo({ t: "estado", hora: h.hora, irrad: h.irradiacao_w_m2, carga: cont.visual.carga ?? Math.min(1, h.consumo_kw / P_NOM_KW), h2fluxo: h.h2_kg_h > 0 ? 1 : 0, nivel: acumH2(d.horas, ES.hora) / (d.resumo.h2_total_kg || 1), farol: cont.farol, filtro: cont.visual.filtro ?? 100, hubCor: HUB[cont.gravidade] });
 }
 
-// ---------- painel de IA (Aba 1) ----------
-function renderPainelIA(h, c) {
-  $("sinais").innerHTML = sinais(h, c).map((s) => {
-    const nd = s.valor === null;
-    const valor = nd ? "não simulado" : `${fmt(s.valor, casasDe(s.un))} ${s.un}`;
-    const tag = s.exemplo && !nd ? '<em class="ex">EXEMPLO</em>' : "";
-    return `<li><span>${s.nome}</span><b class="${nd ? "nd" : ""}">${valor}</b><small>${tag}${s.origem}</small></li>`;
+// ---------- renderização ----------
+const GRAV = { normal: ["normal", "Operação normal", "✅"], alerta: ["alerta", "Atenção", "⚠️"], falha: ["falha", "Falha tratada", "⛔"] };
+
+function renderChips() {
+  const monta = (g) => CENARIOS.filter((c) => c.grupo === g).map((c) => `<button class="chip ${g === "ex" ? "ex" : ""}" data-id="${c.id}" aria-pressed="false"><span class="ic">${c.icone}</span>${c.nome}</button>`).join("");
+  $("chips-sim").innerHTML = monta("sim");
+  $("chips-ex").innerHTML = monta("ex");
+  document.querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => { pausar(); selecionarCenario(b.dataset.id); }));
+}
+
+function renderKpis(h) {
+  const d = ES.dados;
+  const acum = acumH2(d.horas, ES.hora);
+  const k = (rot, val, un, pct) => `<div class="kpi"><small>${rot}</small><b>${val}<i>${un}</i></b><div class="barra"><span style="width:${Math.max(0, Math.min(100, pct))}%"></span></div></div>`;
+  $("kpis").innerHTML =
+    k("Potência solar", fmt(h.sol_kw), "kW", (h.sol_kw / USINA_KW) * 100) +
+    k("Consumo do eletrolisador", fmt(h.consumo_kw), "kW", (h.consumo_kw / P_NOM_KW) * 100) +
+    k("H₂ nesta hora", fmt(h.h2_kg_h, 2), "kg/h", (h.h2_kg_h / H2_NOM_KG_H) * 100) +
+    k("H₂ acumulado no dia", fmt(acum, 1), "kg", (acum / (d.resumo.h2_total_kg || 1)) * 100) +
+    `<div class="kpi"><small>Decisão do controlador</small><b style="font-size:17px">${h.acao === "operar" ? "Operar" : h.acao === "esperar" ? "Esperar" : "Sem decisão"}</b><div class="barra"><span style="width:${h.acao === "operar" ? 100 : h.acao === "esperar" ? 30 : 0}%;background:${h.acao === "operar" ? "var(--verde)" : h.acao === "esperar" ? "var(--ambar)" : "var(--vermelho)"}"></span></div></div>` +
+    `<div class="kpi"><small>Resposta do CLP</small><b style="font-size:17px">${h.aceito ? "Aceitou" : "Não aceitou"}</b><div class="barra"><span style="width:100%;background:${h.aceito ? "var(--verde)" : "var(--vermelho)"}"></span></div></div>`;
+}
+
+function renderHoras() {
+  $("horas").innerHTML = ES.dados.horas.map((h, i) => `<button class="hb ${h.acao === "operar" ? "operar" : h.acao === "sem decisão" ? "falha" : ""} ${i === ES.hora ? "sel" : ""}" data-i="${i}" title="${horaTxt(h.hora)}: sol ${fmt(h.sol_kw)} kW, ${h.acao}">${h.hora}</button>`).join("");
+  $("horas").querySelectorAll(".hb").forEach((b) => b.addEventListener("click", () => { pausar(); ES.hora = Number(b.dataset.i); renderTudo(true); }));
+  $("rot-hora").textContent = `${horaTxt(ES.hora)} de ${ES.dados.dia.split("-").reverse().join("/")}`;
+}
+
+function renderIA(h, cont, rapido) {
+  const g = GRAV[cont.gravidade];
+  $("banner").className = `banner ${g[0]}`;
+  $("banner").innerHTML = `<div class="ico">${g[2]}</div><div><b>${cont.titulo} ${cont.exemplo ? '<span class="tag">EXEMPLO</span>' : ""}</b><span>${cont.sub}</span></div>`;
+  $("chip-estado").className = `estado ${g[0]}`;
+  $("chip-estado").textContent = g[1];
+
+  $("n-sinais").textContent = `${cont.sinais.filter((s) => s.estado !== "nd").length} de ${cont.sinais.length} ativos`;
+  $("sinais").innerHTML = cont.sinais.map((s) => {
+    const vazio = s.valor === null && !s.texto;
+    const valor = s.texto ? s.texto : vazio ? "não simulado" : `${fmt(s.valor, s.casas)} ${s.un}`;
+    const tag = s.exemplo && !vazio ? '<span class="tag">EXEMPLO</span> ' : "";
+    return `<tr><td><span class="luz ${s.estado === "nd" ? "" : s.estado}"></span></td><td>${s.nome}<small>${tag}${s.origem}</small></td><td class="v ${vazio ? "nd" : ""}">${valor}</td></tr>`;
   }).join("");
 
-  const a = analise(h, c);
+  // análise (3 passos) com revelação em sequência
   const rotulos = ["Sinal validado", "Padrão confirmado", "Solução calculada"];
-  $("passos").innerHTML = a.passos.map((t, i) => `<li><i>${i + 1}</i><div><b>${rotulos[i]}</b><span>${t}</span></div></li>`).join("");
-  $("acao").innerHTML = `<b>Ação enviada ao CLP ${c.exemplo ? '<em class="ex">EXEMPLO</em>' : ""}</b><span class="pendente" id="acao-txt">${a.acao}</span>`;
+  $("passos").innerHTML = cont.passos.map((p, i) => `<li data-i="${i}"><span class="n">${i + 1}</span><div><b>${rotulos[i]}</b><div class="t">${p.t}</div>${p.r ? `<div class="r">${p.r}</div>` : ""}</div></li>`).join("");
 
-  // revela os passos em sequência, como uma análise em andamento
-  const meu = ++ESTADO.token;
-  const itens = $("passos").querySelectorAll("li");
-  itens.forEach((li, i) => setTimeout(() => { if (meu === ESTADO.token) li.classList.add("ok"); }, 350 * (i + 1)));
-  setTimeout(() => { if (meu === ESTADO.token) $("acao-txt").classList.remove("pendente"); }, 350 * (itens.length + 1));
+  // espectro
+  $("cartao-espectro").hidden = !cont.espectro;
+  if (cont.espectro) desenharEspectro(cont.espectro);
+
+  // ação
+  $("acao").innerHTML = `<div class="cmd oculto" id="a-cmd">${cont.acao.linhas.map((l) => `<span>${l}</span>`).join("")}</div><div class="ret oculto" id="a-ret">${cont.acao.retorno.ok ? "✔" : "✖"} ${cont.acao.retorno.txt}</div>`;
+
+  // por que
+  const p = cont.porque;
+  const refsTodas = [...new Set([...(p.evid || []).flatMap((e) => e.refs), ...(p.refsExtra || [])])];
+  $("selo-evid").className = `selo ${p.nivel === "fonte" ? "ok" : "parcial"}`;
+  $("selo-evid").textContent = p.nivel === "fonte" ? "com fonte" : p.nivel === "parcial" ? "fonte + decisão do projeto" : "decisão do projeto";
+  $("porque").innerHTML =
+    (p.evid && p.evid.length ? `<div class="bl"><b>O que a literatura sustenta</b><ul>${p.evid.map((e) => `<li>${e.t} ${refChips(e.refs)}</li>`).join("")}</ul></div>` : "") +
+    (p.alts && p.alts.length ? `<div class="bl"><b>Alternativas descartadas</b><ul>${p.alts.map((a) => `<li>${a}</li>`).join("")}</ul></div>` : "") +
+    (p.limites && p.limites.length ? `<div class="bl"><b>Limites desta decisão</b><ul>${p.limites.map((a) => `<li>${a}</li>`).join("")}</ul></div>` : "") +
+    (p.resultado ? `<div class="bl"><b>Resultado</b>${p.resultado}</div>` : "") +
+    (p.refsExtra && p.refsExtra.length ? `<div class="bl"><b>Fontes do projeto</b>${refChips(p.refsExtra)}</div>` : "");
+
+  desenharPrevisao(h);
+  rodarSequencia(h, cont, rapido);
 }
 
-// ---------- tabelas e gráficos (Aba 2) ----------
-function renderTabelas(h, c) {
-  const horas = ESTADO.dados.horas;
-  const h2Calc = h.consumo_kw / KWH_POR_KG;
-  const energiaSol = horas.filter((x) => x.hora <= h.hora).reduce((s, x) => s + x.sol_kw, 0);
-  const calc = [
-    { nome: "H₂ (kg/h) = consumo ÷ 63,04 kWh/kg", valor: h2Calc, un: "kg/h" },
-    { nome: "Corrente pilha A (A) = carga × 3.750", valor: h.carga_A * A_PILHA_A, un: "A" },
-    { nome: "Corrente pilha BC (A) = carga × 900", valor: h.carga_BC * A_PILHA_BC, un: "A" },
-    { nome: "Energia solar acumulada no dia (kWh)", valor: energiaSol, un: "kWh" },
-  ];
-  $("tab-calc").innerHTML = calc.map((r) => `<tr><td>${r.nome}</td><td class="num">${fmt(r.valor, r.un === "A" ? 0 : 2)} ${r.un}</td></tr>`).join("");
-
-  const ex = valoresExemplo(c);
-  const med = [
-    { nome: "Potência solar (kW)", valor: h.sol_kw, casas: 1 },
-    { nome: "Consumo do eletrolisador (kW)", valor: h.consumo_kw, casas: 1 },
-    { nome: "H₂ produzido na hora (kg/h)", valor: h.h2_kg_h, casas: 2, ref: h2Calc },
-    { nome: "Temperatura do stack (°C)", valor: ex.temp, casas: 0, exemplo: true },
-    { nome: "Ripple 10 kHz (pu pp)", valor: ex.ripple, casas: 2, exemplo: true },
-    { nome: "Capacitância do filtro (%)", valor: ex.filtro, casas: 0, exemplo: true },
-    { nome: "Pressão de H₂ (bar)", valor: null, casas: 0 },
-  ];
-  $("tab-med").innerHTML = med.map((r) => {
-    const valor = r.valor === null ? "não simulado" : fmt(r.valor, r.casas);
-    const tag = r.exemplo && r.valor !== null ? '<em class="ex">EXEMPLO</em>' : "";
-    let luz = '<span class="luz"></span> sem referência';
-    if (r.valor === null) luz = '<span class="luz"></span> sem dado';
-    else if (r.ref !== undefined) {
-      const ok = Math.abs(r.valor - r.ref) <= TOLERANCIA * Math.max(Math.abs(r.ref), 1e-9);
-      luz = `<span class="luz ${ok ? "ok" : "falha"}"></span> ${ok ? "confere" : "não confere"}`;
-    }
-    return `<tr><td>${r.nome}</td><td class="num">${tag}${valor}</td><td>${luz}</td></tr>`;
+function desenharEspectro({ pp, mascara }) {
+  const W = 380, H = 120, base = 100, topo = 14;
+  const maxY = 0.16;
+  const Y = (v) => base - (Math.min(v, maxY) / maxY) * (base - topo);
+  const larg = 60, gap = (W - 40 - FREQS.length * larg) / (FREQS.length - 1);
+  const barras = FREQS.map((f, k) => {
+    const x = 20 + k * (larg + gap), v = pp[f], ac = v >= LIMITE_RIPPLE;
+    return `<rect x="${x}" y="${Y(v)}" width="${larg}" height="${base - Y(v)}" fill="${ac ? "#ff5a5f" : "#3b8cff"}" rx="3"/><text x="${x + larg / 2}" y="${Y(v) - 3}" text-anchor="middle" style="fill:#e8eef6;font-size:10px">${fmt(v, 2)}</text><text x="${x + larg / 2}" y="${base + 13}" text-anchor="middle">${f >= 1000 ? f / 1000 + " kHz" : f + " Hz"}</text>${(mascara >> k) & 1 ? `<text x="${x + larg / 2}" y="${topo - 3}" text-anchor="middle" style="fill:#2fcf7e;font-size:10px">ramo ligado</text>` : ""}`;
   }).join("");
-
-  desenharSol(h.hora);
-  desenharH2(h.hora);
+  $("g-esp").innerHTML = `<line x1="10" y1="${Y(LIMITE_RIPPLE)}" x2="${W - 10}" y2="${Y(LIMITE_RIPPLE)}" stroke="#f2b441" stroke-dasharray="4 3"/><text x="12" y="${Y(LIMITE_RIPPLE) - 3}" style="fill:#f2b441">limite 0,10 pu pp</text><line x1="10" y1="${base}" x2="${W - 10}" y2="${base}" stroke="#2a4a73"/>${barras}`;
 }
 
-function desenharSol(hora) {
-  const horas = ESTADO.dados.horas;
-  const W = 560, H = 200, pad = 28;
-  const maxY = Math.max(10, ...horas.map((x) => Math.max(x.sol_kw, x.consumo_kw))) * 1.1;
-  const X = (i) => pad + (i / 23) * (W - pad * 2);
-  const Y = (v) => H - pad - (v / maxY) * (H - pad * 2);
-  const linha = (campo) => horas.map((x) => `${X(x.hora)},${Y(x[campo])}`).join(" ");
-  $("g-sol").innerHTML = `
-    <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#2a3d57"/>
-    <polyline points="${linha("sol_kw")}" fill="none" stroke="#f0b043" stroke-width="2"/>
-    <polyline points="${linha("consumo_kw")}" fill="none" stroke="#2fbf71" stroke-width="2"/>
-    <line x1="${X(hora)}" y1="${pad}" x2="${X(hora)}" y2="${H - pad}" stroke="#2d8cff" stroke-dasharray="4 3"/>
-    <text class="eixo" x="${pad}" y="${H - 8}">0h</text><text class="eixo" x="${W - pad - 18}" y="${H - 8}">23h</text>
-    <text class="eixo" x="${pad + 4}" y="16" fill="#f0b043">sol</text><text class="eixo" x="${pad + 40}" y="16" fill="#2fbf71">consumo</text>`;
+function desenharPrevisao(h) {
+  const prev = [h.sol_kw, ...h.previsao_proximas_kw];
+  const W = 380, H = 96, base = 78, topo = 8;
+  const maxY = Math.max(50, ...prev) * 1.1;
+  const larg = (W - 20) / prev.length;
+  const barras = prev.map((v, i) => { const alt = (v / maxY) * (base - topo); return `<rect x="${10 + i * larg + 2}" y="${base - alt}" width="${larg - 4}" height="${alt}" fill="${i === 0 ? "#f2b441" : "#2d5f9e"}" rx="2"/>`; }).join("");
+  $("g-prev").innerHTML = `<line x1="10" y1="${base}" x2="${W - 10}" y2="${base}" stroke="#2a4a73"/>${barras}<text x="10" y="92">agora (${horaTxt(h.hora)})</text><text x="${W - 10}" y="92" text-anchor="end">+${h.previsao_proximas_kw.length} h (previsão)</text><text x="${W - 10}" y="10" text-anchor="end">máx. ${fmt(Math.max(...prev), 0)} kW</text>`;
 }
 
-function desenharH2(hora) {
-  const horas = ESTADO.dados.horas.filter((x) => x.hora <= hora);
-  const W = 560, H = 200, pad = 28;
-  const maxY = Math.max(1, ...ESTADO.dados.horas.map((x) => x.h2_kg_h)) * 1.1;
-  const largura = (W - pad * 2) / 24;
-  const barras = horas.map((x) => {
-    const altura = (x.h2_kg_h / maxY) * (H - pad * 2);
-    return `<rect x="${pad + x.hora * largura + 2}" y="${H - pad - altura}" width="${largura - 4}" height="${altura}" fill="#2d8cff"/>`;
-  }).join("");
-  $("g-h2").innerHTML = `<line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#2a3d57"/>${barras}<text class="eixo" x="${pad}" y="${H - 8}">0h</text><text class="eixo" x="${W - pad - 18}" y="${H - 8}">23h</text>`;
+// ---------- sequência animada: dado chega, IA analisa, comando sai, CLP confirma ----------
+function logar(txt, tipo) { ES.log.unshift({ h: ES.hora, txt, tipo }); ES.log = ES.log.slice(0, 40); $("log").innerHTML = ES.log.slice(0, 12).map((l) => `<li class="${tipo === undefined ? "" : l.tipo || ""}"><time>${horaTxt(l.h)}</time><span>${l.txt}</span></li>`).join(""); }
+
+function rodarSequencia(h, cont, rapido) {
+  const meu = ++ES.token;
+  const T = (ms) => (rapido ? ms * 0.35 : ms);
+  const passos = $("passos").querySelectorAll("li");
+  const ativo = () => meu === ES.token;
+  modelo({ t: "destaque", peca: null });
+  logar(`${cont.titulo}${cont.exemplo ? " (exemplo)" : ""}`, cont.gravidade === "normal" ? "ok" : cont.gravidade);
+  cont.fontes.forEach((f) => { if (f === "solar") modelo({ t: "pulso", peca: "solar", cor: 0xf2b441, ms: 1400 }); else modelo({ t: "pacote", de: f, para: "modulo", cor: 0x66b3ff, dur: T(1100) }); });
+  const marca = (i, cls) => setTimeout(() => { if (!ativo()) return; passos[i].classList.add("ok"); if (cls) passos[i].classList.add(cls); }, T(1000 + i * 1200));
+  marca(0); marca(1, cont.gravidade === "normal" ? "" : cont.gravidade); marca(2);
+  setTimeout(() => { if (!ativo()) return; logar("Sinal validado"); modelo({ t: "pulso", peca: "modulo", cor: 0x66b3ff, ms: 900 }); }, T(1000));
+  setTimeout(() => { if (!ativo()) return; logar("Padrão confirmado", cont.gravidade === "normal" ? undefined : cont.gravidade); if (cont.destaque) modelo({ t: "destaque", peca: cont.destaque, cor: cont.cor }); }, T(2200));
+  setTimeout(() => { if (!ativo()) return; logar("Solução calculada"); }, T(3400));
+  setTimeout(() => {
+    if (!ativo()) return;
+    $("a-cmd").classList.remove("oculto"); logar(`Comando ao CLP: ${cont.acao.linhas[0]}`);
+    if (cont.alvo) modelo({ t: "pacote", de: "modulo", para: cont.alvo, cor: 0x32d6ff, dur: T(1200) });
+  }, T(4500));
+  setTimeout(() => {
+    if (!ativo()) return;
+    $("a-ret").classList.remove("oculto"); logar(cont.acao.retorno.txt, cont.acao.retorno.ok ? "ok" : "falha");
+    if (cont.alvo) { modelo({ t: "pacote", de: cont.alvo, para: "modulo", cor: cont.acao.retorno.ok ? 0x2fcf7e : 0xff4d4f, dur: T(1100) }); modelo({ t: "pulso", peca: cont.alvo, cor: cont.acao.retorno.ok ? 0x2fcf7e : 0xff4d4f, ms: 1200 }); }
+    modelo({ t: "estado", hora: h.hora, irrad: h.irradiacao_w_m2, carga: cont.visual.carga ?? Math.min(1, h.consumo_kw / P_NOM_KW), h2fluxo: h.h2_kg_h > 0 ? 1 : 0, nivel: acumH2(ES.dados.horas, ES.hora) / (ES.dados.resumo.h2_total_kg || 1), farol: cont.farol, filtro: cont.visual.filtro ?? 100, hubCor: cont.acao.retorno.ok ? HUB.ok : HUB[cont.gravidade] });
+  }, T(5700));
 }
 
-// ---------- cena 3D (Aba 1) ----------
-function iniciarCena() {
-  const caixa = $("cena");
-  const w = caixa.clientWidth || 900;
-  const hh = caixa.clientHeight || 520;
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(w, hh);
-  caixa.prepend(renderer.domElement);
+// ---------- aba 2 ----------
+const luzTxt = (est, txt) => `<span class="selo"><span class="luz ${est}"></span>${txt}</span>`;
 
-  const cena = new THREE.Scene();
-  cena.background = new THREE.Color(0xeef4fa);
-  const camera = new THREE.PerspectiveCamera(45, w / hh, 0.1, 200);
-  camera.position.set(18, 14, 22);
-  camera.lookAt(0, 2, 0);
-  cena.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.9));
-  const luz = new THREE.DirectionalLight(0xffffff, 0.6);
-  luz.position.set(10, 20, 6);
-  cena.add(luz);
-  const chao = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshLambertMaterial({ color: 0xdfe7ee }));
-  chao.rotation.x = -Math.PI / 2;
-  cena.add(chao);
+function renderTabelas(h, cont) {
+  const d = ES.dados;
+  const calc = faraday(h);
+  const espec = h.h2_kg_h > 0 ? h.consumo_kw / h.h2_kg_h : null;
+  const sol = d.horas.slice(0, ES.hora + 1).reduce((s, x) => s + x.sol_kw, 0);
+  const g = GRAV[cont.gravidade];
+  $("faixa-cenario").innerHTML = `<span class="estado ${g[0]}">${g[1]}</span><div><b>${ES.cenario.nome}</b> ${cont.exemplo ? '<span class="tag">EXEMPLO</span>' : ""}<div style="color:var(--suave);font-size:12.5px">${horaTxt(h.hora)} de ${d.dia.split("-").reverse().join("/")} · ${cont.sub}</div></div>`;
 
-  const interativos = [];
-  const registrar = (nome, malha) => { malha.userData.peca = nome; interativos.push(malha); return malha; };
-  const material = (cor, transparente = false) => new THREE.MeshLambertMaterial({ color: cor, transparent: transparente, opacity: transparente ? 0.85 : 1 });
+  $("tab-calc").innerHTML = [
+    ["H₂ por Faraday", "m = (ΣI·N)·t·M ÷ 2F, com I em A, N células, M = 2,016 g/mol, F = 96.485 C/mol", `${fmt(calc, 2)} kg/h`],
+    ["Corrente da pilha A", "carga × 3.750 A", `${fmt(h.carga_A * A_A, 0)} A`],
+    ["Corrente da pilha BC", "carga × 900 A", `${fmt(h.carga_BC * A_BC, 0)} A`],
+    ["Consumo específico de referência", "medido na planta real (Silva 2024)", `${fmt(KWH_REF, 2)} kWh/kg`],
+    ["Energia solar acumulada", "soma das horas até agora", `${fmt(sol, 0)} kWh`],
+    ["H₂ acumulado", "soma das horas até agora", `${fmt(acumH2(d.horas, ES.hora), 1)} kg`],
+  ].map((r) => `<tr><td>${r[0]}<small>${r[1]}</small></td><td></td><td class="n">${r[2]}</td></tr>`).join("");
 
-  const placas = [];
-  for (let i = 0; i < 4; i++) {
-    for (let j = 0; j < 3; j++) {
-      const p = registrar("placas", new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 1.4), material(0xf0b043)));
-      p.position.set(-14 + i * 2.6, 2.6, -8 + j * 2.2);
-      p.rotation.x = -0.35;
-      cena.add(p);
-      placas.push(p);
-    }
-  }
-  const caixaCor = (nome, cor, x, larg, alt, prof) => {
-    const m = registrar(nome, new THREE.Mesh(new THREE.BoxGeometry(larg, alt, prof), material(cor)));
-    m.position.set(x, alt / 2, 0);
-    cena.add(m);
-    return m;
-  };
-  caixaCor("inversor", 0x6b7785, -6, 2.4, 2.2, 1.6);
-  caixaCor("retificador", 0x6b7785, -1, 2.4, 2.2, 1.6);
-  const filtro = caixaCor("filtro", 0x9aa8b6, 2.2, 0.9, 1.0, 1.2);
+  const okF = Math.abs(h.h2_kg_h - calc) <= TOL_FARADAY * Math.max(calc, 1e-9);
+  const desvio = espec === null ? null : (espec - KWH_REF) / KWH_REF;
+  const linhas = [
+    ["Potência solar", `${fmt(h.sol_kw)} kW`, luzTxt("", "dado de entrada")],
+    ["Consumo do eletrolisador", `${fmt(h.consumo_kw)} kW`, luzTxt("", "saída da simulação")],
+    ["H₂ produzido na hora", `${fmt(h.h2_kg_h, 2)} kg/h`, luzTxt(okF ? "ok" : "falha", okF ? "confere com Faraday (±1%)" : "não confere com Faraday")],
+    ["Consumo específico", espec === null ? "–" : `${fmt(espec, 1)} kWh/kg`, espec === null ? luzTxt("", "sem produção") : luzTxt(Math.abs(desvio) <= TOL_ESPECIFICO ? "ok" : "alerta", `${desvio >= 0 ? "+" : ""}${fmt(desvio * 100, 0)}% da referência (±15%)`)],
+    ["Irradiância", `${fmt(h.irradiacao_w_m2, 0)} W/m²`, luzTxt("", "dado de entrada")],
+    ["Preço da energia (PLD)", `${fmt(h.pld_r_mwh, 0)} R$/MWh`, luzTxt("", "dado de entrada")],
+  ];
+  const ex = cont.sinais.filter((s) => ["Ripple 10 kHz", "Ripple 120 Hz", "Ripple 1 kHz", "Temperatura da pilha", "Pressão do tanque", "Capacitância do filtro", "Leitura do sensor antes do filtro", "Eco do CLP", "Comunicação com a API"].includes(s.nome));
+  ex.forEach((s) => { const vazio = s.valor === null && !s.texto; linhas.push([s.nome + (s.exemplo && !vazio ? ' <span class="tag">EXEMPLO</span>' : ""), s.texto || (vazio ? "não simulado" : `${fmt(s.valor, s.casas)} ${s.un}`), luzTxt(vazio ? "" : s.estado === "nd" ? "" : s.estado, vazio ? "sem dado" : s.estado === "ok" ? "dentro do esperado" : s.estado === "alerta" ? "acima do alarme" : "fora do limite")]); });
+  $("tab-med").innerHTML = linhas.map((r) => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td></tr>`).join("");
 
-  const cilindro = (nome, cor, z, transparente = false, raio = 0.9) => {
-    const m = registrar(nome, new THREE.Mesh(new THREE.CylinderGeometry(raio, raio, 1, 24), material(cor, transparente)));
-    m.position.set(nome === "tanque" ? 9 : 4, 0.5, z);
-    cena.add(m);
-    return m;
-  };
-  const pilhaA = cilindro("pilhaA", 0x2d6cdf, -2);
-  const pilhaBC = cilindro("pilhaBC", 0x1f8a70, 2);
-  const tanque = cilindro("tanque", 0xbfc9d4, 0, true, 1.2);
-  tanque.position.set(9, 0.5, 0);
+  const hs = d.horas;
+  grafico($("g-sol"), { series: [{ v: hs.map((x) => x.sol_kw), cor: "#f2b441", nome: "sol" }, { v: hs.map((x) => x.consumo_kw), cor: "#2fcf7e", nome: "consumo" }], cursor: ES.hora, un: "kW" });
+  let a = 0;
+  grafico($("g-h2"), { series: [{ v: hs.map((x) => (a += x.h2_kg_h)), cor: "#3b8cff", nome: "H₂ acumulado", area: true }], cursor: ES.hora, un: "kg" });
+  grafico($("g-pld"), { series: [{ v: hs.map((x) => x.pld_r_mwh), cor: "#b388ff", nome: "PLD" }], cursor: ES.hora, un: "R$/MWh", ymin: 0 });
+  const r = d.resumo;
+  $("resumo-dia").innerHTML = [["H₂ no dia", `${fmt(r.h2_total_kg, 1)} kg`], ["Horas operando", `${r.horas_operando} h`], ["Recusas do CLP", `${r.clp_recusas}`], ["Energia solar", `${fmt(r.sol_total_kwh, 0)} kWh`], ["Energia consumida", `${fmt(r.consumo_total_kwh, 0)} kWh`], ["Aproveitamento do sol", `${fmt((r.consumo_total_kwh / r.sol_total_kwh) * 100, 0)}%`]].map((x) => `<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join("");
+}
 
-  const pontos = [];
-  for (let k = 0; k < 12; k++) {
-    const p = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffd166 }));
-    cena.add(p);
-    pontos.push(p);
-  }
-  const trajeto = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-12, 3, 0), new THREE.Vector3(-6, 2.2, 0), new THREE.Vector3(-1, 2.2, 0),
-    new THREE.Vector3(4, 2.2, 0), new THREE.Vector3(9, 2.2, 0),
-  ]);
-
-  ESTADO.cena = { renderer, cena, camera, interativos, placas, filtro, pilhaA, pilhaBC, tanque, pontos, trajeto, tempo: 0 };
-
-  const raio = new THREE.Raycaster();
-  const ponteiro = new THREE.Vector2();
-  const dica = $("dica3d");
-  renderer.domElement.addEventListener("pointermove", (e) => {
-    const r = renderer.domElement.getBoundingClientRect();
-    ponteiro.x = ((e.clientX - r.left) / r.width) * 2 - 1;
-    ponteiro.y = -((e.clientY - r.top) / r.height) * 2 + 1;
-    raio.setFromCamera(ponteiro, camera);
-    const hit = raio.intersectObjects(interativos, false)[0];
-    ESTADO.hover = hit ? hit.object.userData.peca : null;
-    if (ESTADO.hover) {
-      dica.hidden = false;
-      dica.textContent = DESC[ESTADO.hover];
-      dica.style.left = `${e.clientX - r.left + 14}px`;
-      dica.style.top = `${e.clientY - r.top + 14}px`;
-    } else {
-      dica.hidden = true;
-    }
-    if (arrastando) {
-      const dx = (e.clientX - x0) * 0.01;
-      x0 = e.clientX;
-      const dist = Math.hypot(camera.position.x, camera.position.z);
-      const ang = Math.atan2(camera.position.z, camera.position.x) + dx;
-      camera.position.x = Math.cos(ang) * dist;
-      camera.position.z = Math.sin(ang) * dist;
-      camera.lookAt(0, 2, 0);
-    }
+function grafico(svg, { series, cursor, un, ymin = 0 }) {
+  const W = 400, H = 210, L = 42, R = 10, T = 14, B = 24;
+  const ymax = Math.max(1, ...series.flatMap((s) => s.v)) * 1.08;
+  const X = (i) => L + (i / 23) * (W - L - R), Y = (v) => H - B - ((v - ymin) / (ymax - ymin)) * (H - B - T);
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((k) => ymin + k * (ymax - ymin));
+  let s = ticks.map((t) => `<line x1="${L}" y1="${Y(t)}" x2="${W - R}" y2="${Y(t)}" stroke="#16283f"/><text class="eixo" x="${L - 5}" y="${Y(t) + 3}" text-anchor="end">${fmt(t, ymax < 10 ? 1 : 0)}</text>`).join("");
+  s += [0, 4, 8, 12, 16, 20, 23].map((i) => `<text class="eixo" x="${X(i)}" y="${H - 8}" text-anchor="middle">${i}h</text>`).join("");
+  series.forEach((sr) => {
+    const pts = sr.v.map((v, i) => `${X(i)},${Y(v)}`).join(" ");
+    if (sr.area) s += `<polygon points="${L},${Y(ymin)} ${pts} ${X(23)},${Y(ymin)}" fill="${sr.cor}" opacity=".18"/>`;
+    s += `<polyline points="${pts}" fill="none" stroke="${sr.cor}" stroke-width="2.2"/>`;
   });
-  let arrastando = false;
-  let x0 = 0;
-  renderer.domElement.addEventListener("pointerdown", (e) => { arrastando = true; x0 = e.clientX; });
-  window.addEventListener("pointerup", () => { arrastando = false; });
-  renderer.domElement.addEventListener("pointerleave", () => { dica.hidden = true; });
-  renderer.domElement.addEventListener("wheel", (e) => {
-    e.preventDefault();
-    const k = e.deltaY > 0 ? 1.08 : 0.92;
-    const novo = camera.position.length() * k;
-    if (novo < 12 || novo > 45) return;
-    camera.position.multiplyScalar(k);
-    camera.lookAt(0, 2, 0);
-  }, { passive: false });
-
-  const loop = () => {
-    const s = ESTADO.cena;
-    if (!s) return;
-    s.tempo += 0.006;
-    const pulso = 0.5 + 0.5 * Math.sin(performance.now() / 250);
-    s.pontos.forEach((p, k) => {
-      const t = (s.tempo + k / s.pontos.length) % 1;
-      p.position.copy(s.trajeto.getPoint(t));
-      p.visible = ESTADO.fluxo;
-    });
-    s.interativos.forEach((m) => {
-      const nome = m.userData.peca;
-      if (nome === ESTADO.destaque) m.material.emissive.setHex(Math.floor(pulso * 0x66) << 16);
-      else if (nome === ESTADO.hover) m.material.emissive.setHex(0x223344);
-      else m.material.emissive.setHex(0x000000);
-    });
-    s.renderer.render(s.cena, s.camera);
-    requestAnimationFrame(loop);
-  };
-  loop();
+  s += `<line x1="${X(cursor)}" y1="${T}" x2="${X(cursor)}" y2="${H - B}" stroke="#7ab4ff" stroke-dasharray="4 3"/>`;
+  s += series.map((sr, k) => `<circle cx="${X(cursor)}" cy="${Y(sr.v[cursor])}" r="4" fill="${sr.cor}"/><text class="eixo" x="${L + 6 + k * 90}" y="${T + 8}" style="fill:${sr.cor}">${sr.nome}</text>`).join("");
+  s += `<text class="eixo" x="${W - R}" y="${T + 8}" text-anchor="end">${un}</text>`;
+  svg.innerHTML = s;
 }
 
-function atualizarCena(h, c) {
-  const s = ESTADO.cena;
-  if (!s) return;
-  const sol = Math.max(0.15, Math.min(1, h.sol_kw / 2500));
-  s.placas.forEach((p) => { p.scale.y = sol; p.position.y = 2.6 + (1 - sol) * 0.4; });
-  const escala = (carga) => Math.max(0.08, carga * 2.4);
-  s.pilhaA.scale.y = escala(h.carga_A);
-  s.pilhaA.position.y = escala(h.carga_A) / 2;
-  s.pilhaBC.scale.y = escala(h.carga_BC);
-  s.pilhaBC.position.y = escala(h.carga_BC) / 2;
-  const total = ESTADO.dados.resumo.h2_total_kg || 1;
-  const nivel = Math.max(0.05, (acumuladoH2(ESTADO.dados.horas, h.hora) / total) * 2.4);
-  s.tanque.scale.y = nivel;
-  s.tanque.position.y = nivel / 2;
-  ESTADO.fluxo = h.consumo_kw > 0;
-  ESTADO.destaque = c.destaque;
-}
-
-// ---------- malha de integração (Aba 3) ----------
-const COR_STATUS = { "confirmado": "#2fbf71", "em revisão": "#f0b043", "a comprovar": "#5d6e84" };
+// ---------- aba 3 ----------
+const NOS = [
+  { id: "wokwi", curto: "HTTP", nome: "Wokwi", icone: "📟", status: "confirmado", liga: "HTTP até a API, pelo túnel (GET /oi e POST /decisao)", papel: "Simulador de ESP32 no navegador. O sketch do módulo de medição fez GET /oi e POST /decisao na API e recebeu a decisão do controlador.", prova: "Log da rodada limpa de 15/12/2026 (HTTP 200 nas duas chamadas) e print do monitor serial.", imagem: "../docs/registro_2026-12-15/wokwi_print_rodada_limpa.jpg", url: () => LINK_WOKWI, pend: "Colar a URL do projeto Wokwi salvo em LINK_WOKWI (painel/apresentacao.js)." },
+  { id: "scada", curto: "Modbus TCP", nome: "ScadaBR", icone: "🖥️", status: "confirmado", liga: "Modbus TCP (leitura dos pontos do CLP)", papel: "Tela de supervisão. Lê os pontos do CLP simulado por Modbus TCP.", prova: "Instalado e lendo o CLP (4 pontos na fonte \"CLP demonstração\").", url: () => "http://localhost:8080/ScadaBR/", pend: "Só abre no computador onde o ScadaBR está rodando (porta 8080). Para a banca, usar print." },
+  { id: "sam", curto: "conferência anual", nome: "SAM (NREL)", icone: "☀️", status: "em revisão", liga: "Conferência da geração anual (fora do laço de controle)", papel: "Referência de geração solar anual: 4.999 MWh, comparada com o modelo próprio (5.065 MWh), diferença de 1,3%.", prova: "O número consta na conferência do projeto.", pend: "Falta comprovar a execução: salvar o caso do SAM e fazer um print (docs/midia/sam_caso.png). O TCC e o back-end serão corrigidos depois." },
+  { id: "proteus", curto: "circuito (proposta)", nome: "Proteus", icone: "🔬", status: "a comprovar", liga: "Simulação do circuito de medição (proposta)", papel: "Simulação eletrônica do circuito de medição. É uma ferramenta confirmada por você para a apresentação, mas ainda sem registro no projeto.", prova: "Nenhuma: não há arquivo, log nem menção no repositório.", pend: "Gravar vídeo ou print da simulação (docs/midia/proteus.mp4) e definir o papel dela. O TCC e o back-end serão corrigidos depois." },
+  { id: "nodered", curto: "canal visual", nome: "Node-RED", icone: "🔀", status: "em revisão", liga: "Canal visual das mensagens (papel a definir)", papel: "Instalado com dashboard FlowFuse e o nó de Modbus. Os documentos do projeto divergem: um diz que foi descartado, outro que é o canal visual.", prova: "Instalação registrada em docs/resumo_completo_para_explicar.md.", pend: "Definir o papel e fazer um print do fluxo (docs/midia/nodered.png)." },
+  { id: "cloudflare", curto: "túnel HTTPS", nome: "Cloudflare Tunnel", icone: "☁️", status: "confirmado", liga: "Túnel HTTPS até a API (porta 8000)", papel: "Túnel temporário que expôs a API ao Wokwi em 15/12/2026. Já encerrado.", prova: "Log em docs/registro_2026-12-15/tunel_cloudflared.log." },
+  { id: "github", curto: "versionamento", nome: "GitHub", icone: "🐙", status: "confirmado", liga: "Versionamento do código e da documentação", papel: "Repositório público do projeto, com o código, os testes e os registros.", prova: "Repositório tcc-eletrolisador.", url: () => "https://github.com/igorkauanascimentos-ui/tcc-eletrolisador" },
+  { id: "excel", curto: "conferência de 1 dia", nome: "Excel", icone: "📊", status: "confirmado", liga: "Conferência de um dia com fórmulas abertas", papel: "Planilha que refaz um dia da simulação com fórmulas abertas. Diferença entre a planilha e o modelo: zero (total de −R$ 1.457,56).", prova: "docs/registro_2026-12-13/planilha_conferencia_2025-04-28.xlsx" },
+  { id: "clp", curto: "Modbus TCP 5020", nome: "CLP simulado", icone: "🎛️", status: "confirmado", liga: "Modbus TCP, porta 5020 (pedido e eco)", papel: "Servidor Modbus TCP em Python. Recebe o pedido do controlador, confere os limites e confirma a execução.", prova: "Código em clp/servidor.py e testes da suíte (301 passando)." },
+];
+const COR_ST = { "confirmado": "#2fcf7e", "em revisão": "#f2b441", "a comprovar": "#7c8ea6" };
+let noSel = "wokwi";
 
 function renderRede() {
-  const cx = 450, cy = 250, rx = 330, ry = 180;
-  const posicoes = NOS.map((n, i) => {
-    const ang = -Math.PI / 2 + (i * 2 * Math.PI) / NOS.length;
-    return { x: cx + rx * Math.cos(ang), y: cy + ry * Math.sin(ang) };
-  });
-  const linhas = NOS.map((n, i) => `<line x1="${cx}" y1="${cy}" x2="${posicoes[i].x}" y2="${posicoes[i].y}" stroke="${COR_STATUS[n.status]}" stroke-width="2" opacity="0.8"/>`).join("");
-  const nos = NOS.map((n, i) => {
-    const p = posicoes[i];
-    return `<g class="no" data-id="${n.id}" tabindex="0" role="button" aria-label="${n.nome}">
-      <rect x="${p.x - 82}" y="${p.y - 27}" width="164" height="54" rx="8" stroke="${COR_STATUS[n.status]}"/>
-      <text x="${p.x}" y="${p.y - 3}">${n.nome}</text>
-      <text x="${p.x}" y="${p.y + 14}" style="font-size:11px;fill:#8fa3bb;text-anchor:middle">${n.status}</text>
-    </g>`;
+  const cx = 500, cy = 320, rx = 365, ry = 235;
+  const pos = NOS.map((n, i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / NOS.length; return { x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a) }; });
+  const arestas = NOS.map((n, i) => {
+    const p = pos[i], mx = cx + (p.x - cx) * 0.56, my = cy + (p.y - cy) * 0.56;
+    return `<line class="aresta ${n.status === "confirmado" ? "" : "fraca"}" x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="${COR_ST[n.status]}"/><text x="${mx}" y="${my - 5}" text-anchor="middle" style="fill:#8ea3bd;font-size:10.5px;paint-order:stroke;stroke:#0a1524;stroke-width:4px">${(n.curto || n.liga.split(" (")[0].split(",")[0])}</text>`;
   }).join("");
-  $("rede").innerHTML = `${linhas}
-    <g><circle cx="${cx}" cy="${cy}" r="72" fill="#0e2a4a" stroke="#2d8cff" stroke-width="3"/>
-    <text x="${cx}" y="${cy - 6}" fill="#e6edf5" font-size="15" font-weight="700" text-anchor="middle">Supercontrolador</text>
-    <text x="${cx}" y="${cy + 14}" fill="#e6edf5" font-size="15" font-weight="700" text-anchor="middle">H₂</text>
-    <text x="${cx}" y="${cy + 32}" fill="#8fa3bb" font-size="11" text-anchor="middle">controlador + API</text></g>
-    ${nos}`;
-  $("rede").querySelectorAll(".no").forEach((g) => {
-    g.addEventListener("click", () => abrirModal(g.dataset.id));
-    g.addEventListener("keydown", (e) => { if (e.key === "Enter") abrirModal(g.dataset.id); });
-  });
+  const nos = NOS.map((n, i) => { const p = pos[i]; return `<g class="no ${n.id === noSel ? "sel" : ""}" data-id="${n.id}" tabindex="0" role="button" aria-label="${n.nome}, ${n.status}"><rect class="cx" x="${p.x - 88}" y="${p.y - 32}" width="176" height="64" rx="12" stroke="${COR_ST[n.status]}"/><text x="${p.x - 62}" y="${p.y + 8}" style="font-size:26px">${n.icone}</text><text x="${p.x + 12}" y="${p.y - 2}" style="fill:#e8eef6;font-size:14px;font-weight:600">${n.nome}</text><text x="${p.x + 12}" y="${p.y + 16}" style="fill:${COR_ST[n.status]};font-size:11.5px">${n.status}</text></g>`; }).join("");
+  $("rede").innerHTML = `<defs><radialGradient id="gh"><stop offset="0" stop-color="#16407a"/><stop offset="1" stop-color="#0b1d36"/></radialGradient></defs>${arestas}<g><circle cx="${cx}" cy="${cy}" r="96" fill="url(#gh)" stroke="#3b8cff" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="108" fill="none" stroke="#3b8cff" stroke-opacity=".3"/><text x="${cx}" y="${cy - 14}" text-anchor="middle" style="fill:#e8eef6;font-size:17px;font-weight:700">Supercontrolador</text><text x="${cx}" y="${cy + 8}" text-anchor="middle" style="fill:#e8eef6;font-size:17px;font-weight:700">H₂</text><text x="${cx}" y="${cy + 30}" text-anchor="middle" style="fill:#8ea3bd;font-size:12px">controlador + API</text></g>${nos}`;
+  $("rede").querySelectorAll(".no").forEach((g) => { const f = () => { noSel = g.dataset.id; renderRede(); renderDetalhe(); }; g.addEventListener("click", f); g.addEventListener("keydown", (e) => { if (e.key === "Enter") f(); }); });
 }
 
-function abrirModal(id) {
-  const n = NOS.find((x) => x.id === id);
-  $("m-titulo").textContent = n.nome;
-  $("m-status").textContent = n.status;
-  $("m-status").style.color = COR_STATUS[n.status];
-  $("m-status").style.borderColor = COR_STATUS[n.status];
-  $("m-papel").textContent = n.papel;
-  let corpo = "";
-  if (n.tipo === "link") {
-    const url = n.url();
-    corpo += url
-      ? `<p><button class="primario" onclick="window.open('${url}','_blank')">Abrir em nova aba</button></p>`
-      : `<p class="explica" style="color:#f0b043">${n.nota || "Link não informado."}</p>`;
-    if (n.nota && url) corpo += `<p style="color:#8fa3bb;font-size:12px">${n.nota}</p>`;
-  } else {
-    corpo += `<p>Arquivo: <code>${n.caminho}</code></p>`;
-  }
-  if (n.imagem) corpo += `<img src="${n.imagem}" alt="Print da ferramenta ${n.nome}">`;
-  $("m-corpo").innerHTML = corpo;
-  $("modal").hidden = false;
+function renderDetalhe() {
+  const n = NOS.find((x) => x.id === noSel);
+  const cont = { c: NOS.filter((x) => x.status === "confirmado").length, r: NOS.filter((x) => x.status === "em revisão").length, p: NOS.filter((x) => x.status === "a comprovar").length };
+  const url = n.url ? n.url() : "";
+  $("detalhe").innerHTML = `
+    <div class="contagem"><span class="chipst" style="color:#2fcf7e;border-color:#1d6b49">${cont.c} confirmadas</span><span class="chipst" style="color:#f2b441;border-color:#7a5a17">${cont.r} em revisão</span><span class="chipst" style="color:#7c8ea6;border-color:#3a4a60">${cont.p} a comprovar</span></div>
+    <h2><span style="font-size:28px">${n.icone}</span>${n.nome}<span class="chipst" style="color:${COR_ST[n.status]};border-color:${COR_ST[n.status]}">${n.status}</span></h2>
+    <p class="papel">${n.papel}</p>
+    <div class="evid"><b>Como se liga ao supercontrolador</b><br>${n.liga}</div>
+    <div class="evid"><b>Prova</b><br>${n.prova}${n.prova.includes("docs/") || n.prova.includes("clp/") ? "" : ""}</div>
+    ${n.imagem ? `<img src="${n.imagem}" alt="Print do ${n.nome}" onerror="this.style.display='none'">` : ""}
+    ${n.pend ? `<div class="evid" style="border-color:#7a5a17"><b style="color:#f2b441">Pendência</b><br>${n.pend}</div>` : ""}
+    ${url ? `<p style="margin-top:12px"><button style="background:var(--azul);border-color:var(--azul)" onclick="window.open('${url}','_blank')">Abrir em nova aba</button></p>` : n.id === "wokwi" ? '<p style="margin-top:12px;color:var(--ambar);font-size:12.5px">Link do projeto ainda não informado.</p>' : ""}`;
 }
 
-// ---------- controle geral ----------
-async function carregarDia(arquivo) {
-  const resposta = await fetch(arquivo);
-  ESTADO.dados = await resposta.json();
-  ESTADO.arquivo = arquivo;
+function renderFontes() {
+  const ordem = ["parache", "gallay", "endrodi", "bonanno", "iso", "modbus", "jombo", "rsc", "p2h", "chen", "edp", "tegani", "silva"];
+  $("tab-fontes").innerHTML = ordem.map((id) => { const r = REFS[id]; return `<tr><td>${r.url ? `<a href="${r.url}" target="_blank" rel="noopener" style="color:var(--azul2)">${r.curto}</a>` : r.curto}<small>${r.cit}</small></td><td>${r.sustenta}</td><td><small>${r.conf}</small></td></tr>`; }).join("");
+  $("lista-sem-fonte").innerHTML = SEM_FONTE.map((t) => `<li>${t}</li>`).join("");
 }
+
+// ---------- cartão da peça clicada na maquete ----------
+const PECAS = {
+  eletrolisador: { nome: "Eletrolisador PEM (contêiner Hytron)", tipo: "planta", resumo: "Eletrolisador PEM modular de 1,25 MW, 22,3 kg/h de H₂ e saída a 40 barg (dados públicos da EDP, GESEL/UFRJ 2023). Número de células e tensão são estimativas do projeto.", lin: (h) => [["Pedido da pilha A", `${fmt(h.carga_A * 100, 0)}%`], ["Corrente da pilha A", `${fmt(h.carga_A * A_A, 0)} A`], ["Consumo", `${fmt(h.consumo_kw)} kW`], ["H₂ nesta hora", `${fmt(h.h2_kg_h, 2)} kg/h`]] },
+  eletronica: { nome: "Contêiner de eletrônica de potência", tipo: "planta", resumo: "Na maquete, abriga os quadros e o retificador que alimenta as pilhas. Topologia e frequência do conversor não são públicas: são estimativas do projeto.", lin: (h, c) => [["Ripple 10 kHz", c.sinais.find((s) => s.nome === "Ripple 10 kHz" && s.valor !== null) ? `${fmt(c.sinais.find((s) => s.nome === "Ripple 10 kHz").valor, 2)} pu pp (exemplo)` : "não simulado"]] },
+  skid: { nome: "Skid de tubulação", tipo: "planta", resumo: "Quadro externo com as linhas de água de alimentação, hidrogênio (amarelo) e respiro de oxigênio.", lin: (h) => [["H₂ nesta hora", `${fmt(h.h2_kg_h, 2)} kg/h`]] },
+  resfriador: { nome: "Resfriador seco", tipo: "planta", resumo: "Rejeita o calor do eletrolisador. Na maquete, os ventiladores giram mais rápido quanto maior o consumo. Não há modelo térmico na simulação.", lin: (h) => [["Consumo", `${fmt(h.consumo_kw)} kW`]] },
+  tubovia: { nome: "Tubovia de H₂", tipo: "planta", resumo: "Linha amarela que leva o hidrogênio do skid ao tanque. As partículas aparecem quando há produção.", lin: (h) => [["Produção", h.h2_kg_h > 0 ? "em andamento" : "parada"]] },
+  tanque: { nome: "Tanque de H₂", tipo: "planta", resumo: "Armazena o hidrogênio. O visor ao lado mostra o H₂ acumulado do dia em relação ao total do dia simulado. Referência pública da EDP: saída a 40 barg.", lin: (h, c, d, i) => [["H₂ acumulado", `${fmt(acumH2(d.horas, i), 1)} kg`], ["Nível do visor", `${fmt((acumH2(d.horas, i) / (d.resumo.h2_total_kg || 1)) * 100, 0)}%`]] },
+  solar: { nome: "Usina solar dedicada (3 MWp)", tipo: "planta", resumo: "Usina com trackers de um eixo. A maquete encurta a distância até ela. Os trackers acompanham a hora do dia no painel.", lin: (h) => [["Potência disponível", `${fmt(h.sol_kw)} kW`], ["Irradiância", `${fmt(h.irradiacao_w_m2, 0)} W/m²`]] },
+  ute: { nome: "UTE Pecém (contexto)", tipo: "contexto", resumo: "Termelétrica do Pecém ao fundo, só como contexto da maquete.", lin: () => [] },
+  modulo: { nome: "Módulo do TCC (ESP32 + CLP simulado)", tipo: "proposto", resumo: "Proposta do TCC: ESP32 com ADC externo de 16 bits e dois sensores de corrente, falando com a API e com o CLP. Não existe na planta real. Aparece na maquete só para mostrar onde ele ficaria.", lin: (h) => [["Decisão", h.acao], ["Resposta do CLP", h.aceito ? "aceitou" : "não aceitou"]] },
+  filtro: { nome: "Filtro de capacitores de filme", tipo: "proposto", resumo: "Proposta do TCC: banco de capacitores de filme ligado o tempo todo entre o retificador e o eletrolisador, para atenuar o ripple de 10 kHz. Não existe na planta real.", lin: (h, c) => [["Capacitância estimada", c.sinais.find((s) => s.nome === "Capacitância do filtro" && s.valor !== null) ? `${fmt(c.sinais.find((s) => s.nome === "Capacitância do filtro").valor, 0)}% (exemplo)` : "não simulada"]] },
+};
+
+function mostrarPeca(n) {
+  ES.sel = n;
+  modelo({ t: "selecionar", peca: n });
+  const el = $("cartao-peca");
+  if (!n || !PECAS[n]) { el.hidden = true; return; }
+  const p = PECAS[n], h = ES.dados.horas[ES.hora];
+  const tipo = p.tipo === "proposto" ? '<span class="tag">PROPOSTO NO TCC</span>' : p.tipo === "contexto" ? '<span class="tag" style="color:#8ea3bd;border-color:#2a4a73;background:#13243a">CONTEXTO</span>' : "";
+  el.hidden = false;
+  el.innerHTML = `<button class="fechar" aria-label="Fechar">×</button><h4>${p.nome} ${tipo}</h4><p>${p.resumo}</p>${p.lin(h, ES.cont, ES.dados, ES.hora).map((l) => `<div class="lin"><span>${l[0]}</span><b>${l[1]}</b></div>`).join("")}`;
+  el.querySelector(".fechar").addEventListener("click", () => mostrarPeca(null));
+}
+
+// ---------- controle ----------
+async function carregarDia(arq) { const r = await fetch(arq); ES.dados = await r.json(); ES.arquivo = arq; $("dia").value = arq; }
 
 async function selecionarCenario(id) {
   const c = CENARIOS.find((x) => x.id === id);
-  ESTADO.cenario = c;
-  document.querySelectorAll(".chip-problema").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
-  if (ESTADO.arquivo !== c.arquivo) {
-    await carregarDia(c.arquivo);
-    $("dia").value = c.arquivo;
-  }
-  if (c.hora === "sol_baixo") {
-    ESTADO.hora = Math.max(0, ESTADO.dados.horas.findIndex((h) => h.sol_kw > 0 && h.sol_kw < 100));
-  } else if (typeof c.hora === "number") {
-    ESTADO.hora = c.hora;
-  }
-  renderTudo();
+  ES.cenario = c;
+  document.querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+  if (ES.arquivo !== c.arquivo) await carregarDia(c.arquivo);
+  ES.hora = resolverHora(c, ES.dados);
+  renderTudo(false);
 }
 
-function renderTudo() {
-  const d = ESTADO.dados;
-  const h = d.horas[ESTADO.hora];
-  const c = ESTADO.cenario;
-  $("hora").value = ESTADO.hora;
-  $("hora-txt").textContent = `${ESTADO.hora}h`;
-  $("subtitulo").innerHTML = `${d.dia} · ${ESTADO.hora}h · ${c.nome} ${c.exemplo ? '<em class="tag">EXEMPLO</em>' : ""}`;
-  renderPainelIA(h, c);
-  atualizarCena(h, c);
-  renderTabelas(h, c);
+function renderTudo(rapido) {
+  const d = ES.dados, h = d.horas[ES.hora], c = ES.cenario;
+  ES.cont = conteudo(c, d, ES.hora);
+  const descr = { sim: "Dados reais da simulação (28/04/2025). Nada foi inventado: o controlador decidiu com estes números.", ex: "EXEMPLO ilustrativo: os valores deste problema foram escolhidos para mostrar o raciocínio da IA. Os limites vêm da literatura ou são adotados pelo projeto, como indicado." }[c.grupo];
+  $("desc-cenario").innerHTML = `<b>${c.icone} ${c.nome}.</b> ${descr}`;
+  renderKpis(h);
+  renderHoras();
+  renderIA(h, ES.cont, rapido);
+  renderTabelas(h, ES.cont);
+  if (ES.pronto) { enviarEstado(h, ES.cont); }
+  if (ES.sel) mostrarPeca(ES.sel);
 }
 
 function avancar(delta) {
-  const n = ESTADO.dados.horas.length;
-  ESTADO.hora = Math.min(n - 1, Math.max(0, ESTADO.hora + delta));
-  renderTudo();
-  if (ESTADO.hora === n - 1) pausar();
+  const n = ES.dados.horas.length;
+  ES.hora = Math.min(n - 1, Math.max(0, ES.hora + delta));
+  renderTudo(ES.rodando);
+  if (ES.hora === n - 1) pausar();
 }
-
-function reproduzir() {
-  if (ESTADO.rodando) return pausar();
-  ESTADO.rodando = true;
-  $("play").textContent = "Pausar";
-  ESTADO.timer = setInterval(() => avancar(1), 1200);
-}
-
-function pausar() {
-  ESTADO.rodando = false;
-  clearInterval(ESTADO.timer);
-  $("play").textContent = "Reproduzir";
-}
-
-function montarChips() {
-  $("chips").innerHTML = CENARIOS.map((c) =>
-    `<button class="chip-problema" data-id="${c.id}" aria-pressed="false">${c.nome}${c.exemplo ? ' <em class="tag">EXEMPLO</em>' : ""}</button>`
-  ).join("");
-  $("chips").querySelectorAll(".chip-problema").forEach((b) => b.addEventListener("click", () => { pausar(); selecionarCenario(b.dataset.id); }));
-}
+function reproduzir() { if (ES.rodando) return pausar(); ES.rodando = true; $("play").textContent = "Pausar"; ES.timer = setInterval(() => avancar(1), 4200); avancar(0); }
+function pausar() { ES.rodando = false; clearInterval(ES.timer); $("play").textContent = "Reproduzir"; }
 
 function mostrarAba(aba) {
   document.querySelectorAll("nav.abas button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.aba === aba)));
   document.querySelectorAll("main .vista").forEach((v) => v.classList.remove("ativa"));
-  const alvo = { "3d": "v-3d", tab: "v-tab", int: "v-int" }[aba];
-  $(alvo).classList.add("ativa");
-  if (aba === "3d" && ESTADO.cena) ESTADO.cena.renderer.setSize($("cena").clientWidth, $("cena").clientHeight);
+  $({ "3d": "v-3d", tab: "v-tab", int: "v-int" }[aba]).classList.add("ativa");
 }
 
+window.addEventListener("message", (ev) => {
+  const f = $("modelo");
+  if (!f || ev.source !== f.contentWindow) return;
+  const m = ev.data;
+  if (m.t === "pronto") {
+    ES.pronto = true; $("carregando").classList.add("oculto");
+    modelo({ t: "vista", nome: "geral" });
+    const h = ES.dados.horas[ES.hora]; enviarEstado(h, ES.cont);
+    renderIA(h, ES.cont, true);
+  } else if (m.t === "clique") {
+    mostrarPeca(m.peca || null);
+    if (m.peca) { const v = { eletrolisador: "eletrolisador", eletronica: "eletronica", filtro: "eletronica", skid: "skid", tubovia: "skid", resfriador: "eletrolisador", tanque: "tanque", solar: "solar", modulo: "modulo", ute: "geral" }[m.peca]; if (v) modelo({ t: "vista", nome: v }); }
+  }
+});
+
 async function iniciar() {
-  montarChips();
+  const q = new URLSearchParams(location.hash.slice(1));
+  renderChips(); renderRede(); renderDetalhe(); renderFontes();
   document.querySelectorAll("nav.abas button").forEach((b) => b.addEventListener("click", () => mostrarAba(b.dataset.aba)));
+  document.querySelectorAll(".barra3d [data-vista]").forEach((b) => b.addEventListener("click", () => modelo({ t: "vista", nome: b.dataset.vista })));
+  $("bt-rotulos").addEventListener("click", (e) => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", String(on)); modelo({ t: "rotulos", on }); });
+  $("bt-girar").addEventListener("click", (e) => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", String(on)); modelo({ t: "girar", on }); });
   $("play").addEventListener("click", reproduzir);
   $("avancar").addEventListener("click", () => { pausar(); avancar(1); });
   $("voltar").addEventListener("click", () => { pausar(); avancar(-1); });
-  $("hora").addEventListener("input", (e) => { pausar(); ESTADO.hora = Number(e.target.value); renderTudo(); });
   $("dia").addEventListener("change", (e) => selecionarCenario(e.target.value.includes("falha") ? "api" : "normal"));
-  $("m-fechar").addEventListener("click", () => { $("modal").hidden = true; });
-  $("modal").addEventListener("click", (e) => { if (e.target.id === "modal") $("modal").hidden = true; });
-  renderRede();
-  iniciarCena();
-  await selecionarCenario("normal");
+  await selecionarCenario(q.get("cenario") && CENARIOS.some((c) => c.id === q.get("cenario")) ? q.get("cenario") : "normal");
+  if (q.get("hora")) { ES.hora = Number(q.get("hora")); renderTudo(true); }
+  if (q.get("aba")) mostrarAba(q.get("aba"));
+  if (q.get("no") && NOS.some((n) => n.id === q.get("no"))) { noSel = q.get("no"); renderRede(); renderDetalhe(); }
+  setTimeout(() => { if (!ES.pronto) { $("msg-carga").innerHTML = "A maquete 3D não respondeu. Ela carrega o three.js pela internet: confira a conexão e recarregue a página."; document.querySelector(".giro").style.display = "none"; } }, 25000);
 }
-
 iniciar();
