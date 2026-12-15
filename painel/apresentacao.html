@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supercontroladora H2 · apresentação da banca</title>
+  <style>
+    :root { --fundo:#0b1420; --painel:#111c2b; --borda:#1f3350; --texto:#e6edf5; --suave:#8fa3bb; --azul:#2d8cff; --verde:#2fbf71; --ambar:#f0b043; --vermelho:#e5484d; --cinza:#5d6e84; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--fundo); color:var(--texto); font:14px/1.4 system-ui, "Segoe UI", sans-serif; }
+    header.topo { display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:10px 16px; border-bottom:1px solid var(--borda); background:#0e1826; }
+    .marca b { font-size:17px; display:block; }
+    .marca span { color:var(--suave); font-size:12px; }
+    nav.abas { display:flex; gap:6px; margin-left:auto; }
+    button, select { font:inherit; color:var(--texto); background:#17263a; border:1px solid var(--borda); border-radius:6px; padding:6px 11px; cursor:pointer; }
+    button:hover, select:hover { border-color:var(--azul); }
+    button[aria-selected="true"], button.ativo { background:var(--azul); border-color:var(--azul); color:#fff; }
+    button.primario { background:var(--azul); border-color:var(--azul); color:#fff; }
+    .ctrl { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    input[type=range] { width:180px; }
+    #hora-txt { min-width:36px; color:var(--suave); }
+    .problemas { display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding:8px 16px; border-bottom:1px solid var(--borda); background:#0d1725; }
+    .problemas > span { color:var(--suave); font-size:12px; margin-right:4px; }
+    .chip-problema[aria-pressed="true"] { background:#1d3d63; border-color:var(--azul); }
+    .tag { font-size:10px; letter-spacing:.04em; padding:1px 6px; border-radius:4px; background:#3d3420; color:var(--ambar); border:1px solid #6b5a2a; margin-left:6px; vertical-align:middle; }
+    .sub { padding:6px 16px; color:var(--suave); font-size:12px; border-bottom:1px solid var(--borda); }
+    main { padding:12px 16px 18px; }
+    .vista { display:none; }
+    .vista.ativa { display:block; }
+    #cena { position:relative; width:100%; height:calc(100vh - 200px); min-height:460px; border:1px solid var(--borda); border-radius:8px; overflow:hidden; background:#eef4fa; }
+    #cena canvas { display:block; width:100%; height:100%; cursor:grab; }
+    #dica3d { position:absolute; pointer-events:none; background:#0e1826ee; border:1px solid var(--borda); padding:6px 9px; border-radius:6px; font-size:12px; max-width:260px; color:var(--texto); }
+    .legenda { position:absolute; left:12px; bottom:10px; background:#ffffffdd; color:#1b2633; padding:8px 10px; border-radius:6px; font-size:12px; line-height:1.7; }
+    .legenda i { display:inline-block; width:10px; height:10px; margin-right:6px; border-radius:2px; vertical-align:middle; }
+    .flutuante { position:absolute; top:12px; right:12px; width:340px; max-height:calc(100% - 24px); overflow:auto; background:#0e1826ee; border:1px solid var(--borda); border-radius:8px; padding:12px; backdrop-filter:blur(3px); }
+    .flutuante h3 { margin:12px 0 6px; font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--suave); }
+    .flutuante h3:first-child { margin-top:0; }
+    .flutuante ul { list-style:none; margin:0; padding:0; }
+    .sinais li { display:grid; grid-template-columns:1fr auto; gap:0 8px; padding:5px 0; border-bottom:1px solid #1a2a40; }
+    .sinais li small { grid-column:1 / 3; color:var(--suave); font-size:11px; }
+    .sinais li b { text-align:right; font-variant-numeric:tabular-nums; }
+    .nd { color:var(--cinza); font-weight:400; font-style:italic; }
+    .ex { font-style:normal; font-size:10px; color:var(--ambar); margin-right:4px; }
+    .passos li { display:flex; gap:9px; padding:6px 0; opacity:.45; transition:opacity .3s; }
+    .passos li.ok { opacity:1; }
+    .passos li i { font-style:normal; width:22px; height:22px; border-radius:50%; background:#1a2a40; display:flex; align-items:center; justify-content:center; font-size:12px; flex:none; }
+    .passos li.ok i { background:var(--verde); color:#06210f; }
+    .passos li b { display:block; font-size:13px; }
+    .passos li span { color:var(--suave); font-size:12px; }
+    .acao { margin-top:6px; padding:8px; border:1px solid #24466e; border-radius:6px; background:#0b1a2b; font-size:12px; }
+    .acao b { display:block; margin-bottom:3px; }
+    .acao .pendente { opacity:.4; }
+    .acao span { transition:opacity .3s; }
+    .tabelas { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .cartao { background:var(--painel); border:1px solid var(--borda); border-radius:8px; padding:12px; }
+    .cartao h2 { margin:0 0 4px; font-size:15px; }
+    .cartao .explica { color:var(--suave); font-size:12px; margin:0 0 8px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:6px 7px; border-bottom:1px solid #1a2a40; text-align:left; }
+    th { color:var(--suave); font-weight:600; font-size:12px; }
+    td.num { text-align:right; font-variant-numeric:tabular-nums; }
+    .luz { display:inline-block; width:11px; height:11px; border-radius:50%; background:var(--cinza); }
+    .luz.ok { background:var(--verde); }
+    .luz.falha { background:var(--vermelho); }
+    .graficos { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+    .graficos svg { width:100%; height:200px; background:#0b1624; border-radius:6px; }
+    .eixo { fill:var(--suave); font-size:11px; }
+    #rede { width:100%; height:calc(100vh - 230px); min-height:460px; background:#0b1624; border:1px solid var(--borda); border-radius:8px; }
+    .no { cursor:pointer; }
+    .no rect { fill:#111c2b; stroke-width:2; }
+    .no:hover rect { fill:#1a2c44; }
+    .no text { fill:var(--texto); font-size:13px; text-anchor:middle; pointer-events:none; }
+    .no small { fill:var(--suave); font-size:11px; }
+    .legrede { color:var(--suave); font-size:12px; margin:6px 0 0; }
+    .legrede i { display:inline-block; width:18px; height:3px; vertical-align:middle; margin:0 5px 0 12px; }
+    #modal { position:fixed; inset:0; background:#000a; display:flex; align-items:center; justify-content:center; z-index:10; }
+    #modal[hidden] { display:none; }
+    #modal .caixa { background:var(--painel); border:1px solid var(--borda); border-radius:10px; padding:18px; width:min(640px, 92vw); max-height:88vh; overflow:auto; }
+    #modal h2 { margin:0 0 6px; font-size:18px; }
+    #modal .chipstatus { font-size:12px; padding:2px 8px; border-radius:10px; border:1px solid; }
+    #modal img { width:100%; border-radius:6px; margin-top:10px; border:1px solid var(--borda); }
+    #modal code { background:#0b1a2b; padding:2px 5px; border-radius:4px; font-size:12px; word-break:break-all; }
+    #modal .rodape { display:flex; gap:8px; justify-content:flex-end; margin-top:14px; }
+    @media (max-width: 900px) { .tabelas, .graficos { grid-template-columns:1fr; } .flutuante { position:static; width:auto; margin-top:10px; } #cena { height:auto; } }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "./lib/three.module.js" } }
+  </script>
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <b>Supercontroladora H<sub>2</sub></b>
+    <span>Eletrolisador PEM · simulação do dia 28/04/2025 · cenário Pecém</span>
+  </div>
+  <nav class="abas" role="tablist">
+    <button role="tab" data-aba="3d" aria-selected="true">1 · Interativa (3D)</button>
+    <button role="tab" data-aba="tab" aria-selected="false">2 · Tabelas e cálculos</button>
+    <button role="tab" data-aba="int" aria-selected="false">3 · Malha e integração</button>
+  </nav>
+</header>
+
+<div class="ctrl problemas" style="justify-content:flex-start">
+  <span>Simular problema:</span>
+  <div id="chips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+</div>
+
+<div class="sub ctrl" style="justify-content:space-between">
+  <div class="ctrl">
+    <select id="dia" aria-label="Escolher o dia">
+      <option value="dados/dia_A.json">28/04/2025 · dia normal</option>
+      <option value="dados/dia_A_falha.json">28/04/2025 · falha de API</option>
+    </select>
+    <button id="voltar" title="Voltar uma hora">◀</button>
+    <button id="play" class="primario">Reproduzir</button>
+    <button id="avancar" title="Avançar uma hora">▶</button>
+    <input id="hora" type="range" min="0" max="23" value="12" aria-label="Hora do dia">
+    <span id="hora-txt">12h</span>
+  </div>
+  <div id="subtitulo">Carregando o dia…</div>
+</div>
+
+<main>
+  <section class="vista ativa" id="v-3d" aria-label="Planta em 3D">
+    <div id="cena">
+      <div class="legenda">
+        <div><i style="background:#f0b043"></i>placas solares (sol da simulação)</div>
+        <div><i style="background:#2d6cdf"></i>pilha A (carga do pedido)</div>
+        <div><i style="background:#1f8a70"></i>pilha BC (carga do pedido)</div>
+        <div><i style="background:#bfc9d4"></i>tanque de H₂ (acumulado)</div>
+      </div>
+      <div id="dica3d" hidden></div>
+      <aside class="flutuante" aria-label="Análise da IA">
+        <h3>Sinais recebidos</h3>
+        <ul class="sinais" id="sinais"></ul>
+        <h3>Análise</h3>
+        <ol class="passos" id="passos" style="padding-left:0;list-style:none;margin:0"></ol>
+        <h3>Ação enviada ao CLP</h3>
+        <div class="acao" id="acao"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="vista" id="v-tab" aria-label="Tabelas e cálculos">
+    <div class="tabelas">
+      <div class="cartao">
+        <h2>Valores calculados</h2>
+        <p class="explica">Fórmulas do projeto aplicadas aos valores do dia.</p>
+        <table><thead><tr><th>Grandeza (fórmula)</th><th class="num">Valor</th></tr></thead><tbody id="tab-calc"></tbody></table>
+      </div>
+      <div class="cartao">
+        <h2>Valores medidos</h2>
+        <p class="explica">Saídas da simulação e sensores. Verde: bate com o cálculo dentro de 1%.</p>
+        <table><thead><tr><th>Sensor ou saída</th><th class="num">Valor</th><th>Confere</th></tr></thead><tbody id="tab-med"></tbody></table>
+      </div>
+    </div>
+    <div class="graficos">
+      <div class="cartao"><h2>Sol e consumo no dia (kW)</h2><svg id="g-sol" viewBox="0 0 560 200" preserveAspectRatio="none" role="img" aria-label="Sol e consumo ao longo do dia"></svg></div>
+      <div class="cartao"><h2>H₂ produzido por hora (kg/h)</h2><svg id="g-h2" viewBox="0 0 560 200" preserveAspectRatio="none" role="img" aria-label="H2 por hora"></svg></div>
+    </div>
+  </section>
+
+  <section class="vista" id="v-int" aria-label="Malha e integração">
+    <svg id="rede" viewBox="0 0 900 500" role="img" aria-label="Ferramentas ligadas ao supercontrolador"></svg>
+    <p class="legrede">
+      <i style="background:#2fbf71"></i>confirmado
+      <i style="background:#f0b043"></i>em revisão (texto ou prova a corrigir)
+      <i style="background:#5d6e84"></i>a comprovar (sem registro no projeto)
+    </p>
+  </section>
+</main>
+
+<div id="modal" hidden>
+  <div class="caixa" role="dialog" aria-modal="true">
+    <h2 id="m-titulo"></h2>
+    <span class="chipstatus" id="m-status"></span>
+    <p id="m-papel"></p>
+    <div id="m-corpo"></div>
+    <div class="rodape">
+      <button id="m-fechar">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="apresentacao.js"></script>
+</body>
+</html>
