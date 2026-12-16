@@ -1,5 +1,12 @@
 # Decisões
 
+## Correções da apresentação (16/12/2026, pedido do Igor)
+
+- Feito: dia reproduzido a cada 9 s (antes 4,2 s); tabela mostra só os valores que o cenário tem; gráficos crescem até a hora atual.
+- Visual da apresentação (painel/apresentacao.html) refeito no estilo do dashboard enviado: barra lateral, cartões claros, roxo e laranja, busca e rosca da energia solar. Mesmas informações. A aba 4 (prova.html) mantém o estilo próprio.
+- Emojis retirados da apresentação; a escolha da situação virou um quadro em quatro colunas, com cada coluna marcada como Simulado ou Exemplo.
+- Pendente (precisa de Python na máquina): a escolha de um problema ainda mostra valores de `dados/dia_A.json`, gerados antes. O cálculo na hora (IA rodando a cada escolha), a API como classificador de verdade e os cenários de variação de sensor e de taxa do ONS dependem de rodar a API e a simulação. PENDENTE: autorizar a instalação do Python.
+
 ## Tela "Funciona?" e correção dos cenários (16/12/2026)
 
 - **Feito:** `painel/prova.html`, aba 4 da tela da banca. Os 365 dias de 2025 coloridos por quem terminou com mais dinheiro (controlador ou regra ingênua), nos cenários A e B, e o dia escolhido hora a hora: potência, corte do ONS, PLD, margem acumulada e tabela do fim do dia. Inclui o pior dia do controlador (30/07) e os dias com nuvem, sensor fora e CLP fora. Abre com duplo clique, sem internet.
