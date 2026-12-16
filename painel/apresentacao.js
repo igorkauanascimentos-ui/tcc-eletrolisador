@@ -47,19 +47,19 @@ const SEM_FONTE = [
 
 // ---------- cenários ----------
 const CENARIOS = [
-  { id: "normal", nome: "Operação normal", icone: "✅", grupo: "sim", arquivo: "dados/dia_A.json", hora: 12 },
-  { id: "pico", nome: "Pico de geração solar", icone: "☀️", grupo: "sim", arquivo: "dados/dia_A.json", hora: "pico" },
-  { id: "baixa", nome: "Pouco sol (início da manhã)", icone: "🌥️", grupo: "sim", arquivo: "dados/dia_A.json", hora: "baixa" },
-  { id: "nuvem", nome: "Queda brusca de geração (nuvem)", icone: "☁️", grupo: "sim", arquivo: "dados/dia_A.json", hora: "nuvem" },
-  { id: "api", nome: "Falha da API (roteiro, 12h e 13h)", icone: "📡", grupo: "sim", arquivo: "dados/dia_A_falha.json", hora: 12 },
-  { id: "ripple10k", nome: "Ripple nocivo de 10 kHz", icone: "〰️", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
-  { id: "misto", nome: "Ripple misto 10 kHz + 120 Hz", icone: "🌊", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
-  { id: "toleravel", nome: "Ripple tolerável de 1 kHz (IA não age)", icone: "🙂", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
-  { id: "temp", nome: "Superaquecimento da pilha", icone: "🌡️", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
-  { id: "filtro", nome: "Envelhecimento do filtro (97%)", icone: "🔋", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
-  { id: "sensor", nome: "Sensor de corrente sem resposta", icone: "🛠️", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
-  { id: "clp", curto: "Modbus TCP 5020", nome: "CLP sem resposta", icone: "🎛️", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
-  { id: "pressao", nome: "Pressão alta no tanque", icone: "⚠️", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "normal", nome: "Operação normal", grupo: "sim", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "pico", nome: "Pico de geração solar", grupo: "sim", arquivo: "dados/dia_A.json", hora: "pico" },
+  { id: "baixa", nome: "Pouco sol (início da manhã)", grupo: "sim", arquivo: "dados/dia_A.json", hora: "baixa" },
+  { id: "nuvem", nome: "Queda brusca de geração (nuvem)", grupo: "sim", arquivo: "dados/dia_A.json", hora: "nuvem" },
+  { id: "api", nome: "Falha da API (roteiro, 12h e 13h)", grupo: "sim", arquivo: "dados/dia_A_falha.json", hora: 12 },
+  { id: "ripple10k", nome: "Ripple nocivo de 10 kHz", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "misto", nome: "Ripple misto 10 kHz + 120 Hz", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "toleravel", nome: "Ripple tolerável de 1 kHz (IA não age)", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "temp", nome: "Superaquecimento da pilha", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "filtro", nome: "Envelhecimento do filtro (97%)", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "sensor", nome: "Sensor de corrente sem resposta", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "clp", curto: "Modbus TCP 5020", nome: "CLP sem resposta", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "pressao", nome: "Pressão alta no tanque", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
 ];
 
 // ---------- estado ----------
@@ -330,12 +330,22 @@ function enviarEstado(h, cont) {
 }
 
 // ---------- renderização ----------
-const GRAV = { normal: ["normal", "Operação normal", "✅"], alerta: ["alerta", "Atenção", "⚠️"], falha: ["falha", "Falha tratada", "⛔"] };
+const GRAV = { normal: ["normal", "Operação normal"], alerta: ["alerta", "Atenção"], falha: ["falha", "Falha tratada"] };
 
+// seletor de situações em colunas; "exemplo" continua marcado, para não se confundir com dado da simulação
+const CATEGORIAS = [
+  { titulo: "Simulação do dia", ids: ["normal", "pico", "baixa", "nuvem", "api"] },
+  { titulo: "Corrente e filtro", ids: ["ripple10k", "misto", "toleravel", "filtro"] },
+  { titulo: "Processo", ids: ["temp", "pressao"] },
+  { titulo: "Instrumentação e comunicação", ids: ["sensor", "clp"] },
+];
 function renderChips() {
-  const monta = (g) => CENARIOS.filter((c) => c.grupo === g).map((c) => `<button class="chip ${g === "ex" ? "ex" : ""}" data-id="${c.id}" aria-pressed="false"><span class="ic">${c.icone}</span>${c.nome}</button>`).join("");
-  $("chips-sim").innerHTML = monta("sim");
-  $("chips-ex").innerHTML = monta("ex");
+  $("lista-problemas").innerHTML = CATEGORIAS.map((cat) => {
+    const itens = cat.ids.map((id) => CENARIOS.find((c) => c.id === id));
+    const exemplo = itens[0].grupo === "ex";
+    return `<div class="categoria"><h4>${cat.titulo}<span class="origem ${exemplo ? "ex" : ""}">${exemplo ? "Exemplo" : "Simulado"}</span></h4>` +
+      itens.map((c) => `<button class="chip" data-id="${c.id}" aria-pressed="false">${c.nome}</button>`).join("") + "</div>";
+  }).join("");
   document.querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => { pausar(); selecionarCenario(b.dataset.id); }));
 }
 
@@ -361,7 +371,7 @@ function renderHoras() {
 function renderIA(h, cont, rapido) {
   const g = GRAV[cont.gravidade];
   $("banner").className = `banner ${g[0]}`;
-  $("banner").innerHTML = `<div class="ico">${g[2]}</div><div><b>${cont.titulo} ${cont.exemplo ? '<span class="tag">EXEMPLO</span>' : ""}</b><span>${cont.sub}</span></div>`;
+  $("banner").innerHTML = `<div><b>${cont.titulo} ${cont.exemplo ? '<span class="tag">EXEMPLO</span>' : ""}</b><span>${cont.sub}</span></div>`;
   $("chip-estado").className = `estado ${g[0]}`;
   $("chip-estado").textContent = g[1];
 
@@ -382,7 +392,7 @@ function renderIA(h, cont, rapido) {
   if (cont.espectro) desenharEspectro(cont.espectro);
 
   // ação
-  $("acao").innerHTML = `<div class="cmd oculto" id="a-cmd">${cont.acao.linhas.map((l) => `<span>${l}</span>`).join("")}</div><div class="ret oculto" id="a-ret">${cont.acao.retorno.ok ? "✔" : "✖"} ${cont.acao.retorno.txt}</div>`;
+  $("acao").innerHTML = `<div class="cmd oculto" id="a-cmd">${cont.acao.linhas.map((l) => `<span>${l}</span>`).join("")}</div><div class="ret oculto" id="a-ret">${cont.acao.retorno.txt}</div>`;
 
   // por que
   const p = cont.porque;
@@ -407,9 +417,9 @@ function desenharEspectro({ pp, mascara }) {
   const larg = 60, gap = (W - 40 - FREQS.length * larg) / (FREQS.length - 1);
   const barras = FREQS.map((f, k) => {
     const x = 20 + k * (larg + gap), v = pp[f], ac = v >= LIMITE_RIPPLE;
-    return `<rect x="${x}" y="${Y(v)}" width="${larg}" height="${base - Y(v)}" fill="${ac ? "#ff5a5f" : "#3b8cff"}" rx="3"/><text x="${x + larg / 2}" y="${Y(v) - 3}" text-anchor="middle" style="fill:#e8eef6;font-size:10px">${fmt(v, 2)}</text><text x="${x + larg / 2}" y="${base + 13}" text-anchor="middle">${f >= 1000 ? f / 1000 + " kHz" : f + " Hz"}</text>${(mascara >> k) & 1 ? `<text x="${x + larg / 2}" y="${topo - 3}" text-anchor="middle" style="fill:#2fcf7e;font-size:10px">ramo ligado</text>` : ""}`;
+    return `<rect x="${x}" y="${Y(v)}" width="${larg}" height="${base - Y(v)}" fill="${ac ? "#ff5a5f" : "#8f89ee"}" rx="3"/><text x="${x + larg / 2}" y="${Y(v) - 3}" text-anchor="middle" style="fill:#262a48;font-size:10px">${fmt(v, 2)}</text><text x="${x + larg / 2}" y="${base + 13}" text-anchor="middle">${f >= 1000 ? f / 1000 + " kHz" : f + " Hz"}</text>${(mascara >> k) & 1 ? `<text x="${x + larg / 2}" y="${topo - 3}" text-anchor="middle" style="fill:#2fb380;font-size:10px">ramo ligado</text>` : ""}`;
   }).join("");
-  $("g-esp").innerHTML = `<line x1="10" y1="${Y(LIMITE_RIPPLE)}" x2="${W - 10}" y2="${Y(LIMITE_RIPPLE)}" stroke="#f2b441" stroke-dasharray="4 3"/><text x="12" y="${Y(LIMITE_RIPPLE) - 3}" style="fill:#f2b441">limite 0,10 pu pp</text><line x1="10" y1="${base}" x2="${W - 10}" y2="${base}" stroke="#2a4a73"/>${barras}`;
+  $("g-esp").innerHTML = `<line x1="10" y1="${Y(LIMITE_RIPPLE)}" x2="${W - 10}" y2="${Y(LIMITE_RIPPLE)}" stroke="#f08a5d" stroke-dasharray="4 3"/><text x="12" y="${Y(LIMITE_RIPPLE) - 3}" style="fill:#f08a5d">limite 0,10 pu pp</text><line x1="10" y1="${base}" x2="${W - 10}" y2="${base}" stroke="#d5d9f0"/>${barras}`;
 }
 
 function desenharPrevisao(h) {
@@ -417,8 +427,8 @@ function desenharPrevisao(h) {
   const W = 380, H = 96, base = 78, topo = 8;
   const maxY = Math.max(50, ...prev) * 1.1;
   const larg = (W - 20) / prev.length;
-  const barras = prev.map((v, i) => { const alt = (v / maxY) * (base - topo); return `<rect x="${10 + i * larg + 2}" y="${base - alt}" width="${larg - 4}" height="${alt}" fill="${i === 0 ? "#f2b441" : "#2d5f9e"}" rx="2"/>`; }).join("");
-  $("g-prev").innerHTML = `<line x1="10" y1="${base}" x2="${W - 10}" y2="${base}" stroke="#2a4a73"/>${barras}<text x="10" y="92">agora (${horaTxt(h.hora)})</text><text x="${W - 10}" y="92" text-anchor="end">+${h.previsao_proximas_kw.length} h (previsão)</text><text x="${W - 10}" y="10" text-anchor="end">máx. ${fmt(Math.max(...prev), 0)} kW</text>`;
+  const barras = prev.map((v, i) => { const alt = (v / maxY) * (base - topo); return `<rect x="${10 + i * larg + 2}" y="${base - alt}" width="${larg - 4}" height="${alt}" fill="${i === 0 ? "#f08a5d" : "#b9b4f5"}" rx="2"/>`; }).join("");
+  $("g-prev").innerHTML = `<line x1="10" y1="${base}" x2="${W - 10}" y2="${base}" stroke="#d5d9f0"/>${barras}<text x="10" y="92">agora (${horaTxt(h.hora)})</text><text x="${W - 10}" y="92" text-anchor="end">+${h.previsao_proximas_kw.length} h (previsão)</text><text x="${W - 10}" y="10" text-anchor="end">máx. ${fmt(Math.max(...prev), 0)} kW</text>`;
 }
 
 // ---------- sequência animada: dado chega, IA analisa, comando sai, CLP confirma ----------
@@ -481,16 +491,37 @@ function renderTabelas(h, cont) {
     ["Preço da energia (PLD)", `${fmt(h.pld_r_mwh, 0)} R$/MWh`, luzTxt("", "dado de entrada")],
   ];
   const ex = cont.sinais.filter((s) => ["Ripple 10 kHz", "Ripple 120 Hz", "Ripple 1 kHz", "Temperatura da pilha", "Pressão do tanque", "Capacitância do filtro", "Leitura do sensor antes do filtro", "Eco do CLP", "Comunicação com a API"].includes(s.nome));
-  ex.forEach((s) => { const vazio = s.valor === null && !s.texto; linhas.push([s.nome + (s.exemplo && !vazio ? ' <span class="tag">EXEMPLO</span>' : ""), s.texto || (vazio ? "não simulado" : `${fmt(s.valor, s.casas)} ${s.un}`), luzTxt(vazio ? "" : s.estado === "nd" ? "" : s.estado, vazio ? "sem dado" : s.estado === "ok" ? "dentro do esperado" : s.estado === "alerta" ? "acima do alarme" : "fora do limite")]); });
+  // só entram os valores que este cenário realmente tem: nada de linhas "não simulado" para os demais sensores
+  ex.filter((s) => !(s.valor === null && !s.texto)).forEach((s) => { const vazio = s.valor === null && !s.texto; linhas.push([s.nome + (s.exemplo && !vazio ? ' <span class="tag">EXEMPLO</span>' : ""), s.texto || (vazio ? "não simulado" : `${fmt(s.valor, s.casas)} ${s.un}`), luzTxt(vazio ? "" : s.estado === "nd" ? "" : s.estado, vazio ? "sem dado" : s.estado === "ok" ? "dentro do esperado" : s.estado === "alerta" ? "acima do alarme" : "fora do limite")]); });
   $("tab-med").innerHTML = linhas.map((r) => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td></tr>`).join("");
 
   const hs = d.horas;
-  grafico($("g-sol"), { series: [{ v: hs.map((x) => x.sol_kw), cor: "#f2b441", nome: "sol" }, { v: hs.map((x) => x.consumo_kw), cor: "#2fcf7e", nome: "consumo" }], cursor: ES.hora, un: "kW" });
+  grafico($("g-sol"), { series: [{ v: hs.map((x) => x.sol_kw), cor: "#f08a5d", nome: "sol" }, { v: hs.map((x) => x.consumo_kw), cor: "#6c63e8", nome: "consumo" }], cursor: ES.hora, un: "kW" });
   let a = 0;
-  grafico($("g-h2"), { series: [{ v: hs.map((x) => (a += x.h2_kg_h)), cor: "#3b8cff", nome: "H₂ acumulado", area: true }], cursor: ES.hora, un: "kg" });
-  grafico($("g-pld"), { series: [{ v: hs.map((x) => x.pld_r_mwh), cor: "#b388ff", nome: "PLD" }], cursor: ES.hora, un: "R$/MWh", ymin: 0 });
+  grafico($("g-h2"), { series: [{ v: hs.map((x) => (a += x.h2_kg_h)), cor: "#6c63e8", nome: "H₂ acumulado", area: true }], cursor: ES.hora, un: "kg" });
+  grafico($("g-pld"), { series: [{ v: hs.map((x) => x.pld_r_mwh), cor: "#f08a5d", nome: "PLD" }], cursor: ES.hora, un: "R$/MWh", ymin: 0 });
   const r = d.resumo;
+  desenharRosca(r);
   $("resumo-dia").innerHTML = [["H₂ no dia", `${fmt(r.h2_total_kg, 1)} kg`], ["Horas operando", `${r.horas_operando} h`], ["Recusas do CLP", `${r.clp_recusas}`], ["Energia solar", `${fmt(r.sol_total_kwh, 0)} kWh`], ["Energia consumida", `${fmt(r.consumo_total_kwh, 0)} kWh`], ["Aproveitamento do sol", `${fmt((r.consumo_total_kwh / r.sol_total_kwh) * 100, 0)}%`]].map((x) => `<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join("");
+}
+
+// rosca: parte do sol do dia que virou consumo (mesmos totais do resumo do dia)
+function desenharRosca(r) {
+  const parte = r.sol_total_kwh > 0 ? Math.max(0, Math.min(1, r.consumo_total_kwh / r.sol_total_kwh)) : 0;
+  const raio = 60, C = 2 * Math.PI * raio;
+  $("g-rosca").innerHTML = `<circle cx="80" cy="80" r="${raio}" fill="none" stroke="#f08a5d" stroke-width="18"/>
+    <circle cx="80" cy="80" r="${raio}" fill="none" stroke="#6c63e8" stroke-width="18" stroke-dasharray="${parte * C} ${C}" transform="rotate(-90 80 80)"/>
+    <text x="80" y="82" text-anchor="middle" style="fill:#262a48;font-size:28px;font-weight:700">${fmt(parte * 100, 0)}%</text>
+    <text x="80" y="101" text-anchor="middle" style="fill:#7b819f;font-size:11px">aproveitado</text>`;
+}
+
+// busca: esconde os problemas que não combinam e apaga as ferramentas da malha que não combinam
+function buscar(texto) {
+  const alvo = texto.trim().toLowerCase();
+  const combina = (el) => alvo === "" || el.textContent.toLowerCase().includes(alvo);
+  document.querySelectorAll(".chip").forEach((b) => { b.hidden = !combina(b); });
+  document.querySelectorAll(".categoria").forEach((c) => { c.hidden = !c.querySelector(".chip:not([hidden])"); });
+  document.querySelectorAll(".no").forEach((g) => { g.style.opacity = combina(g) ? "" : ".2"; });
 }
 
 function grafico(svg, { series, cursor, un, ymin = 0 }) {
@@ -498,14 +529,17 @@ function grafico(svg, { series, cursor, un, ymin = 0 }) {
   const ymax = Math.max(1, ...series.flatMap((s) => s.v)) * 1.08;
   const X = (i) => L + (i / 23) * (W - L - R), Y = (v) => H - B - ((v - ymin) / (ymax - ymin)) * (H - B - T);
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((k) => ymin + k * (ymax - ymin));
-  let s = ticks.map((t) => `<line x1="${L}" y1="${Y(t)}" x2="${W - R}" y2="${Y(t)}" stroke="#16283f"/><text class="eixo" x="${L - 5}" y="${Y(t) + 3}" text-anchor="end">${fmt(t, ymax < 10 ? 1 : 0)}</text>`).join("");
+  let s = ticks.map((t) => `<line x1="${L}" y1="${Y(t)}" x2="${W - R}" y2="${Y(t)}" stroke="#e8eaf7"/><text class="eixo" x="${L - 5}" y="${Y(t) + 3}" text-anchor="end">${fmt(t, ymax < 10 ? 1 : 0)}</text>`).join("");
   s += [0, 4, 8, 12, 16, 20, 23].map((i) => `<text class="eixo" x="${X(i)}" y="${H - 8}" text-anchor="middle">${i}h</text>`).join("");
+  // o traço cresce até a hora atual (cursor); o resto do dia aparece tracejado e apagado
   series.forEach((sr) => {
-    const pts = sr.v.map((v, i) => `${X(i)},${Y(v)}`).join(" ");
-    if (sr.area) s += `<polygon points="${L},${Y(ymin)} ${pts} ${X(23)},${Y(ymin)}" fill="${sr.cor}" opacity=".18"/>`;
-    s += `<polyline points="${pts}" fill="none" stroke="${sr.cor}" stroke-width="2.2"/>`;
+    const todos = sr.v.map((v, i) => `${X(i)},${Y(v)}`).join(" ");
+    const ate = sr.v.slice(0, cursor + 1).map((v, i) => `${X(i)},${Y(v)}`).join(" ");
+    if (sr.area) s += `<polygon points="${L},${Y(ymin)} ${ate} ${X(cursor)},${Y(ymin)}" fill="${sr.cor}" opacity=".18"/>`;
+    s += `<polyline points="${todos}" fill="none" stroke="${sr.cor}" stroke-width="1.2" stroke-dasharray="3 4" opacity=".35"/>`;
+    s += `<polyline points="${ate}" fill="none" stroke="${sr.cor}" stroke-width="2.4"/>`;
   });
-  s += `<line x1="${X(cursor)}" y1="${T}" x2="${X(cursor)}" y2="${H - B}" stroke="#7ab4ff" stroke-dasharray="4 3"/>`;
+  s += `<line x1="${X(cursor)}" y1="${T}" x2="${X(cursor)}" y2="${H - B}" stroke="#6c63e8" stroke-dasharray="4 3"/>`;
   s += series.map((sr, k) => `<circle cx="${X(cursor)}" cy="${Y(sr.v[cursor])}" r="4" fill="${sr.cor}"/><text class="eixo" x="${L + 6 + k * 90}" y="${T + 8}" style="fill:${sr.cor}">${sr.nome}</text>`).join("");
   s += `<text class="eixo" x="${W - R}" y="${T + 8}" text-anchor="end">${un}</text>`;
   svg.innerHTML = s;
@@ -513,15 +547,15 @@ function grafico(svg, { series, cursor, un, ymin = 0 }) {
 
 // ---------- aba 3 ----------
 const NOS = [
-  { id: "wokwi", curto: "HTTP", nome: "Wokwi", icone: "📟", status: "confirmado", liga: "HTTP até a API, pelo túnel (GET /oi e POST /decisao)", papel: "Simulador de ESP32 no navegador. O sketch do módulo de medição fez GET /oi e POST /decisao na API e recebeu a decisão do controlador.", prova: "Log da rodada limpa de 15/12/2026 (HTTP 200 nas duas chamadas) e print do monitor serial.", imagem: "../docs/registro_2026-12-15/wokwi_print_rodada_limpa.jpg", url: () => LINK_WOKWI, pend: "Colar a URL do projeto Wokwi salvo em LINK_WOKWI (painel/apresentacao.js)." },
-  { id: "scada", curto: "Modbus TCP", nome: "ScadaBR", icone: "🖥️", status: "confirmado", liga: "Modbus TCP (leitura dos pontos do CLP)", papel: "Tela de supervisão. Lê os pontos do CLP simulado por Modbus TCP.", prova: "Instalado e lendo o CLP (4 pontos na fonte \"CLP demonstração\").", url: () => "http://localhost:8080/ScadaBR/", pend: "Só abre no computador onde o ScadaBR está rodando (porta 8080). Para a banca, usar print." },
-  { id: "sam", curto: "conferência anual", nome: "SAM (NREL)", icone: "☀️", status: "em revisão", liga: "Conferência da geração anual (fora do laço de controle)", papel: "Referência de geração solar anual: 4.999 MWh, comparada com o modelo próprio (5.065 MWh), diferença de 1,3%.", prova: "O número consta na conferência do projeto.", pend: "Falta comprovar a execução: salvar o caso do SAM e fazer um print (docs/midia/sam_caso.png). O TCC e o back-end serão corrigidos depois." },
-  { id: "proteus", curto: "circuito (proposta)", nome: "Proteus", icone: "🔬", status: "a comprovar", liga: "Simulação do circuito de medição (proposta)", papel: "Simulação eletrônica do circuito de medição. É uma ferramenta confirmada por você para a apresentação, mas ainda sem registro no projeto.", prova: "Nenhuma: não há arquivo, log nem menção no repositório.", pend: "Gravar vídeo ou print da simulação (docs/midia/proteus.mp4) e definir o papel dela. O TCC e o back-end serão corrigidos depois." },
-  { id: "nodered", curto: "canal visual", nome: "Node-RED", icone: "🔀", status: "em revisão", liga: "Canal visual das mensagens (papel a definir)", papel: "Instalado com dashboard FlowFuse e o nó de Modbus. Os documentos do projeto divergem: um diz que foi descartado, outro que é o canal visual.", prova: "Instalação registrada em docs/resumo_completo_para_explicar.md.", pend: "Definir o papel e fazer um print do fluxo (docs/midia/nodered.png)." },
-  { id: "cloudflare", curto: "túnel HTTPS", nome: "Cloudflare Tunnel", icone: "☁️", status: "confirmado", liga: "Túnel HTTPS até a API (porta 8000)", papel: "Túnel temporário que expôs a API ao Wokwi em 15/12/2026. Já encerrado.", prova: "Log em docs/registro_2026-12-15/tunel_cloudflared.log." },
-  { id: "github", curto: "versionamento", nome: "GitHub", icone: "🐙", status: "confirmado", liga: "Versionamento do código e da documentação", papel: "Repositório público do projeto, com o código, os testes e os registros.", prova: "Repositório tcc-eletrolisador.", url: () => "https://github.com/igorkauanascimentos-ui/tcc-eletrolisador" },
-  { id: "excel", curto: "conferência de 1 dia", nome: "Excel", icone: "📊", status: "confirmado", liga: "Conferência de um dia com fórmulas abertas", papel: "Planilha que refaz um dia da simulação com fórmulas abertas. Diferença entre a planilha e o modelo: zero (total de −R$ 1.457,56).", prova: "docs/registro_2026-12-13/planilha_conferencia_2025-04-28.xlsx" },
-  { id: "clp", curto: "Modbus TCP 5020", nome: "CLP simulado", icone: "🎛️", status: "confirmado", liga: "Modbus TCP, porta 5020 (pedido e eco)", papel: "Servidor Modbus TCP em Python. Recebe o pedido do controlador, confere os limites e confirma a execução.", prova: "Código em clp/servidor.py. A suíte tem 301 testes, que passam com a malha ligada (16/12/2026)." },
+  { id: "wokwi", curto: "HTTP", nome: "Wokwi", status: "confirmado", liga: "HTTP até a API, pelo túnel (GET /oi e POST /decisao)", papel: "Simulador de ESP32 no navegador. O sketch do módulo de medição fez GET /oi e POST /decisao na API e recebeu a decisão do controlador.", prova: "Log da rodada limpa de 15/12/2026 (HTTP 200 nas duas chamadas) e print do monitor serial.", imagem: "../docs/registro_2026-12-15/wokwi_print_rodada_limpa.jpg", url: () => LINK_WOKWI, pend: "Colar a URL do projeto Wokwi salvo em LINK_WOKWI (painel/apresentacao.js)." },
+  { id: "scada", curto: "Modbus TCP", nome: "ScadaBR", status: "confirmado", liga: "Modbus TCP (leitura dos pontos do CLP)", papel: "Tela de supervisão. Lê os pontos do CLP simulado por Modbus TCP.", prova: "Instalado e lendo o CLP (4 pontos na fonte \"CLP demonstração\").", url: () => "http://localhost:8080/ScadaBR/", pend: "Só abre no computador onde o ScadaBR está rodando (porta 8080). Para a banca, usar print." },
+  { id: "sam", curto: "conferência anual", nome: "SAM (NREL)", status: "em revisão", liga: "Conferência da geração anual (fora do laço de controle)", papel: "Referência de geração solar anual: 4.999 MWh, comparada com o modelo próprio (5.065 MWh), diferença de 1,3%.", prova: "O número consta na conferência do projeto.", pend: "Falta comprovar a execução: salvar o caso do SAM e fazer um print (docs/midia/sam_caso.png). O TCC e o back-end serão corrigidos depois." },
+  { id: "proteus", curto: "circuito (proposta)", nome: "Proteus", status: "a comprovar", liga: "Simulação do circuito de medição (proposta)", papel: "Simulação eletrônica do circuito de medição. É uma ferramenta confirmada por você para a apresentação, mas ainda sem registro no projeto.", prova: "Nenhuma: não há arquivo, log nem menção no repositório.", pend: "Gravar vídeo ou print da simulação (docs/midia/proteus.mp4) e definir o papel dela. O TCC e o back-end serão corrigidos depois." },
+  { id: "nodered", curto: "canal visual", nome: "Node-RED", status: "em revisão", liga: "Canal visual das mensagens (papel a definir)", papel: "Instalado com dashboard FlowFuse e o nó de Modbus. Os documentos do projeto divergem: um diz que foi descartado, outro que é o canal visual.", prova: "Instalação registrada em docs/resumo_completo_para_explicar.md.", pend: "Definir o papel e fazer um print do fluxo (docs/midia/nodered.png)." },
+  { id: "cloudflare", curto: "túnel HTTPS", nome: "Cloudflare Tunnel", status: "confirmado", liga: "Túnel HTTPS até a API (porta 8000)", papel: "Túnel temporário que expôs a API ao Wokwi em 15/12/2026. Já encerrado.", prova: "Log em docs/registro_2026-12-15/tunel_cloudflared.log." },
+  { id: "github", curto: "versionamento", nome: "GitHub", status: "confirmado", liga: "Versionamento do código e da documentação", papel: "Repositório público do projeto, com o código, os testes e os registros.", prova: "Repositório tcc-eletrolisador.", url: () => "https://github.com/igorkauanascimentos-ui/tcc-eletrolisador" },
+  { id: "excel", curto: "conferência de 1 dia", nome: "Excel", status: "confirmado", liga: "Conferência de um dia com fórmulas abertas", papel: "Planilha que refaz um dia da simulação com fórmulas abertas. Diferença entre a planilha e o modelo: zero (total de −R$ 1.457,56).", prova: "docs/registro_2026-12-13/planilha_conferencia_2025-04-28.xlsx" },
+  { id: "clp", curto: "Modbus TCP 5020", nome: "CLP simulado", status: "confirmado", liga: "Modbus TCP, porta 5020 (pedido e eco)", papel: "Servidor Modbus TCP em Python. Recebe o pedido do controlador, confere os limites e confirma a execução.", prova: "Código em clp/servidor.py. A suíte tem 301 testes, que passam com a malha ligada (16/12/2026)." },
 ];
 const COR_ST = { "confirmado": "#2fcf7e", "em revisão": "#f2b441", "a comprovar": "#7c8ea6" };
 let noSel = "wokwi";
@@ -531,11 +565,11 @@ function renderRede() {
   const pos = NOS.map((n, i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / NOS.length; return { x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a) }; });
   const arestas = NOS.map((n, i) => {
     const p = pos[i], mx = cx + (p.x - cx) * 0.56, my = cy + (p.y - cy) * 0.56;
-    return `<line class="aresta ${n.status === "confirmado" ? "" : "fraca"}" x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="${COR_ST[n.status]}"/><text x="${mx}" y="${my - 5}" text-anchor="middle" style="fill:#8ea3bd;font-size:10.5px;paint-order:stroke;stroke:#0a1524;stroke-width:4px">${(n.curto || n.liga.split(" (")[0].split(",")[0])}</text>`;
+    return `<line class="aresta ${n.status === "confirmado" ? "" : "fraca"}" x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="${COR_ST[n.status]}"/><text x="${mx}" y="${my - 5}" text-anchor="middle" style="fill:#7b819f;font-size:10.5px;paint-order:stroke;stroke:#ffffff;stroke-width:4px">${(n.curto || n.liga.split(" (")[0].split(",")[0])}</text>`;
   }).join("");
-  const nos = NOS.map((n, i) => { const p = pos[i]; return `<g class="no ${n.id === noSel ? "sel" : ""}" data-id="${n.id}" tabindex="0" role="button" aria-label="${n.nome}, ${n.status}"><rect class="cx" x="${p.x - 88}" y="${p.y - 32}" width="176" height="64" rx="12" stroke="${COR_ST[n.status]}"/><text x="${p.x - 62}" y="${p.y + 8}" style="font-size:26px">${n.icone}</text><text x="${p.x + 12}" y="${p.y - 2}" style="fill:#e8eef6;font-size:14px;font-weight:600">${n.nome}</text><text x="${p.x + 12}" y="${p.y + 16}" style="fill:${COR_ST[n.status]};font-size:11.5px">${n.status}</text></g>`; }).join("");
-  $("rede").innerHTML = `<defs><radialGradient id="gh"><stop offset="0" stop-color="#16407a"/><stop offset="1" stop-color="#0b1d36"/></radialGradient></defs>${arestas}<g><circle cx="${cx}" cy="${cy}" r="96" fill="url(#gh)" stroke="#3b8cff" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="108" fill="none" stroke="#3b8cff" stroke-opacity=".3"/><text x="${cx}" y="${cy - 14}" text-anchor="middle" style="fill:#e8eef6;font-size:17px;font-weight:700">Supercontrolador</text><text x="${cx}" y="${cy + 8}" text-anchor="middle" style="fill:#e8eef6;font-size:17px;font-weight:700">H₂</text><text x="${cx}" y="${cy + 30}" text-anchor="middle" style="fill:#8ea3bd;font-size:12px">controlador + API</text></g>${nos}`;
-  $("rede").querySelectorAll(".no").forEach((g) => { const f = () => { noSel = g.dataset.id; renderRede(); renderDetalhe(); }; g.addEventListener("click", f); g.addEventListener("keydown", (e) => { if (e.key === "Enter") f(); }); });
+  const nos = NOS.map((n, i) => { const p = pos[i]; return `<g class="no ${n.id === noSel ? "sel" : ""}" data-id="${n.id}" tabindex="0" role="button" aria-label="${n.nome}, ${n.status}"><rect class="cx" x="${p.x - 88}" y="${p.y - 32}" width="176" height="64" rx="12" stroke="${COR_ST[n.status]}"/><text x="${p.x}" y="${p.y - 2}" style="fill:#262a48;font-size:14px;font-weight:600">${n.nome}</text><text x="${p.x}" y="${p.y + 16}" style="fill:${COR_ST[n.status]};font-size:11.5px">${n.status}</text></g>`; }).join("");
+  $("rede").innerHTML = `<defs><radialGradient id="gh"><stop offset="0" stop-color="#ebe9fd"/><stop offset="1" stop-color="#f6f7ff"/></radialGradient></defs>${arestas}<g><circle cx="${cx}" cy="${cy}" r="96" fill="url(#gh)" stroke="#6c63e8" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="108" fill="none" stroke="#6c63e8" stroke-opacity=".3"/><text x="${cx}" y="${cy - 14}" text-anchor="middle" style="fill:#262a48;font-size:17px;font-weight:700">Supercontrolador</text><text x="${cx}" y="${cy + 8}" text-anchor="middle" style="fill:#262a48;font-size:17px;font-weight:700">H₂</text><text x="${cx}" y="${cy + 30}" text-anchor="middle" style="fill:#7b819f;font-size:12px">controlador + API</text></g>${nos}`;
+  $("rede").querySelectorAll(".no").forEach((g) => { const f = () => { noSel = g.dataset.id; renderRede(); renderDetalhe(); buscar($("busca").value); }; g.addEventListener("click", f); g.addEventListener("keydown", (e) => { if (e.key === "Enter") f(); }); });
 }
 
 function renderDetalhe() {
@@ -544,7 +578,7 @@ function renderDetalhe() {
   const url = n.url ? n.url() : "";
   $("detalhe").innerHTML = `
     <div class="contagem"><span class="chipst" style="color:#2fcf7e;border-color:#1d6b49">${cont.c} confirmadas</span><span class="chipst" style="color:#f2b441;border-color:#7a5a17">${cont.r} em revisão</span><span class="chipst" style="color:#7c8ea6;border-color:#3a4a60">${cont.p} a comprovar</span></div>
-    <h2><span style="font-size:28px">${n.icone}</span>${n.nome}<span class="chipst" style="color:${COR_ST[n.status]};border-color:${COR_ST[n.status]}">${n.status}</span></h2>
+    <h2>${n.nome}<span class="chipst" style="color:${COR_ST[n.status]};border-color:${COR_ST[n.status]}">${n.status}</span></h2>
     <p class="papel">${n.papel}</p>
     <div class="evid"><b>Como se liga ao supercontrolador</b><br>${n.liga}</div>
     <div class="evid"><b>Prova</b><br>${n.prova}${n.prova.includes("docs/") || n.prova.includes("clp/") ? "" : ""}</div>
@@ -579,7 +613,7 @@ function mostrarPeca(n) {
   const el = $("cartao-peca");
   if (!n || !PECAS[n]) { el.hidden = true; return; }
   const p = PECAS[n], h = ES.dados.horas[ES.hora];
-  const tipo = p.tipo === "proposto" ? '<span class="tag">PROPOSTO NO TCC</span>' : p.tipo === "contexto" ? '<span class="tag" style="color:#8ea3bd;border-color:#2a4a73;background:#13243a">CONTEXTO</span>' : "";
+  const tipo = p.tipo === "proposto" ? '<span class="tag">PROPOSTO NO TCC</span>' : p.tipo === "contexto" ? '<span class="tag" style="color:#7b819f;background:#eceefe">CONTEXTO</span>' : "";
   el.hidden = false;
   el.innerHTML = `<button class="fechar" aria-label="Fechar">×</button><h4>${p.nome} ${tipo}</h4><p>${p.resumo}</p>${p.lin(h, ES.cont, ES.dados, ES.hora).map((l) => `<div class="lin"><span>${l[0]}</span><b>${l[1]}</b></div>`).join("")}`;
   el.querySelector(".fechar").addEventListener("click", () => mostrarPeca(null));
@@ -602,7 +636,7 @@ function renderTudo(rapido) {
   ES.cont = conteudo(c, d, ES.hora);
   const descr = { sim: "Resultado da simulação do dia 28/04/2025. O controlador decidiu com estes números.", ex: "EXEMPLO ilustrativo: os valores deste problema foram escolhidos para mostrar o raciocínio da IA. Os limites vêm da literatura ou são adotados pelo projeto, como indicado." }[c.grupo];
   const roteiro = "Simulação roteirizada: as horas 12 e 13 foram marcadas como falha pelo gerador dos dados (painel/gerar_dados.py), sem derrubar programa nenhum. As rodadas com falha de verdade, em que o programa é derrubado, estão na aba 4.";
-  $("desc-cenario").innerHTML = `<b>${c.icone} ${c.nome}.</b> ${c.id === "api" ? roteiro : descr}`;
+  $("desc-cenario").innerHTML = `<b>${c.nome}.</b> ${c.id === "api" ? roteiro : descr}`;
   renderKpis(h);
   renderHoras();
   renderIA(h, ES.cont, rapido);
@@ -617,7 +651,8 @@ function avancar(delta) {
   renderTudo(ES.rodando);
   if (ES.hora === n - 1) pausar();
 }
-function reproduzir() { if (ES.rodando) return pausar(); ES.rodando = true; $("play").textContent = "Pausar"; ES.timer = setInterval(() => avancar(1), 4200); avancar(0); }
+const INTERVALO_HORA_MS = 9000;   // uma hora simulada a cada 9 s (antes 4,2 s): dá tempo de ler cada passo
+function reproduzir() { if (ES.rodando) return pausar(); ES.rodando = true; $("play").textContent = "Pausar"; ES.timer = setInterval(() => avancar(1), INTERVALO_HORA_MS); avancar(0); }
 function pausar() { ES.rodando = false; clearInterval(ES.timer); $("play").textContent = "Reproduzir"; }
 
 function mostrarAba(aba) {
@@ -646,6 +681,7 @@ window.addEventListener("message", (ev) => {
 async function iniciar() {
   const q = new URLSearchParams(location.hash.slice(1));
   renderChips(); renderRede(); renderDetalhe(); renderFontes();
+  $("busca").addEventListener("input", (e) => buscar(e.target.value));
   document.querySelectorAll("nav.abas button").forEach((b) => b.addEventListener("click", () => mostrarAba(b.dataset.aba)));
   document.querySelectorAll(".barra3d [data-vista]").forEach((b) => b.addEventListener("click", () => modelo({ t: "vista", nome: b.dataset.vista })));
   $("bt-rotulos").addEventListener("click", (e) => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", String(on)); modelo({ t: "rotulos", on }); });
