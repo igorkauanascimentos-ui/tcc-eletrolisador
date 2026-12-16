@@ -188,13 +188,64 @@ function desenharSaude(saude) {
   }
 }
 
+// Módulo de adaptação: perda, alertas (só recomendação) e log da investigação, vindos de GET /adaptacao
+function desenharAdaptacao(ad) {
+  const pe = el("adp-perda"); limpar(pe);
+  const pl = el("adp-alertas"); limpar(pl);
+  const lg = el("adp-log"); limpar(lg);
+  const dg = el("adp-diag"); limpar(dg);
+  if (!ad || !ad.perda) {
+    pe.appendChild(par("Perda", SD, "sd")); pl.appendChild(novo("p", "vazio", SD));
+    lg.appendChild(novo("li", "vazio", SD)); return;
+  }
+  const p = ad.perda;
+  pe.appendChild(par("Horas medidas", String(p.horas_medidas)));
+  pe.appendChild(par("Perda medida", nf(p.perda_kg, 2) + " kg de H2"));
+  pe.appendChild(par("Perda como fração da teórica", p.fracao === null ? SD : nf(p.fracao * 100, 2) + " %"));
+  pe.appendChild(par("Perda em R$ por mês (estimativa)", "R$ " + nf(p.perda_r_mes, 0), "texto"));
+  pe.appendChild(par("Premissa", p.premissa_mes, "texto"));
+  for (const s of (ad.ausentes || [])) pe.appendChild(par("Sensor " + s, "sensor não instalado", "alerta"));
+
+  if (!ad.alertas || ad.alertas.length === 0) {
+    pl.appendChild(novo("p", "vazio", "nenhum alerta: nenhuma hipótese plausível ou confirmada"));
+  }
+  for (const h of (ad.alertas || [])) {
+    const c = novo("div", "cartao");
+    c.appendChild(novo("h3", "", h.nome + " (" + h.status + ")"));
+    c.appendChild(par("Observado", h.evidencia, "texto"));
+    c.appendChild(par("O que confirmaria ou descartaria", h.confirmaria || SD, "texto"));
+    c.appendChild(par("Medição sugerida", h.medida || SD, "texto"));
+    c.appendChild(par("Custo aproximado", h.custo, "texto"));
+    for (const f of (h.fontes_detalhe || [])) {
+      c.appendChild(par("Fonte (acesso " + f.acesso + ", ano " + f.ano + ")", f.titulo + " " + f.url, "texto"));
+    }
+    pl.appendChild(c);
+  }
+  if (ad.diagnostico) {
+    const d = ad.diagnostico;
+    dg.appendChild(par("Decisão recomendada", d.tipo_principal, "texto"));
+    dg.appendChild(par("Fator de produção aprendido (medido / teórico)", d.fator_producao === null ? SD : nf(d.fator_producao * 100, 1) + " %"));
+    for (const r of (d.recomendacoes || [])) dg.appendChild(par(r.tipo, r.problema + ". " + r.motivo, "texto"));
+  }
+  if (ad.ramos) {
+    const liga = Object.entries(ad.ramos.ligado).map(([f, v]) => f + " Hz: " + (v ? "ligado" : "desligado")).join("; ");
+    dg.appendChild(par("Ramos de correção de ripple", liga, "texto"));
+  }
+  for (const pso of (ad.passos || [])) {
+    const li = novo("li");
+    li.appendChild(novo("span", "mono", String(pso.passo)));
+    li.appendChild(novo("span", "", pso.texto));
+    lg.appendChild(li);
+  }
+}
+
 let ocupado = false;
 async function atualizar() {
   if (ocupado) return;
   ocupado = true;
   try {
     await pegar("/oi");
-    const [sens, dec, saude, analise] = await Promise.all([pegar("/sensores"), pegar("/ultima_decisao"), pegar("/saude"), pegar("/analise?n=20")]);
+    const [sens, dec, saude, analise, adp] = await Promise.all([pegar("/sensores"), pegar("/ultima_decisao"), pegar("/saude"), pegar("/analise?n=20"), pegar("/adaptacao")]);
     const hora = horaLocal(new Date());
     chip(true);
     el("atualizado").textContent = hora;
@@ -205,6 +256,7 @@ async function atualizar() {
     desenharAnalise(analise);
     desenharDecisao(dec);
     desenharSaude(saude);
+    desenharAdaptacao(adp);
   } catch (e) {
     semConexao();
   } finally {

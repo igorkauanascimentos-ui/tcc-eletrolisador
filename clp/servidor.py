@@ -7,6 +7,7 @@ Mapa de registradores (holding registers, valores inteiros):
   HR1  pedido da pilha BC, em milésimos (0 a 1000)           ← escrito pela API
   HR2  potência disponível do sol, em kW                     ← escrito pela planta
   HR3  contador de pedidos (a API soma 1 a cada pedido)      ← escrito pela API (batimento)
+  HR16 máscara dos ramos de correção de ripple (bit i = ramo i)  ← escrito pela API; eco em IR16
 
   IR0  carga aplicada da pilha A, em milésimos               → lido pela API e pela planta
   IR1  carga aplicada da pilha BC, em milésimos              → lido pela API e pela planta
@@ -55,6 +56,8 @@ async def laco_clp(dispositivo, clp: Clp):
         pedido_bc = dispositivo.getValues(3, 1, 1)[0] / 1000.0
         sol_kw = dispositivo.getValues(3, 2, 1)[0]
         contador = dispositivo.getValues(3, 3, 1)[0]
+        # ramos de correção ripple (bits): HR16 é o comando da API, IR16 devolve o que o CLP recebeu
+        dispositivo.setValues(4, REG_RAMOS, [dispositivo.getValues(3, REG_RAMOS, 1)[0]])
 
         if contador != ultimo_contador:
             ultimo_contador = contador
@@ -90,6 +93,7 @@ SENSORES_LIDOS = {
     "condutividade": (5106, 12),
     "pureza_h2_o2": (5107, 13),
 }
+REG_RAMOS = 16               # HR16: máscara dos ramos de correção (bit i = ramo i); eco em IR16
 REG_ESTADO_SENSORES = 14     # bit i = 1 quando o sensor i não respondeu
 
 

@@ -1,0 +1,3 @@
+horas 8760
+sem diagnóstico {'margem_r': 422236.0, 'h2_kg': 55265.2, 'partidas': 365, 'horas_com_corte': 0, 'vida_usada_maxima_pct': 44.7, 'vida_usada_final_pct': {'A': 44.7, 'BC': 10.26}}
+com diagnóstico {'margem_r': 422236.0, 'h2_kg': 55265.2, 'partidas': 365, 'horas_com_corte': 0, 'vida_usada_maxima_pct': 44.7, 'vida_usada_final_pct': {'A': 44.7, 'BC': 10.26}}

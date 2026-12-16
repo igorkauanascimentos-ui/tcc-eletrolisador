@@ -337,3 +337,21 @@ Registro completo em `docs/pesquisa_ripple_resultado_2026-12-11.md`.
 - **RUIM:** várias informações pedidas não existem no projeto (chama, preço, tensão de referência, watchdog, limite de desgaste). Aparecem como "sem dado". O registro de análise só mostra a última decisão, porque a trilha completa não está ligada à API.
 - **ESCRITA:** na descrição da interface de operação, dizer quais sinais são medidos e quais não existem no projeto; não citar detector de chama nem preço como sensores.
 - **Painel de operação, revisão (12/12):** conferido: sem termos de cenário, banca ou aprendizado; sem travessão; `ia.html` e API sem alteração. O "% do limite" vem de `fracao_vida_usada`, campo real do servidor. Pendência: o "CLP aplicou" depende de guardar as cargas aplicadas em `/ultima_decisao` (mudança de API). Não houve captura de tela.
+
+## 12/12/2026 (tarde): módulo de adaptação e painel de operação
+
+- **BOM:** perda de produção por hora (Faraday na corrente aplicada menos vazão medida); investigação com hipóteses, regras de classificação e log; perfil de instalação em `perfis/pecem.json`; seção "Adaptação" no painel; 7 testes novos; suíte com a malha no ar: 280 passaram.
+- **RUIM:** a malha não tem perda de produção, então a investigação não gera alerta na simulação normal. Os limites de classificação são exemplos não calibrados. Nenhuma faixa de sensor sem fonte foi inventada (aparecem como "a confirmar").
+- **ESCRITA (para o TCC, só quando o Igor pedir):** descrever a perda como diferença entre produção teórica e medida; citar as fontes de `docs/fontes_adaptacao.md` com a data de acesso; dizer que a investigação é de regras fixas, sem IA de busca ao vivo; dizer que o controlador ainda não usa o perfil.
+
+## 12/12/2026 (noite): itens A e B pedidos pelo Igor
+
+- **BOM:** correção de ripple por ramos multirressonantes com histerese e sinal ao CLP (só na simulação); diagnóstico que escolhe o tipo de decisão e aprende o fator de produção com as saídas; 292 testes passando com a malha no ar.
+- **RUIM:** o efeito físico do ramo não está modelado, então o ganho da correção ainda não aparece nos números. O diagnóstico só recomenda; não há integração ao controle. Limites são exemplos.
+- **ESCRITA (só quando o Igor pedir):** o ramo de correção é uma contribuição de decisão (quando ativar), não da técnica multirressonante, que já tem literatura brasileira. O diagnóstico é explicado como recomendação, não como controle autônomo.
+
+## 13/12/2026: A e B concluídos
+
+- **BOM:** ramos de correção com efeito físico, máscara ao CLP (HR16 e eco em IR16) e teste ao vivo; diagnóstico que limita a carga quando recomenda parar ou reduzir; 298 testes passando com a malha no ar.
+- **RUIM:** eu tinha deixado A e B pela metade e marquei partes como pendentes sem concluir. Os valores dos ramos e dos limiares são exemplos. O firmware do ESP32 ainda não tem o cálculo dos ramos.
+- **ESCRITA (só quando o Igor pedir):** ver `docs/para_agente_de_escrita_2026-12-13.md`.

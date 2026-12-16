@@ -187,6 +187,7 @@
     .grafico-mini text { fill:var(--suave); font-size:9.5px; }
     .passos .ref { margin-top:3px; }
     @media (max-width:1150px) { .palco, .malha { grid-template-columns:1fr; } .kpis { grid-template-columns:repeat(3,1fr); } .tabelas, .graficos, .duplo { grid-template-columns:1fr; } }
+      body.so-prova #kpis, body.so-prova #chips-sim, body.so-prova #chips-ex, body.so-prova .problemas, body.so-prova #desc-cenario { display:none !important; }
   </style>
   <script type="importmap">
     { "imports": { "three": "./lib/three.module.js" } }
@@ -203,6 +204,7 @@
     <button role="tab" data-aba="3d" aria-selected="true">1 · Planta interativa</button>
     <button role="tab" data-aba="tab" aria-selected="false">2 · Tabelas e cálculos</button>
     <button role="tab" data-aba="int" aria-selected="false">3 · Malha e integração</button>
+    <button role="tab" data-aba="prova" aria-selected="false">4 · Funciona?</button>
   </nav>
   <span class="estado normal" id="chip-estado">Operação normal</span>
 </header>
@@ -310,6 +312,10 @@
   </section>
 
   <!-- ABA 3 -->
+  <section class="vista" id="v-prova">
+    <iframe id="prova" data-src="prova.html" title="Comparação do controlador com a regra fixa em 2025" style="display:block;width:100%;height:calc(100vh - 92px);min-height:640px;border:0;border-radius:12px;background:#eef1f4"></iframe>
+  </section>
+
   <section class="vista" id="v-int">
     <div class="malha">
       <div>

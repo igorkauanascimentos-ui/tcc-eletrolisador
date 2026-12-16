@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funciona? O controlador contra a regra fixa, em 2025</title>
+<style>
+  :root {
+    color-scheme: light;
+    --pagina: #eef1f4; --folha: #ffffff; --tinta: #191919; --suave: #5b6570;
+    --fio: #e4e7eb; --eixo: #b9c0c8;
+    --controlador: #257de0; --ingenua: #f47230; --escalonada: #00b894; --otimo: #6b7580;
+    --empate: #dfe3e8; --corte: #e7eef7; --sol: #e9ecef;
+    --titulo: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif;
+    --corpo: "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--pagina); color: var(--tinta); font: 16px/1.5 var(--corpo); }
+  main { max-width: 1280px; margin: 0 auto; padding: 28px 24px 56px; }
+  h1, h2, h3 { font-family: var(--titulo); font-weight: 600; line-height: 1.12; margin: 0; text-wrap: balance; }
+  h1 { font-size: 44px; font-stretch: 87%; max-width: 24ch; }
+  h2 { font-size: 27px; }
+  h3 { font-size: 19px; margin-bottom: 6px; }
+  p { margin: 0; }
+  .nota { color: var(--suave); font-size: 14px; max-width: 78ch; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, .dia:focus-visible, svg:focus-visible, summary:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+
+  .cenarios { display: inline-flex; margin: 0 0 22px; border: 1.5px solid var(--tinta); border-radius: 8px; overflow: hidden; }
+  .cenarios button { border: 0; background: transparent; padding: 9px 18px; }
+  .cenarios button + button { border-left: 1.5px solid var(--tinta); }
+  .cenarios button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+  #resumo-ano { margin-top: 10px; font-size: 19px; color: var(--suave); }
+
+  .ano { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 36px;
+         background: var(--folha); border-radius: 14px; padding: 24px 26px; margin-top: 22px; }
+  .calendario { display: grid; grid-template-columns: 34px repeat(31, minmax(0, 1fr)); gap: 3px; align-items: center; }
+  .calendario .mes { font-size: 13px; color: var(--suave); }
+  .dia { aspect-ratio: 1; border: 0; padding: 0; border-radius: 3px; min-width: 0; }
+  .dia.g { background: var(--controlador); } .dia.p { background: var(--ingenua); } .dia.e { background: var(--empate); }
+  .dia:hover { box-shadow: 0 0 0 2px var(--tinta); }
+  .dia.sel { box-shadow: 0 0 0 2px #fff, 0 0 0 4.5px var(--tinta); position: relative; z-index: 1; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 14px; font-size: 14px; }
+  .legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
+  #passando { min-height: 1.5em; margin-top: 8px; font-size: 14px; color: var(--suave); }
+
+  .barras { display: grid; gap: 15px; align-content: start; }
+  .barra-linha { display: grid; gap: 4px; }
+  .barra-linha .rot { display: flex; justify-content: space-between; font-size: 15px; }
+  .barra-linha .rot b { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .trilho { position: relative; height: 16px; }
+  .trilho span { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+  .trilho::after { content: ""; position: absolute; top: -3px; bottom: -3px; left: var(--zero); width: 1px; background: var(--eixo); }
+
+  .escolha { display: flex; flex-wrap: wrap; gap: 8px; margin: 34px 0 16px; align-items: center; }
+  .escolha .rotulo { color: var(--suave); margin-right: 4px; }
+  .escolha button { background: var(--folha); border: 1.5px solid var(--fio); border-radius: 999px; padding: 7px 15px; font-size: 15px; }
+  .escolha button:hover { border-color: var(--eixo); }
+  .escolha button[aria-pressed="true"] { border-color: var(--tinta); box-shadow: inset 0 0 0 0.5px var(--tinta); }
+
+  .oDia { background: var(--folha); border-radius: 14px; padding: 26px; }
+  #veredito { margin-top: 10px; font-size: 19px; max-width: 80ch; }
+  #contexto { margin-top: 6px; }
+  .graficos { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 34px; margin-top: 26px; }
+  .graficos figure { margin: 0; min-width: 0; }
+  .graficos svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+  .graficos .largo { grid-column: 1 / -1; }
+  .series { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .series button { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1.5px solid var(--fio); border-radius: 8px; padding: 6px 12px; font-size: 14px; }
+  .series button i { width: 20px; height: 0; border-top: 3px solid currentColor; }
+  .series button[aria-pressed="false"] { color: var(--suave); background: var(--pagina); border-color: transparent; }
+  .series button[aria-pressed="false"] i { opacity: .25; }
+  .series button span { color: var(--tinta); }
+  .series button[aria-pressed="false"] span { color: var(--suave); }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 26px; font-size: 15.5px; }
+  th, td { text-align: right; padding: 9px 10px; border-bottom: 1px solid var(--fio); font-variant-numeric: tabular-nums; }
+  th { font-weight: 600; font-size: 14px; color: var(--suave); }
+  th:first-child, td:first-child { text-align: left; }
+  tr.foco td { background: #f1f6fd; font-weight: 600; }
+  td i { display: inline-block; width: 18px; border-top: 3px solid; vertical-align: 4px; margin-right: 10px; }
+  #aviso-preco { margin-top: 10px; }
+
+  .dica { position: fixed; pointer-events: none; z-index: 5; background: var(--tinta); color: #fff; border-radius: 8px;
+          padding: 8px 11px; font-size: 13px; line-height: 1.45; opacity: 0; min-width: 190px; }
+  .dica b { font-weight: 600; }
+  .dica div { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
+  .dica i { display: inline-block; width: 14px; border-top: 3px solid; vertical-align: 3px; margin-right: 7px; }
+
+  details { margin-top: 26px; background: var(--folha); border-radius: 14px; padding: 16px 26px; }
+  summary { cursor: pointer; font-family: var(--titulo); font-size: 19px; }
+  details dl { display: grid; grid-template-columns: max-content 1fr; gap: 10px 22px; margin: 16px 0 6px; font-size: 15px; }
+  details dt { font-weight: 600; } details dd { margin: 0; max-width: 78ch; }
+  .erro { background: var(--folha); border-radius: 14px; padding: 24px; margin-top: 20px; }
+
+  @media (max-width: 980px) {
+    .ano, .graficos { grid-template-columns: 1fr; }
+    h1 { font-size: 32px; }
+    .ano { padding: 18px 14px; gap: 26px; }
+    .calendario { gap: 2px; grid-template-columns: 28px repeat(31, minmax(0, 1fr)); }
+    .oDia { padding: 18px 14px; overflow-x: auto; }
+    details dl { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="cenarios" role="group" aria-label="Cenário">
+    <button data-c="A" aria-pressed="true">Sol dedicado, Pecém</button>
+    <button data-c="B" aria-pressed="false">Corte do ONS e rede, João Câmara III</button>
+  </div>
+  <h1 id="manchete">Carregando os resultados…</h1>
+  <p id="resumo-ano"></p>
+
+  <section class="ano" aria-label="O ano de 2025">
+    <div>
+      <h3>Cada quadrado é um dia de 2025. Clique em qualquer um.</h3>
+      <div class="calendario" id="calendario"></div>
+      <div class="legenda">
+        <span><i style="background:var(--controlador)"></i>o controlador terminou com mais dinheiro</span>
+        <span><i style="background:var(--empate)"></i>empate</span>
+        <span><i style="background:var(--ingenua)"></i>a regra ingênua terminou com mais</span>
+      </div>
+      <p id="passando" aria-live="polite"></p>
+    </div>
+    <div>
+      <h3>Margem do ano inteiro</h3>
+      <div class="barras" id="barras"></div>
+      <p class="nota" style="margin-top:16px" id="nota-ano"></p>
+    </div>
+  </section>
+
+  <div class="escolha" id="escolha"></div>
+
+  <section class="oDia" aria-live="polite">
+    <h2 id="titulo-dia"></h2>
+    <p id="veredito"></p>
+    <p class="nota" id="contexto"></p>
+    <div class="series" id="series" role="group" aria-label="Estratégias nos gráficos"></div>
+    <div class="graficos" id="graficos"></div>
+    <table>
+      <thead><tr><th>No fim do dia</th><th>Margem</th><th>Hidrogênio</th><th>Partidas</th><th>Preço de equilíbrio</th></tr></thead>
+      <tbody id="tabela"></tbody>
+    </table>
+    <p class="nota" id="aviso-preco"></p>
+  </section>
+
+  <details>
+    <summary>Como ler esta página</summary>
+    <dl>
+      <dt>Margem</dt><dd>Valor do hidrogênio produzido (a R$ <span id="preco"></span> por kg), menos o desgaste das pilhas, as partidas e, no cenário do corte, a energia comprada. As pilhas envelhecem um pouco mesmo paradas, por isso um dia sem produzir também fecha negativo.</dd>
+      <dt>Regra ingênua</dt><dd>Liga as duas pilhas com a mesma carga, a maior que a energia da hora permitir. Não olha o futuro nem o custo de partida. É o "sem o controlador".</dd>
+      <dt>Regra escalonada</dt><dd>Enche a pilha A primeiro e só liga a BC com a sobra. Também não olha o futuro.</dd>
+      <dt>Controlador</dt><dd>A cada hora escolhe a carga que dá a maior margem, contando o custo de partida e a previsão das próximas 12 horas.</dd>
+      <dt>Ótimo</dt><dd>O melhor resultado possível, calculado conhecendo o dia inteiro de antemão. Nenhum operador real tem isso. Serve de régua.</dd>
+      <dt>Preço de equilíbrio</dt><dd>O preço do hidrogênio em que a margem do dia daria zero, mantendo as mesmas cargas. Quanto menor, melhor.</dd>
+      <dt>De onde vem</dt><dd>Simulação. Irradiação de 2025 do Open-Meteo, corte do Conjunto Cumaru do ONS e PLD horário da CCEE. As contas são de <code>controlador/comparar.py</code>, o mesmo código da Tabela 3 do TCC. Para refazer: <code>python painel/gerar_comparacao.py</code>. Nada aqui foi medido em planta.</dd>
+    </dl>
+  </details>
+</main>
+<div class="dica" id="dica"></div>
+
+<script src="dados/comparacao.js"></script>
+<script>
+(function () {
+  const D = window.COMPARACAO;
+  const $ = (id) => document.getElementById(id);
+  if (!D) {
+    $("manchete").textContent = "Os dados da comparação não foram encontrados.";
+    document.querySelector(".ano").innerHTML = '<p>Gere o arquivo com <code>python painel/gerar_comparacao.py</code> e recarregue a página.</p>';
+    return;
+  }
+  const EST = [
+    { id: "ingênua", nome: "Regra ingênua", cor: "#f47230" },
+    { id: "escalonada", nome: "Regra escalonada", cor: "#00b894" },
+    { id: "controlador", nome: "Controlador", cor: "#257de0" },
+    { id: "ótimo", nome: "Ótimo (régua)", cor: "#6b7580", traco: "6 4" },
+  ];
+  const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  const num = (x, c = 0) => Math.abs(x).toLocaleString("pt-BR", { minimumFractionDigits: c, maximumFractionDigits: c });
+  const reais = (x) => (x < 0 ? "−" : "") + "R$ " + num(Math.round(x));
+  const dataCurta = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
+  const dif = (d) => d.e.controlador.margem - d.e["ingênua"].margem;
+  const classe = (d) => (dif(d) > 0 ? "g" : dif(d) < 0 ? "p" : "e");
+
+  const S = { c: "A", dia: null, problema: null, ligadas: new Set(["ingênua", "controlador"]) };
+  const atual = () => S.problema || S.dia;
+
+  function especiais(c) {
+    const dias = D[c].dias, ord = [...dias].sort((a, b) => dif(a) - dif(b));
+    const por = (data) => dias.find((d) => d.data === data);
+    const lista = [];
+    if (c === "B") lista.push({ rot: "21/02, um dia com 13 h de corte", dia: por("2025-02-21") });
+    lista.push({ rot: "Dia mediano do ano", dia: c === "B" ? por("2025-03-07") : ord[Math.floor(ord.length / 2)] });
+    lista.push({ rot: ord[0] && dif(ord[0]) < 0 ? "O pior dia do controlador" : "O dia de menor vantagem", dia: ord[0] });
+    if (c === "B") lista.push({ rot: "O melhor dia do controlador", dia: ord[ord.length - 1] });
+    if (c === "A") {
+      lista.push({ rot: "28/04, o dia da demonstração", dia: por("2025-04-28") });
+      D.problemas.forEach((p) => lista.push({ rot: p.titulo, problema: p }));
+    }
+    return lista;
+  }
+
+  function desenharAno() {
+    const dias = D[S.c].dias;
+    const n = { g: 0, e: 0, p: 0 };
+    dias.forEach((d) => n[classe(d)]++);
+    $("manchete").textContent = n.g === dias.length
+      ? `O controlador terminou com mais dinheiro que a regra fixa nos ${dias.length} dias de 2025.`
+      : `O controlador terminou com mais dinheiro que a regra fixa em ${n.g} dos ${dias.length} dias de 2025.`;
+    $("resumo-ano").textContent = n.p
+      ? `Empatou em ${n.e} e perdeu em ${n.p}. Os dias em que perdeu também estão aqui.`
+      : "Mesmo sol, mesmas pilhas, mesmos custos. Só muda quem decide a carga.";
+
+    const cal = $("calendario");
+    cal.innerHTML = "";
+    const porData = Object.fromEntries(dias.map((d) => [d.data, d]));
+    for (let m = 0; m < 12; m++) {
+      const r = document.createElement("span");
+      r.className = "mes"; r.textContent = MESES[m]; cal.appendChild(r);
+      for (let k = 1; k <= 31; k++) {
+        const chave = `2025-${String(m + 1).padStart(2, "0")}-${String(k).padStart(2, "0")}`;
+        const d = porData[chave];
+        if (!d) { cal.appendChild(document.createElement("span")); continue; }
+        const b = document.createElement("button");
+        b.className = "dia " + classe(d);
+        b.dataset.data = chave;
+        const q = dif(d);
+        const txt = `${dataCurta(chave)}: ` + (q === 0 ? "empate" : q > 0 ? `controlador ${reais(q)} à frente` : `regra ingênua ${reais(-q)} à frente`);
+        b.setAttribute("aria-label", txt);
+        b.addEventListener("click", () => { S.dia = d; S.problema = null; desenharDia(); });
+        b.addEventListener("pointerenter", () => { $("passando").textContent = txt; });
+        b.addEventListener("focus", () => { $("passando").textContent = txt; });
+        cal.appendChild(b);
+      }
+    }
+    cal.onpointerleave = () => { $("passando").textContent = ""; };
+
+    const ano = D[S.c].ano, v = Object.values(ano);
+    const min = Math.min(0, ...v), max = Math.max(0, ...v), amp = max - min;
+    const zero = (-min / amp) * 100;
+    $("barras").innerHTML = EST.map((s) => {
+      const x = ano[s.id], w = (Math.abs(x) / amp) * 100;
+      const pos = x >= 0 ? `left:${zero}%;width:${w}%` : `left:${zero - w}%;width:${w}%`;
+      return `<div class="barra-linha"><div class="rot"><span>${s.nome}</span><b>${reais(x)} mil</b></div>
+        <div class="trilho" style="--zero:${zero}%"><span style="${pos};background:${s.cor}"></span></div></div>`;
+    }).join("");
+    $("nota-ano").textContent = S.c === "A"
+      ? "Os mesmos valores da Tabela 3 do TCC. O controlador fica a 2% do ótimo."
+      : "Os mesmos valores da Tabela 3 do TCC, já com a demanda contratada descontada. O controlador alcança 78% da margem do ótimo.";
+  }
+
+  function desenharEscolha() {
+    const box = $("escolha");
+    box.innerHTML = '<span class="rotulo">Ou vá direto para:</span>';
+    especiais(S.c).forEach((o) => {
+      const b = document.createElement("button");
+      b.textContent = o.rot;
+      const sel = o.problema ? S.problema === o.problema : !S.problema && S.dia === o.dia;
+      b.setAttribute("aria-pressed", String(sel));
+      b.addEventListener("click", () => {
+        if (o.problema) { S.problema = o.problema; S.dia = D.A.dias.find((d) => d.data === o.problema.data); }
+        else { S.problema = null; S.dia = o.dia; }
+        desenharDia();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function escala(min, max) {
+    if (max === min) max = min + 1;
+    const bruto = (max - min) / 4, p = Math.pow(10, Math.floor(Math.log10(bruto)));
+    const passo = [1, 2, 2.5, 5, 10].map((k) => k * p).find((s) => s >= bruto);
+    const lo = Math.floor(min / passo) * passo, hi = Math.ceil(max / passo) * passo;
+    const t = []; for (let y = lo; y <= hi + passo / 2; y += passo) t.push(y);
+    return { lo, hi, t };
+  }
+
+  function grafico({ titulo, unidade, series, area, faixas, largo, degrau }) {
+    const W = largo ? 1180 : 580, H = largo ? 170 : 290, L = 62, Rm = 14, T = 14, B = 30;
+    const todos = series.flatMap((s) => s.v).concat(area ? area.v : [], [0]);
+    const e = escala(Math.min(...todos), Math.max(...todos));
+    const X = (h) => L + (h + 0.5) * (W - L - Rm) / 24;
+    const Y = (v) => T + (e.hi - v) / (e.hi - e.lo) * (H - T - B);
+    const col = (W - L - Rm) / 24;
+    let s = "";
+    (faixas || []).forEach((on, h) => { if (on) s += `<rect x="${L + h * col}" y="${T}" width="${col}" height="${H - T - B}" fill="var(--corte)"/>`; });
+    e.t.forEach((y) => {
+      s += `<line x1="${L}" x2="${W - Rm}" y1="${Y(y)}" y2="${Y(y)}" stroke="${y === 0 ? "var(--eixo)" : "var(--fio)"}"/>
+            <text x="${L - 8}" y="${Y(y) + 4}" text-anchor="end" font-size="12" fill="var(--suave)">${(y < 0 ? "−" : "") + num(y)}</text>`;
+    });
+    [0, 4, 8, 12, 16, 20, 23].forEach((h) => { s += `<text x="${X(h)}" y="${H - 9}" text-anchor="middle" font-size="12" fill="var(--suave)">${h}h</text>`; });
+    const caminho = (v) => degrau
+      ? v.map((y, h) => `${h ? "L" : "M"}${L + h * col} ${Y(y)} L${L + (h + 1) * col} ${Y(y)}`).join(" ")
+      : v.map((y, h) => `${h ? "L" : "M"}${X(h)} ${Y(y)}`).join(" ");
+    if (area) s += `<path d="${caminho(area.v)} L${L + 24 * col} ${Y(0)} L${L} ${Y(0)} Z" fill="var(--sol)"/>`;
+    series.forEach((r) => {
+      s += `<path d="${caminho(r.v)}" fill="none" stroke="${r.cor}" stroke-width="${r.id === "controlador" ? 2.8 : 2}" stroke-linejoin="round" ${r.traco ? `stroke-dasharray="${r.traco}"` : ""}/>`;
+    });
+    s += `<line class="cursor" y1="${T}" y2="${H - B}" stroke="var(--tinta)" stroke-width="1" opacity="0"/>`;
+    const f = document.createElement("figure");
+    if (largo) f.className = "largo";
+    f.innerHTML = `<h3>${titulo}</h3><svg viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${titulo}. Use as setas para ler hora a hora.">${s}</svg>`;
+    const svg = f.querySelector("svg");
+    svg._geo = { W, L, col };
+    const ir = (h, cx, cy) => mostrarHora(h, cx, cy);
+    svg.addEventListener("pointermove", (ev) => {
+      const b = svg.getBoundingClientRect(), x = (ev.clientX - b.left) / b.width * W;
+      ir(Math.max(0, Math.min(23, Math.floor((x - L) / col))), ev.clientX, ev.clientY);
+    });
+    svg.addEventListener("pointerleave", esconderHora);
+    svg.addEventListener("blur", esconderHora);
+    let hk = 12;
+    svg.addEventListener("keydown", (ev) => {
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      ev.preventDefault();
+      hk = Math.max(0, Math.min(23, hk + (ev.key === "ArrowRight" ? 1 : -1)));
+      const b = svg.getBoundingClientRect();
+      ir(hk, b.left + (L + (hk + 0.5) * col) / W * b.width, b.top + 40);
+    });
+    return f;
+  }
+
+  function mostrarHora(h, cx, cy) {
+    const d = atual();
+    document.querySelectorAll("#graficos svg").forEach((svg) => {
+      const g = svg._geo, x = g.L + (h + 0.5) * g.col, c = svg.querySelector(".cursor");
+      c.setAttribute("x1", x); c.setAttribute("x2", x); c.setAttribute("opacity", ".55");
+    });
+    let t = `<b>${h}h às ${h + 1}h</b>`;
+    t += `<div><span>${S.c === "A" ? "sol disponível" : "corte disponível"}</span><span>${num(d.gratis[h])} kW</span></div>`;
+    if (d.pld) t += `<div><span>PLD</span><span>R$ ${num(d.pld[h])}/MWh</span></div>`;
+    EST.filter((s) => S.ligadas.has(s.id) && d.e[s.id]).forEach((s) => {
+      t += `<div><span><i style="border-color:${s.cor}"></i>${s.nome}</span><span>${num(d.e[s.id].consumo[h])} kW, ${reais(d.e[s.id].acumulada[h])}</span></div>`;
+    });
+    const dica = $("dica");
+    dica.innerHTML = t; dica.style.opacity = 1;
+    const w = dica.offsetWidth, alt = dica.offsetHeight;
+    dica.style.left = Math.max(6, Math.min(cx + 16, innerWidth - w - 6)) + "px";
+    dica.style.top = Math.max(6, Math.min(cy + 16, innerHeight - alt - 6)) + "px";
+  }
+  function esconderHora() {
+    $("dica").style.opacity = 0;
+    document.querySelectorAll("#graficos .cursor").forEach((c) => c.setAttribute("opacity", 0));
+  }
+
+  function desenharDia() {
+    const d = atual();
+    esconderHora();
+    document.querySelectorAll(".dia").forEach((b) => b.classList.toggle("sel", b.dataset.data === S.dia.data));
+    desenharEscolha();
+    $("titulo-dia").textContent = S.problema ? `28/04, com problema: ${S.problema.titulo}` : `O dia ${dataCurta(d.data)}/2025, hora por hora`;
+    const c = d.e.controlador.margem, i = d.e["ingênua"].margem, q = c - i;
+    $("veredito").textContent = `O controlador fechou o dia em ${reais(c)} e a regra ingênua em ${reais(i)}. ` +
+      (q > 0 ? `São ${reais(q)} a favor do controlador.` : q < 0 ? `Nesse dia a regra ingênua ficou ${reais(-q)} à frente.` : "Empate.");
+    const horasCorte = d.gratis.filter((x) => x > 0).length;
+    const partes = [];
+    if (S.problema) partes.push(S.problema.texto);
+    if (c < 0 && i < 0) partes.push("Os dois fecharam no negativo: o controlador não transforma um dia ruim em lucro, ele perde menos ou mais.");
+    if (S.c === "B") partes.push(horasCorte ? `O ONS cortou geração em ${horasCorte} das 24 horas (faixas azuladas nos gráficos). Fora delas a energia é comprada pelo PLD mais a tarifa. Margens do dia sem o rateio da demanda contratada.` : "O ONS não cortou geração nesse dia: toda energia usada foi comprada. Margens do dia sem o rateio da demanda contratada.");
+    if (S.c === "A") partes.push("A energia do sol é da própria usina e não tem custo aqui. O PLD não entra nesta decisão.");
+    $("contexto").textContent = partes.join(" ");
+
+    $("series").innerHTML = "";
+    EST.forEach((s) => {
+      if (!d.e[s.id]) return;
+      const b = document.createElement("button");
+      b.style.color = s.cor;
+      b.innerHTML = `<i></i><span>${s.nome}</span>`;
+      b.setAttribute("aria-pressed", String(S.ligadas.has(s.id)));
+      b.addEventListener("click", () => {
+        S.ligadas.has(s.id) ? S.ligadas.delete(s.id) : S.ligadas.add(s.id);
+        desenharDia();
+      });
+      $("series").appendChild(b);
+    });
+
+    const vis = EST.filter((s) => S.ligadas.has(s.id) && d.e[s.id]);
+    const faixas = S.c === "B" ? d.gratis.map((x) => x > 0) : null;
+    const g = $("graficos");
+    g.innerHTML = "";
+    g.appendChild(grafico({
+      titulo: S.c === "A" ? "Potência que cada um usou (kW). Em cinza, o sol disponível" : "Potência que cada um usou (kW)",
+      degrau: true, faixas, area: S.c === "A" ? { v: d.gratis } : null,
+      series: vis.map((s) => ({ ...s, v: d.e[s.id].consumo })),
+    }));
+    g.appendChild(grafico({
+      titulo: "Margem acumulada no dia (R$)", faixas,
+      series: vis.map((s) => ({ ...s, v: d.e[s.id].acumulada })),
+    }));
+    if (d.pld) g.appendChild(grafico({
+      titulo: "Preço da energia na hora, PLD (R$/MWh)", largo: true, degrau: true, faixas,
+      series: [{ v: d.pld, cor: "#191919" }],
+    }));
+
+    $("tabela").innerHTML = EST.filter((s) => d.e[s.id]).map((s) => {
+      const e = d.e[s.id];
+      const eq = e.h2 > 0 ? "R$ " + num(D.preco_h2 - e.margem / e.h2, 2) + "/kg" : "não produziu";
+      return `<tr class="${s.id === "controlador" ? "foco" : ""}"><td><i style="border-color:${s.cor}"></i>${s.nome}</td><td>${reais(e.margem)}</td><td>${num(e.h2, 1)} kg</td><td>${e.partidas}</td><td>${eq}</td></tr>`;
+    }).join("");
+    const eqc = D.preco_h2 - c / d.e.controlador.h2, eqi = D.preco_h2 - i / d.e["ingênua"].h2;
+    $("aviso-preco").textContent = q > 0 && d.e.controlador.h2 > 0 && d.e["ingênua"].h2 > 0 && eqc > eqi
+      ? "Atenção na leitura: aqui o controlador perde menos dinheiro, mas tem preço de equilíbrio pior, porque produziu muito menos hidrogênio. A comparação principal é a margem."
+      : "";
+  }
+
+  function trocarCenario(c) {
+    S.c = c; S.problema = null;
+    S.dia = c === "A" ? D.A.dias.find((d) => d.data === "2025-04-28") : D.B.dias.find((d) => d.data === "2025-02-21");
+    document.querySelectorAll(".cenarios button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === c)));
+    desenharAno(); desenharDia();
+  }
+  document.querySelectorAll(".cenarios button").forEach((b) => b.addEventListener("click", () => trocarCenario(b.dataset.c)));
+  $("preco").textContent = num(D.preco_h2);
+
+  const q = new URLSearchParams(location.hash.slice(1));
+  trocarCenario(q.get("c") === "B" ? "B" : "A");
+  if (q.get("dia")) { const d = D[S.c].dias.find((x) => x.data === q.get("dia")); if (d) { S.dia = d; desenharDia(); } }
+  if (q.get("problema") && S.c === "A") { const p = D.problemas.find((x) => x.chave === q.get("problema")); if (p) { S.problema = p; desenharDia(); } }
+})();
+</script>
+</body>
+</html>

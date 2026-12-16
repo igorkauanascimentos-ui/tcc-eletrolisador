@@ -100,3 +100,21 @@ def ler_todos_sensores():
         return valores, falhas
     finally:
         cliente.close()
+
+
+def enviar_ramos(mascara: int) -> int:
+    """Escreve a máscara dos ramos de correção (HR16) e espera o CLP devolver o mesmo valor (IR16)."""
+    cliente = ModbusTcpClient(CLP_HOST, port=CLP_PORTA)
+    if not cliente.connect():
+        raise ConexaoClp(f"sem conexão com o CLP em {CLP_HOST}:{CLP_PORTA}")
+    try:
+        cliente.write_registers(16, [int(mascara) & 0xFFFF])
+        fim = time.time() + TIMEOUT_S
+        while time.time() < fim:
+            r = cliente.read_input_registers(16, 1)
+            if not getattr(r, "isError", lambda: False)() and hasattr(r, "registers") and r.registers[0] == (int(mascara) & 0xFFFF):
+                return r.registers[0]
+            time.sleep(0.1)
+        raise ConexaoClp("o CLP não confirmou os ramos a tempo")
+    finally:
+        cliente.close()

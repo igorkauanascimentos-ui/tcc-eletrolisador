@@ -1,0 +1,18 @@
+{
+  "nome": "Pecém (EDP, piloto de 1,25 MW)",
+  "fonte": "Apresentação da EDP no GESEL/UFRJ (2023), dados públicos; corrente das pilhas e vazão em planta_virtual/pecem.py",
+  "retificador": "não informado (a confirmar na planta)",
+  "sensores": {
+    "potencia_solar":    {"instalado": true,  "faixa": "a confirmar", "unidade": "kW"},
+    "corrente_A":        {"instalado": true,  "faixa": "0 a 3750 (nominal da pilha A, planta_virtual/pecem.py)", "unidade": "A"},
+    "corrente_BC":       {"instalado": true,  "faixa": "0 a 900 (nominal da pilha BC, planta_virtual/pecem.py)", "unidade": "A"},
+    "vazao_h2":          {"instalado": true,  "faixa": "0 a 22,3 (produção nominal, EDP 2023)", "unidade": "kg/h"},
+    "temperatura_ar":    {"instalado": true,  "faixa": "a confirmar", "unidade": "°C"},
+    "umidade_ar":        {"instalado": true,  "faixa": "a confirmar", "unidade": "%"},
+    "temperatura_pilha": {"instalado": true,  "faixa": "a confirmar", "unidade": "°C"},
+    "pressao":           {"instalado": true,  "faixa": "saída a 40 barg (EDP 2023)", "unidade": "bar"},
+    "condutividade":     {"instalado": true,  "faixa": "a confirmar", "unidade": "µS/cm"},
+    "pureza_h2_o2":      {"instalado": true,  "faixa": "pureza de H2 de 99,999 % (EDP 2023)", "unidade": "%"},
+    "vazao_o2":          {"instalado": false, "faixa": "", "unidade": "kg/h"}
+  }
+}

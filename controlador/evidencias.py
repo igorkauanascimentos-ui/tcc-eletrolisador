@@ -11,6 +11,12 @@ class Evidencia:
     hipotese: str
     decisao: str
     resultado: str
+    carga_media: float | None = None     # fração média das pilhas aplicada pelo CLP (None sem pedido)
+    teorica_kg: float | None = None      # produção pela lei de Faraday, kg/h
+    medido_kg: float | None = None       # vazão de H2 medida pelo sensor, kg/h
+    perda_kg: float | None = None        # teórica menos medida, kg/h
+    potencial_kg: float | None = None    # produção máxima com a potência disponível, kg/h
+    sol_kw: float | None = None         # potência disponível na hora (sol no cenário A, limite da rede no B), kW
 
 
 class Registro:

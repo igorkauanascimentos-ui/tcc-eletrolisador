@@ -1,5 +1,58 @@
 # Decisões
 
+## Tela "Funciona?" e correção dos cenários (16/12/2026)
+
+- **Feito:** `painel/prova.html`, aba 4 da tela da banca. Os 365 dias de 2025 coloridos por quem terminou com mais dinheiro (controlador ou regra ingênua), nos cenários A e B, e o dia escolhido hora a hora: potência, corte do ONS, PLD, margem acumulada e tabela do fim do dia. Inclui o pior dia do controlador (30/07) e os dias com nuvem, sensor fora e CLP fora. Abre com duplo clique, sem internet.
+- **Dados:** `python painel/gerar_comparacao.py` gera `painel/dados/comparacao.js` chamando `controlador/comparar.py`, sem conta nova de controle. O script não salva se os totais do ano não baterem com a Tabela 3. Bateram nos dois cenários.
+- **Escolha minha:** nos dias com falha, a regra ingênua fica parada nas mesmas horas em que a falha parou o controlador, para a comparação ser justa.
+- **Cenários da aba 1 alinhados com o código:** temperatura (teto de 50% acima de 70 °C), pressão (para acima de 35 bar), CLP fora (pilhas paradas) e sensor sem resposta (pilhas paradas; sensor travado não é detectado). O cenário de falha da API passou a dizer que é roteirizado.
+- **Não alterado:** controlador, premissas, CSVs de `dados_demo/`, texto do TCC. Nada foi publicado no GitHub.
+- **Verificado:** no Chrome, cliques nos cenários, num dia do calendário, no pior dia, no ótimo, num dia com falha e o mouse no gráfico; sem erro no console.
+
+## Apresentação da banca (painel/apresentacao.html, 15/12/2026)
+
+- **Feito:** interface com 3 abas. (1) Maquete 3D do próprio Igor (`painel/planta_pecem.html`, cópia da "Pecém H2V em 3D.html" com ponte de mensagens) dentro de um iframe, com painel de IA (sinais, análise em 3 passos, espectro de ripple, ação ao CLP, "por que essa decisão" com fontes). (2) Tabelas de valores calculados e medidos com gráficos e eixos. (3) Malha com 9 nós clicáveis e tabela de fontes técnicas.
+- **13 cenários.** Dados reais da simulação: normal, pico de geração, pouco sol, queda de geração (nuvem), falha da API. Exemplos ilustrativos (marcados EXEMPLO): ripple 10 kHz, ripple misto, ripple tolerável de 1 kHz, superaquecimento, envelhecimento do filtro, sensor travado, CLP sem resposta, pressão alta.
+- **Correção de um erro meu:** o "achado" anterior (H₂ cerca de 15% maior que consumo ÷ 63,04) era fórmula errada minha. A simulação calcula o H₂ por Faraday sobre a corrente das pilhas (diferença máxima de 0,0004 kg/h). A interface agora confere o H₂ por Faraday (tolerância 1%) e mostra o consumo específico (cerca de 58 kWh/kg) contra 63,04 como linha informativa (tolerância de 15%, âmbar). Não há inconsistência a corrigir no back-end por causa disso.
+- **Pesquisa (15/12/2026):** fontes em `REFS` de `painel/apresentacao.js` (Parache 2022, Gallay 2015, Endrődi 2025, Bonanno 2024, ISO 22734-1:2025, Modbus, Jombo 2024 e outras). Li só resumos e páginas de registro, não os textos completos: a coluna "Conferência" da aba 3 diz isso. Autoria da revisão de Bonanno e título do artigo da RSC a conferir.
+- **Sem fonte pública (listado na aba 3):** limite de alarme de temperatura, valores de ajuste de pressão da ISO, tempo limite do CLP, parâmetros do ramo, expoente k, classes de 1 kHz e 300 Hz, limites de 97% e 95% do filtro. São valores adotados pelo projeto.
+- **Princípio de segurança declarado:** a IA não substitui os intertravamentos independentes (ISO 22734-1); o filtro é passivo e fica sempre ligado.
+- **Módulo e filtro na maquete** são propostos pelo TCC e aparecem rotulados como "proposto" (não existem na planta real).
+- **Escopo das ferramentas (decisão do Igor):** SAM, Proteus e Node-RED entram mesmo sem prova no projeto ("em revisão" e "a comprovar"). TCC e back-end serão corrigidos depois.
+- **Pendente:** link do Wokwi (`LINK_WOKWI`, vazio); mídias de SAM, Proteus e Node-RED; ScadaBR só abre no PC do Igor; a maquete precisa de internet (three.js r128 por CDN).
+- **Verificação:** `node --check` ok; páginas abertas no Chrome headless com renderização 3D por software (cenários ripple, falha da API, abas 2 e 3 conferidas). Reprodução automática e cliques na maquete não testados.
+
+## Resumo (atualizado em 15/12/2026)
+
+- **Feito em 15/12 (pedido do Igor: "eu permito tudo"):**
+  - **Repositório público:** https://github.com/igorkauanascimentos-ui/tcc-eletrolisador. O Igor aceitou que o e-mail pessoal do Git (igorkauanascimentos@gmail.com) fique visível nos dois commits. Verificado antes de publicar: sem senhas nem chaves nos arquivos e no histórico.
+  - **Lista de preços:** `docs/precos_lista_materiais_2026-12-15.md`, pelo Mercado Livre. Total estimado de R$ 283,82 (sem o RS-485 opcional e sem o lote de bornes). Limitações: só o Mercado Livre foi consultado; os centavos foram cortados em vários itens; a Filipe Flop redirecionou para a MakerHero, a Eletrogate e a Robocore não deram resultado.
+  - **Planilha:** aberta no Excel. A célula de diferença dá zero (total −R$ 1.457,56 igual à simulação).
+  - **Wokwi:** já tinha rodado em rodada limpa. A aba anônima do Wokwi ficou aberta com edições não salvas; o código está no repositório.
+  - **Prints (painel e banca): NÃO feitos.** A ação de subir o servidor local para as páginas foi bloqueada pelo classificador de segurança do Claude Code. Não tentei de outro jeito. Para fazer, é preciso autorizar o servidor local (`python -m http.server 8090`) e subir a malha (`python -m malha.subir_tudo subir`).
+  - **Pontes et al. (2024):** mantida como limitação (decisão do Igor).
+  - **Nome do professor:** deixado para o Igor (placeholder).
+
+- **Funcionalidades resolvidas em 15/12:**
+  - **Ramos no firmware:** `firmware/correcao_ramos.h` faz a detecção por Goertzel em 120, 300, 1000 e 10000 Hz, a histerese de 3 e 3 janelas e a máscara do CLP. `firmware/teste/teste_ramos.cpp` e `simulacao/verificar_ramos.py` comparam com o Python: máscaras iguais em todas as 28 janelas do roteiro. Erro máximo no pico a pico: 0,0023 (limite de dano: 0,10). Teste: `testes/test_bm_firmware_ramos.py`.
+  - **Efeito do ramo no desgaste:** `docs/registro_2026-12-15/dose_ripple_com_ramos.py`. Em 2025, 5,64% da operação fica exposta ao ripple nocivo. Com o ramo de 10 kHz ligado, a dose cai para 1% (k = 1) ou para praticamente zero (k = 2). **Atenção:** a atenuação (0,0099) vem de parâmetros de exemplo (indutância, resistências), e o expoente k é hipótese do modelo de dose. O atraso de 150 ms para ligar o ramo não entra no cálculo.
+- **Wokwi com a API: feito em 15/12 (rodada limpa).** ESP32 anônimo no Wokwi conectou ao Wi-Fi do simulador, `GET /oi` deu 200 e `POST /decisao` deu 200 com operar, carga 0,7 na pilha A (igual ao teste local). Registro: `docs/registro_2026-12-15/wokwi_log_rodada_limpa.txt` e `wokwi_print_rodada_limpa.jpg`. Na primeira tentativa, `GET /oi` deu -1; não investigado. O túnel foi encerrado depois do teste. A aba do Wokwi ficou aberta com edições não salvas (projeto anônimo, sem login). A versão do sketch no repositório é a mesma que rodou.
+- **Antes (historico):**
+  - **Wokwi com a API:** o sketch `firmware/teste_wokwi_api/sketch.ino` usa um endereço de túnel público que muda, e o simulador roda no navegador. Daqui não consigo rodar. Expor a API à internet com um túnel é uma ação externa, então preciso da sua autorização. Caminho: você roda o Wokwi com um túnel seu e me manda o endereço, ou você autoriza eu subir um túnel.
+- **Decidido pelo Igor (15/12): teto de carga do diagnóstico.** Só "parar" corta carga (zera). "Reduzir" virou alerta, porque o fator de carga é 1,0 de 50% a 100%, e cortar pela metade só perdia produção. Código em `controlador/diagnostico.py`, teste em `testes/test_bk_correcao_api.py`. Estresse refeito (`docs/registro_2026-12-13/teste_estresse_diagnostico.md`): nenhum corte disparado, margem igual com e sem diagnóstico.
+- **Túnel para o Wokwi (15/12, autorizado pelo Igor):** `cloudflared tunnel --url http://localhost:8000`, endereço `https://dip-staffing-transit-planner.trycloudflare.com` (respondeu 200 em `/oi`). Já está no `firmware/teste_wokwi_api/sketch.ino`. O túnel é temporário: ele muda quando reinicia e precisa ficar aberto enquanto o Wokwi roda. Para encerrar, parar o processo do cloudflared.
+
+## Resumo (atualizado em 13/12/2026)
+
+- **Verificação do back-end (13/12):** suíte com 300 testes passando (`python -m pytest testes -q`, com a malha no ar). Endpoints da API respondem (`/oi`, `/sensores`, `/ultima_decisao`, `/saude`, `/aprendizado`, `/cenarios`, `/adaptacao`, `/ramos`, `/analise`, `/decisao`). `POST /ramos` ligou o ramo de 10 kHz e o eco do CLP foi 8.
+- **Planilha de conferência (decisão minha):** um dia (28/04/2025) em `docs/registro_2026-12-13/planilha_conferencia_2025-04-28.xlsx`, com as fórmulas abertas (hidrogênio pela lei de Faraday, valor, desgaste, partidas, energia e margem). A célula de diferença deve dar zero. Gerada por `controlador/planilha_dia.py`. Diferença com a simulação: R$ 0,00. Testada em `testes/test_bl_planilha.py`.
+  - **Por que não é limitação:** o Igor pediu que não fosse. A conferência passa a ser a planilha mais o teste automatizado.
+  - Ao gerar, a comparação inicial mostrou R$ 0,44 de diferença. Causa: `comparar.resumo` arredonda a margem para inteiro. A conferência usa `comparar.avaliar`, sem arredondar.
+- **Teste de estresse do diagnóstico (13/12):** resultado em `docs/registro_2026-12-13/teste_estresse_diagnostico.md`.
+  - Com o desgaste de operação normal, o diagnóstico nunca age em 2025 (zero horas com corte). Não existe ganho anual.
+  - Com desgaste 3x, o diagnóstico piora a margem em R$ 151 mil (corte de carga derruba mais produção do que poupa de pilha).
+  - **PENDENTE (Igor):** o que fazer com o teto de carga: (1) manter só como alerta; (2) trocar o corte por uma regra que compare perda de hidrogênio com economia de troca; (3) manter e apresentar o resultado negativo. Código não foi alterado.
+
 ## Resumo (atualizado em 11/12/2026)
 
 - **Feito hoje:**
@@ -147,3 +200,55 @@ A curva de aprendizado pode ler saídas da planta (potência, hidrogênio produz
 - **Commit local e remoção dos logs do controle de versão:** pendente de autorização. Não será feito push.
 - **Sombra passageira:** mantida como indisponível (última decisão do Igor).
 - **PENALIDADE_RISCO_R:** reserva, revisar no fim do plano.
+
+## Módulo de adaptação (12/12, tarde; decisões minhas, modo autônomo)
+
+- **Perda a explicar = produção teórica (Faraday, na corrente que o CLP aplicou) menos a vazão medida.** Sol não aproveitado não conta como perda, porque é escolha do controlador. Ele aparece separado como "potencial" por hora.
+- **Investigação com regras fixas, não agente com busca ao vivo.** As fontes foram buscadas em 12/12 e ficaram em `controlador/fontes_adaptacao.py` e `docs/fontes_adaptacao.md`. Baixar fonte nova exige aprovação (regra do CLAUDE.md).
+- **Hipóteses:** cruzamento de H2 (testa carga baixa versus alta), degradação (tendência), medidor de H2 (nunca confirmada sem padrão de calibração) e falta de medidor de O2 (perfil diz `vazao_o2` não instalado).
+- **Limites da classificação são exemplos não calibrados:** 2 % de perda, carga baixa abaixo de 0,30, 3 h para confirmar, 12 h para tendência, 30 dias por mês. Estão em `controlador/premissas.py`.
+- **Custo de equipamento:** nenhum custo foi inventado. Aparece como "a levantar (sem fonte)".
+- **Perfil `perfis/pecem.json`:** faixas sem fonte aparecem como "a confirmar". Retificador "não informado".
+- **Pendente:** o controlador ainda não lê o perfil (modo reduzido quando um sensor falta). Hoje só o painel mostra "sensor não instalado".
+- **Efeito na simulação normal:** a malha não tem perda de produção, então a investigação dá "dados insuficientes" ou "descartada". Os alertas aparecem só com perda, e isso foi testado com dados sintéticos (`testes/test_bh_adaptacao.py`, 7 testes).
+- **Testes:** suíte com a malha no ar: 280 passaram.
+
+## Escopo que faltava (12/12, pedido do Igor): registrado no design
+
+- **Correção minha:** adiei a correção de ripple por proposta própria. O Igor pediu essa função. Agora ela é requisito (seção "Escopo que faltava" do design de 11/12).
+- **Três pontos incluídos no design:** (A) mais tipos de decisão e aprendizado com entradas, saídas e sensores, com adaptação ao desgaste; (B) correção de ripple pela IA, com sinal ao CLP para capacitores e indutores por frequência; (C) valor em um ano, em `docs/valor_em_um_ano_rascunho.md`.
+- **Não feito ainda:** plano de implementação dos itens A e B (`writing-plans`) e código. Sem aprovação do plano, nenhum código.
+- **Pergunta para o Igor (abre o plano):** o chaveamento do filtro entra no modelo da simulação ou só como sinal de decisão?
+
+## Feito em 12/12 (Igor pediu A e B): decisões minhas, modo autônomo
+
+- **B, correção de ripple (`simulacao/correcao_ramos.py`):** um ramo LC por frequência (120, 300, 1000 e 10000 Hz, as frequências das classes de corrente). Liga com 3 janelas seguidas acima do limite de dano e desliga com 3 abaixo (histerese). O comando "ligar"/"desligar" é o sinal para o CLP.
+  - **Decisão sobre o chaveamento (pergunta pendente de 12/12):** escolhi só o sinal de decisão. O efeito físico do ramo e o transitório do chaveamento **não** estão modelados. Custo se errado: o ganho do ramo na simulação ainda não existe; é o próximo passo se você quiser o efeito.
+  - **Não ligado ao CLP ainda:** falta um registro no CLP e a integração na API. É uma mudança de API; não fiz sem pedir.
+  - **Teste:** `testes/test_bi_correcao_ramos.py` (5 testes).
+- **A, tipos de decisão e aprendizado (`controlador/diagnostico.py`):** tipos parar, pedir_manutenção, verificar_sensor, reduzir, monitorar e manter. Cada um vem de um problema identificado na trilha ou na saúde da pilha. O fator de produção (medido / teórico) é aprendido com média móvel exponencial.
+  - **Só recomenda:** não altera setpoint nem envia nada ao CLP, para manter o limite da seção de adaptação. Se você quiser que a recomendação mude a decisão, precisa aprovar.
+  - **Limite:** a análise de relação entre sensores é só a produção contra a corrente (Faraday). Não há análise de correlação geral entre todos os sensores.
+  - **Limites são exemplos não calibrados** (em `controlador/premissas.py`).
+  - **Teste:** `testes/test_bj_diagnostico.py` (7 testes).
+- **Painel:** a seção "Adaptação" mostra a decisão recomendada, o fator aprendido e cada recomendação.
+- **Suíte com a malha no ar: 292 passaram.**
+- **Pendente:** plano formal dos itens A e B (`writing-plans`), a ligação do sinal de ramo ao CLP, o efeito físico do ramo e a integração do diagnóstico ao controle, se você aprovar.
+
+## Resolvido em 13/12 (Igor: "faça A e B logo")
+
+Eu tinha deixado A e B pela metade e marcado partes como pendentes sem concluir. Agora estão concluídos:
+
+- **B, ramos de correção de ripple, completo:**
+  - efeito físico: cada ramo LC ressoa na sua frequência (120, 300, 1000 e 10000 Hz). Os ramos ligados formam um banco em paralelo com a carga do eletrolisador (`simulacao/correcao_ramos.py`, `atenuacao` e `ripple_depois`). Com o ramo de 10 kHz ligado, o ripple nessa frequência cai para cerca de 1%.
+  - sinal ao CLP: HR16 é a máscara dos ramos (bit i = ramo i), escrita pela API; o CLP copia para IR16 e a API confirma o eco (`clp/servidor.py`, `api/clp_cliente.py:enviar_ramos`).
+  - endpoints: `POST /ramos` recebe o pico a pico por frequência e `GET /ramos` mostra o estado. Teste ao vivo: após 3 janelas, máscara 8, eco 8, ripple 0,2 para 0,002.
+  - valores de L, R e limiares são exemplos não calibrados (em `simulacao/config.py`).
+  - **Ainda não feito:** firmware do ESP32 (`firmware/`) não recebeu o cálculo dos ramos. O teste de equivalência de firmware não cobre isso ainda.
+- **A, diagnóstico que controla a carga:**
+  - tipos de decisão: parar, pedir manutenção, verificar sensor, reduzir, monitorar e manter (`controlador/diagnostico.py`).
+  - **decisão mudou em relação ao que eu tinha dito:** parar zera o teto de carga, e reduzir corta a carga pela metade (`RECORTE_REDUZIR_CARGA = 0.5`). Verificar sensor e pedir manutenção só sinalizam, sem cortar produção. O motivo aparece na decisão.
+  - aprendizado: o fator de produção (medido sobre teórico) é média móvel exponencial das saídas.
+  - **Limite que permanece:** a relação entre sensores é só entre produção e corrente. Não há correlação geral entre todos os sensores.
+- **Testes:** 298 passaram com a malha no ar. Novos: `test_bi_correcao_ramos.py` (9 no total), `test_bj_diagnostico.py` (7) e `test_bk_correcao_api.py` (3).
+- **Não é mais pendente:** plano formal de A e B (o Igor pediu a execução direta, então não há plano separado nesta etapa).

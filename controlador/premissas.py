@@ -94,3 +94,20 @@ SEMENTE_APRENDIZADO = 7         # semente fixa da curva da interface; registrada
 
 # Trilha de análise da API (registro de evidências das últimas decisões, mostrado no painel de operação)
 TRILHA_LIMITE = 50              # número de registros guardados em memória (exemplo, não calibrado)
+
+# Módulo de adaptação (perda de produção e investigação; ver docs/fontes_adaptacao.md)
+CONSUMO_EFICIENCIA_REF = 0.70   # eficiência de referência para o consumo da planta (Silva 2024; planta_virtual/curva.py, carga nominal)
+LIMITE_PERDA_FRAC = 0.02        # perda acima de 2 % da produção teórica conta como perda a explicar (exemplo, não calibrado)
+CARGA_BAIXA_PERDA = 0.30        # carga média abaixo disso é "baixa" para testar cruzamento de H2 (exemplo, não calibrado)
+MIN_HORAS_CONFIRMAR = 3         # horas mínimas para o dado confirmar uma hipótese (exemplo, não calibrado)
+HORAS_TENDENCIA = 12            # horas mínimas para ver tendência de degradação (exemplo, não calibrado)
+DIAS_MES = 30                   # convenção para estimar a perda por mês a partir de um dia medido
+
+# Diagnóstico e aprendizado com as saídas (módulo de adaptação, 12/12; só recomenda, não altera setpoint)
+ALFA_PRODUCAO = 0.2             # peso de cada hora no fator de produção aprendido (média móvel exponencial; exemplo)
+FRACAO_VIDA_REDUZIR = 0.50      # fração da vida da pilha usada a partir da qual recomenda reduzir carga (exemplo)
+FRACAO_VIDA_MANUTENCAO = 0.80   # fração da vida usada a partir da qual recomenda manutenção (exemplo)
+RECUSAS_PARAR = 3               # recusas do CLP nas últimas 24 h que levam a recomendar parar (exemplo)
+HORAS_SOL_BAIXO = 3             # horas seguidas com sol baixo e pilhas paradas para recomendar monitorar (exemplo)
+SOL_BAIXO_KW = 1.0              # sol abaixo disso conta como baixo (exemplo)
+RECORTE_REDUZIR_CARGA = 0.5   # não usado desde 15/12/2026: "reduzir" virou alerta (ver controlador/diagnostico.py)

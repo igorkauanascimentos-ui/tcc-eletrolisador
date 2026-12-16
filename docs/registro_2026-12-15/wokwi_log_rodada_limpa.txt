@@ -1,0 +1,22 @@
+Teste do ESP32 no Wokwi com a API (15/12/2026)
+Projeto: ESP32 anônimo no Wokwi (sem login), com firmware/teste_wokwi_api/sketch.ino.
+Endereço da API: túnel cloudflared temporário (https://dip-staffing-transit-planner.trycloudflare.com).
+
+Primeira tentativa: GET /oi retornou código -1 (falha de conexão no primeiro acesso ao túnel). POST /decisao retornou 200.
+Segunda tentativa (simulação reiniciada, rodada limpa):
+
+Conectando no Wi-Fi do simulador...
+Wi-Fi conectado. IP do ESP32: 10.10.0.2
+
+Pergunta 1: GET /oi
+Codigo HTTP: 200
+Resposta: {"mensagem":"oi, eu sou a API do controlador","versao":"controlador de custo"}
+
+Pergunta 2: POST /decisao (9h, sol 750 kW, previsão para 12 horas)
+Codigo HTTP: 200
+Resposta: {"acao":"operar","carga":0.7,"carga_bc":0.0,"motivo":"sol de 750 kW; valor da hora e das próximas 12 h (previsão) é o melhor entre as opções que cabem","clp_aceito":true,"clp_situacao":1,"clp_carga_aplicada":0.7,"clp_carga_aplicada_bc":0.0}
+
+Fim do teste.
+
+Leitura: a rodada limpa passou nas duas perguntas. A mesma pergunta feita daqui pelo túnel dá a mesma decisão (carga 0,7 na pilha A).
+Observação: a falha de -1 na primeira tentativa não foi investigada. Se voltar, a causa provável é o primeiro acesso ao túnel.

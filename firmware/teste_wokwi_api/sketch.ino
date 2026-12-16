@@ -11,7 +11,7 @@ const char* WIFI_SENHA = "";
 const int WIFI_CANAL = 6;
 
 // Endereço público da API (túnel de teste). Se o túnel reiniciar, este endereço muda.
-const char* URL_API = "https://gazette-status-string-marco.trycloudflare.com";
+const char* URL_API = "https://dip-staffing-transit-planner.trycloudflare.com";
 
 void conectarWifi() {
   Serial.println("Conectando no Wi-Fi do simulador...");

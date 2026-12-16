@@ -107,3 +107,23 @@ Sobre a ideia de vários indutores e capacitores, cada um numa frequência (filt
 3. **O exemplo do ônibus** continua lido como sombra passageira.
 
 **Correção (11/12/2026):** o "P100" da pendência 1 era "Pecém" (planta piloto da EDP). Pendência resolvida. Prompt corrigido em `docs/prompt_pesquisa_ripple_p100.md`.
+
+## Escopo que faltava (pedido do Igor, 12/12/2026)
+
+A versão de 11/12 deixou de fora três pontos que o Igor pediu. Correção minha: eu tinha adiado o ripple por proposta própria, e isso não foi decidido pelo Igor. Os três entram como requisitos. A ordem de implementação fica para o plano (`writing-plans`), que precisa de aprovação antes de qualquer código.
+
+### A. Mais tipos de decisão e aprendizado com entradas, saídas e sensores
+- A IA não decide só "operar ou esperar". Os tipos de decisão incluem reduzir carga, parar, manter, monitorar e pedir verificação de sensor ou de manutenção.
+- Ela analisa as entradas (sensores, previsão, preço), as saídas (potência, hidrogênio produzido, valor gasto) e a relação entre eles, para entender o que precisa ler.
+- Com isso, identifica problemas que podem estar acontecendo (por exemplo, produção abaixo do esperado para a corrente aplicada) e registra a hipótese no log.
+- Adapta a resposta ao desgaste de cada pilha, lendo como as saídas mudam com o tempo. Base já existente: `controlador/desgaste_aprende.py` (RLS) e o módulo de adaptação de 12/12 (`controlador/investigacao.py`, perda por hora e hipóteses com regras fixas).
+- Limite: a leitura de saídas e a investigação usam regras fixas e dados da própria planta. Não há aprendizado por reforço.
+
+### B. Correção de ripple pela IA (função do controlador)
+- Quando a IA detecta ripple prejudicial (análise das variações de corrente, já prevista na seção "Ideia central" do TCC), ela envia sinal ao CLP para ativar a correção.
+- A correção é feita por capacitores e indutores, cada um atuando em certas frequências (filtro multirressonante). A técnica já tem estudos na literatura brasileira. A contribuição do trabalho é decidir quando ativar, e não a técnica em si. Citar e apontar a lacuna, sem reivindicar a técnica.
+- Dependências: a pesquisa de ripple (`docs/pesquisa_ripple_resultado_2026-12-11.md`) e o modelo de chaveamento do filtro, que hoje é tratado como fixo no TCC.
+- Pergunta para o Igor (no plano): o chaveamento entra no modelo da simulação (com tensão e frequência de chave) ou só como sinal de decisão? Ver a pendência 2 acima, que fica reaberta.
+
+### C. Valor em um ano (hipotético, para a escrita)
+Ver `docs/valor_em_um_ano_rascunho.md`. Não altera o texto do TCC.

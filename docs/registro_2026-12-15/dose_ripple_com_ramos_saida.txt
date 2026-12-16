@@ -1,0 +1,5 @@
+Janelas (minutos) em operação: 242541
+Minutos expostos (ripple >= limite): 13688 (5.64% da operação)
+Atenuação do 10 kHz com o ramo ligado: 0.00990
+k=1: dose sem ramos=53431.8 | com ramo 10 kHz=529.03 | redução=99.0%
+k=2: dose sem ramos=53431.8 | com ramo 10 kHz=5.24 | redução=100.0%

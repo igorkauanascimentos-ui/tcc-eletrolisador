@@ -218,3 +218,11 @@ def tipo(nome: str) -> str:
     if nome in ESTIMATIVA:
         return "estimativa"
     return "parametro"
+
+# Ramos de correção multirressonante (pedido do Igor, 12/12/2026; ver docs/superpowers/specs/2026-12-11-ia-controle-design.md)
+CORRECAO_RAMOS_HZ = (120.0, 300.0, 1000.0, 10000.0)  # frequências das classes de corrente (exemplo de projeto)
+CORRECAO_L_H = 1e-3                 # indutância de cada ramo (exemplo, não calibrado); C sai da ressonância
+CORRECAO_JANELAS_LIGA = 3           # janelas seguidas acima do limite para ligar o ramo (exemplo)
+CORRECAO_JANELAS_DESLIGA = 3        # janelas seguidas abaixo do limite para desligar o ramo (exemplo)
+CORRECAO_R_OHM = 0.01               # resistência série de cada ramo (exemplo, não calibrado)
+CORRECAO_R_CARGA_OHM = 1.0          # impedância do eletrolisador para o ripple, em paralelo com os ramos (exemplo)

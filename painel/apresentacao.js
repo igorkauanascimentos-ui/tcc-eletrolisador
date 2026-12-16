@@ -26,7 +26,7 @@ const REFS = {
   bonanno: { curto: "Bonanno et al. (2024)", cit: "Revisão sobre eletrólise PEM em temperatura elevada: \"Review and Prospects of PEM Water Electrolysis at Elevated Temperature Operation\" (2024). Primeiro autor e periódico a conferir.", url: "https://orbit.dtu.dk/en/publications/review-and-prospects-of-pem-water-electrolysis-at-elevated-temper/", sustenta: "A faixa de operação usual de eletrolisadores PEM é de 50 a 80 °C; acima disso a literatura trata como operação em temperatura elevada, com mais desgaste.", conf: "Trecho de resultado de busca; autoria a conferir" },
   iso: { curto: "ISO 22734-1:2025", cit: "ISO 22734-1:2025. Hydrogen generators using water electrolysis, Part 1: Safety.", url: "https://www.iso.org/standard/82766.html", sustenta: "A norma tem cláusulas de segurança de pressão (4.2.3), de temperatura (4.2.4) e do circuito de controle de segurança (4.6.2). Os valores de ajuste são do fabricante e não são públicos.", conf: "Sumário publicado; texto pago, não lido" },
   modbus: { curto: "Modbus (2012)", cit: "Modbus Organization (2012). MODBUS Application Protocol Specification V1.1b3.", url: "https://modbus.org/specs.php", sustenta: "Quando o servidor recusa uma requisição, ele responde com o código da função somado a 0x80 (resposta de exceção). Sem resposta, o cliente chega ao tempo limite.", conf: "Resumo de resultados de busca; texto original a conferir" },
-  jombo: { curto: "Jombo et al. (2024)", cit: "Jombo, G.; Zhang, Y.; Lu, N. (2024). Sensor Fault Detection and Diagnosis: Methods and Challenges. 12th IFAC SAFEPROCESS.", url: "https://uhra.herts.ac.uk/id/eprint/14536/", sustenta: "Define a falha de sensor \"travado\" (fica preso em um valor) e descreve a detecção por resíduo: diferença entre o valor medido e o valor previsto por um modelo.", conf: "Resumo da página do repositório, conferido em 15/12/2026" },
+  jombo: { curto: "Jombo et al. (2024)", cit: "Jombo, G.; Zhang, Y.; Lu, N. (2024). Sensor Fault Detection and Diagnosis: Methods and Challenges. 12th IFAC SAFEPROCESS.", url: "https://uhra.herts.ac.uk/id/eprint/14536/", sustenta: "Define a falha de sensor \"travado\" (fica preso em um valor) e descreve a detecção por resíduo: diferença entre o valor medido e o valor previsto por um modelo. Ainda não implementada no projeto: trabalho futuro.", conf: "Resumo da página do repositório, conferido em 15/12/2026" },
   rsc: { curto: "RSC EES (2025)", cit: "Artigo aberto sobre eletrólise PEM em carga baixa, Energy & Environmental Science (2025), DOI 10.1039/D5EE00048C. Título a conferir.", url: "https://pubs.rsc.org/en/content/articlehtml/2025/ee/d5ee00048c", sustenta: "Em carga baixa o hidrogênio que atravessa a membrana fica menos diluído no oxigênio do anodo. O risco é maior com densidade de corrente menor.", conf: "Trecho de resultado de busca; título a conferir" },
   p2h: { curto: "arXiv:2301.12242", cit: "Extended Load Flexibility of Utility-Scale P2H Plants: Optimal Production Scheduling Considering Dynamic Thermal and HTO Impurity Effects (arXiv:2301.12242).", url: "https://arxiv.org/abs/2301.12242", sustenta: "Usa 2% de H₂ em O₂ como limite de desligamento, metade do limite inferior de explosividade (4%). O foco são eletrolisadores alcalinos: serve de analogia, não de valor para PEM.", conf: "Trecho de resultado de busca" },
   chen: { curto: "Chen et al. (2022)", cit: "Chen, Chou, Blaabjerg, Davari (2022). Applied Sciences, 12(4), 1906.", url: "", sustenta: "Fonte do projeto para conversores intercalados e meta de ripple abaixo de 5%. O trecho exato ainda precisa ser conferido.", conf: "Citada no projeto; texto a conferir" },
@@ -36,9 +36,9 @@ const REFS = {
 };
 
 const SEM_FONTE = [
-  "Limite de alarme de temperatura da pilha (70 °C no exemplo): valor adotado pelo projeto. O valor real é do fabricante; a ISO 22734-1 (cláusula 4.2.4) exige a função, mas não publica o número.",
-  "Pontos de ajuste de pressão: a ISO 22734-1 (cláusula 4.2.3) exige a função; o valor é do fabricante. O número de 40 barg é só a referência pública da EDP.",
-  "Tempo limite do CLP (3 s) e número de repetições (2): exemplos do projeto.",
+  "Limite de temperatura da pilha (70 °C) e teto de carga de 50% acima dele: valores adotados pelo projeto. O valor real é do fabricante; a ISO 22734-1 (cláusula 4.2.4) exige a função, mas não publica o número.",
+  "Limite de pressão de 35 bar: estimativa do projeto. A ISO 22734-1 (cláusula 4.2.3) exige a função e o valor real é do fabricante. Os 40 barg são a referência pública da EDP para a saída.",
+  "Tempo do watchdog do CLP (60 s): valor do CLP de demonstração.",
   "Atenuação do ramo de 10 kHz (0,0099), indutância e resistências do ramo: parâmetros de exemplo, sem medição.",
   "Expoente k da dose de desgaste por ripple: hipótese do modelo.",
   "Classes de ripple de 1 kHz, 300 Hz e mista: hipóteses de trabalho do projeto. Só o triangular de 10 kHz tem base experimental (Parache et al., 2022).",
@@ -51,13 +51,13 @@ const CENARIOS = [
   { id: "pico", nome: "Pico de geração solar", icone: "☀️", grupo: "sim", arquivo: "dados/dia_A.json", hora: "pico" },
   { id: "baixa", nome: "Pouco sol (início da manhã)", icone: "🌥️", grupo: "sim", arquivo: "dados/dia_A.json", hora: "baixa" },
   { id: "nuvem", nome: "Queda brusca de geração (nuvem)", icone: "☁️", grupo: "sim", arquivo: "dados/dia_A.json", hora: "nuvem" },
-  { id: "api", nome: "Falha da API (12h e 13h)", icone: "📡", grupo: "sim", arquivo: "dados/dia_A_falha.json", hora: 12 },
+  { id: "api", nome: "Falha da API (roteiro, 12h e 13h)", icone: "📡", grupo: "sim", arquivo: "dados/dia_A_falha.json", hora: 12 },
   { id: "ripple10k", nome: "Ripple nocivo de 10 kHz", icone: "〰️", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
   { id: "misto", nome: "Ripple misto 10 kHz + 120 Hz", icone: "🌊", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
   { id: "toleravel", nome: "Ripple tolerável de 1 kHz (IA não age)", icone: "🙂", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
   { id: "temp", nome: "Superaquecimento da pilha", icone: "🌡️", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
   { id: "filtro", nome: "Envelhecimento do filtro (97%)", icone: "🔋", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
-  { id: "sensor", nome: "Sensor de corrente travado", icone: "🛠️", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
+  { id: "sensor", nome: "Sensor de corrente sem resposta", icone: "🛠️", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
   { id: "clp", curto: "Modbus TCP 5020", nome: "CLP sem resposta", icone: "🎛️", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
   { id: "pressao", nome: "Pressão alta no tanque", icone: "⚠️", grupo: "ex", arquivo: "dados/dia_A.json", hora: 12 },
 ];
@@ -147,16 +147,16 @@ function conteudo(c, d, i) {
     out.gravidade = "falha"; out.farol = "vermelho"; out.titulo = "API fora do ar: CLP em modo padrão"; out.sub = "A falha é tratada pelo CLP, sem depender da API."; out.destaque = "modulo"; out.cor = 0xff4d4f; out.fontes = ["solar"]; out.alvo = "eletrolisador";
     out.sinais = [...sinaisBase(h).slice(0, 2), { nome: "Comunicação com a API", valor: null, un: "", casas: 0, origem: "sem resposta (falha injetada)", estado: "falha", texto: "fora do ar" }, ...naoSim];
     out.passos = [
-      { t: `Hora ${h.hora}: o sol chegou ao CLP (${fmt(h.sol_kw)} kW), mas a API não entregou o pedido (falha injetada na simulação).`, r: "Mensagem de falha registrada na cadeia de mensagens da malha." },
-      { t: "O watchdog do CLP (temporizador que vigia a API) venceu: a falha é de comunicação, não de sensor.", r: "Os sensores continuam normais." },
+      { t: `Hora ${h.hora}: o roteiro marca a API como fora do ar. O sol disponível era de ${fmt(h.sol_kw)} kW.`, r: "Falha escrita pelo gerador dos dados, não provocada." },
+      { t: "A regra para esse caso é o watchdog do CLP (temporizador que vigia a API): sem pedido por 60 s, ele zera as cargas.", r: "Implementada em clp/clp.py e coberta por testes." },
       { t: "O CLP assume o modo padrão: cargas zeradas nas duas pilhas até a API voltar.", r: "Decisão de segurança: sem pedido válido, nenhuma pilha recebe carga." },
     ];
     out.acao = { linhas: ["CLP: modo padrão (motivo: watchdog)", "pedido da pilha A = 0,00", "pedido da pilha BC = 0,00"], retorno: { txt: "Consumo e H₂ da hora: zero. A malha registrou 2 recusas do CLP no dia.", ok: false } };
     out.porque = {
       nivel: "projeto",
-      evid: [{ t: "O comportamento (watchdog e cargas zeradas) é o implementado no CLP simulado e aparece nas mensagens da malha desta simulação.", refs: [] }],
+      evid: [{ t: "O comportamento ilustrado (watchdog e cargas zeradas) é o implementado em clp/clp.py. Esta rodada em particular é roteirizada.", refs: [] }],
       alts: ["Manter a última carga: o pedido ficaria desatualizado enquanto o sol muda (risco de operar sem sol).", "Operar na carga máxima: contraria a premissa de usina dedicada, sem rede de apoio."],
-      limites: ["Custo da falha nesta simulação: o dia produz 34,7 kg de H₂ em vez de 48,2 kg (13,5 kg a menos, 28%).", "A falha é injetada pelo teste; o tempo real do watchdog não foi medido em hardware."],
+      limites: ["Custo da falha nesta simulação: o dia produz 34,7 kg de H₂ em vez de 48,2 kg (13,5 kg a menos, 28%).", "A falha é roteirizada; o tempo real do watchdog não foi medido em hardware."],
       resultado: "O custo está em produção perdida, não em dano ao equipamento.",
     };
     out.porque.refsExtra = ["modbus"];
@@ -217,24 +217,23 @@ function conteudo(c, d, i) {
   }
 
   if (c.id === "temp") {
-    const t = 71;
-    out.gravidade = "alerta"; out.farol = "ambar"; out.exemplo = true; out.titulo = "Temperatura da pilha acima do alarme"; out.sub = "A IA responde em níveis: primeiro o resfriamento, depois a carga."; out.destaque = "eletrolisador"; out.cor = 0xff8a1f; out.fontes = ["eletrolisador"]; out.alvo = "resfriador";
-    out.sinais = [...sinaisBase(h), nd("Ripple 10 kHz", "pu pp"), ex("Temperatura da pilha", t, "°C", 0, "sensor (exemplo); alarme do projeto: 70 °C", "alerta"), nd("Pressão do tanque", "bar"), nd("Capacitância do filtro", "%")];
+    const t = 71, teto = 0.5, pedidoA = Math.min(h.carga_A, teto);
+    out.gravidade = "alerta"; out.farol = "ambar"; out.exemplo = true; out.titulo = "Temperatura da pilha acima do limite"; out.sub = "O controlador continua operando, com a carga limitada a 50%."; out.destaque = "eletrolisador"; out.cor = 0xff8a1f; out.fontes = ["eletrolisador"]; out.alvo = "eletrolisador";
+    out.sinais = [...sinaisBase(h), nd("Ripple 10 kHz", "pu pp"), ex("Temperatura da pilha", t, "°C", 0, "sensor (exemplo); limite do projeto: 70 °C", "alerta"), nd("Pressão do tanque", "bar"), nd("Capacitância do filtro", "%")];
     out.passos = [
-      { t: `Temperatura de ${t} °C validada: dentro da faixa física do sensor (0 a 100 °C) e variando de forma contínua.`, r: "Sensor da saída da pilha (posição adotada no exemplo)." },
-      { t: "Acima de 70 °C por 3 leituras seguidas. A faixa usual de operação PEM é 50 a 80 °C, e o desgaste aumenta com a temperatura.", r: "Alarme de 70 °C: valor adotado pelo projeto, a calibrar com o fabricante." },
-      { t: "Nível 1: ventiladores do resfriador seco no máximo. Nível 2, se a temperatura não cair em 3 leituras: reduzir o pedido da pilha A em 20%. Nível 3: acima de 80 °C, parar.", r: "Escada de ações adotada pelo projeto (exemplo)." },
+      { t: `A temperatura de ${t} °C chega à API pelo CLP, junto com os outros sensores.`, r: "Leitura por Modbus antes de cada decisão." },
+      { t: "Está acima do limite de 70 °C.", r: "LIMITE_TEMP_PILHA_C em controlador/premissas.py. Estimativa do projeto." },
+      { t: "O teto de carga das duas pilhas cai para 50%, e o controlador escolhe a melhor carga dentro desse teto.", r: "CARGA_MAX_COM_TEMP_ALTA, aplicada em controlador/restricoes.py. Não há comando de ventilador no projeto." },
     ];
-    out.acao = { linhas: ["resfriador: ventiladores em 100%", `pedido da pilha A: ${fmt(h.carga_A, 2)} → ${fmt(h.carga_A * 0.8, 2)} (se persistir)`], retorno: { txt: "CLP confirmou o comando do resfriador", ok: true } };
+    out.acao = { linhas: ["teto de carga das pilhas = 0,50", `pedido da pilha A = ${fmt(pedidoA, 2)}`], retorno: { txt: h.carga_A <= teto ? "Nesta hora o pedido já estava abaixo do teto, então a carga não muda" : "Pedido reduzido até o teto", ok: true } };
     out.porque = {
       nivel: "parcial",
-      evid: [{ t: "PEM opera tipicamente entre 50 e 80 °C; a revisão trata acima disso como temperatura elevada, com mais desgaste.", refs: ["bonanno"] }, { t: "A operação dinâmica altera a temperatura do eletrolisador, e isso entra no desgaste.", refs: ["endrodi"] }, { t: "A norma exige uma função de segurança de temperatura independente do controle. A IA antecipa a falha; o intertravamento de segurança continua sendo o último recurso.", refs: ["iso"] }],
-      alts: ["Reduzir a carga primeiro: perderia H₂ antes de tentar o resfriamento, que não custa produção.", "Parar logo no primeiro alarme: parada brusca desgasta e perde produção sem necessidade."],
-      limites: ["Não encontrei limite público de temperatura de fabricante. Os 70 °C e os 80 °C são valores do projeto, a calibrar.", "Não há modelo térmico na simulação: este cenário é ilustrativo."],
+      evid: [{ t: "PEM opera tipicamente entre 50 e 80 °C; acima disso a literatura trata como temperatura elevada, com mais desgaste.", refs: ["bonanno"] }, { t: "A norma exige uma função de segurança de temperatura independente do controle. O teto do controlador não substitui o intertravamento.", refs: ["iso"] }],
+      alts: ["Parar no primeiro alarme: perderia produção que ainda é possível em carga reduzida.", "Ignorar a temperatura e seguir só a margem: a regra de segurança vem antes da conta de dinheiro."],
+      limites: ["Os 70 °C e o teto de 50% são estimativas do projeto, a calibrar com o fabricante.", "Não há modelo térmico na simulação: a tela mostra a regra, não o efeito dela na temperatura."],
       resultado: "",
     };
     out.porque.refsExtra = [];
-    out.visual = { carga: 1 };
     return out;
   }
 
@@ -260,60 +259,59 @@ function conteudo(c, d, i) {
   }
 
   if (c.id === "sensor") {
-    const esperado = h.carga_A * A_A;
-    out.gravidade = "alerta"; out.farol = "ambar"; out.exemplo = true; out.titulo = "Sensor de corrente travado"; out.sub = "A IA desconfia do sensor antes de confiar nele."; out.destaque = "filtro"; out.cor = 0xf2b441; out.fontes = ["filtro"]; out.alvo = null;
-    out.sinais = [...sinaisBase(h), ex("Leitura do sensor antes do filtro", esperado, "A", 0, "travada em um valor (exemplo)", "falha"), nd("Temperatura da pilha", "°C"), nd("Pressão do tanque", "bar"), nd("Capacitância do filtro", "%")];
+    out.gravidade = "falha"; out.farol = "vermelho"; out.exemplo = true; out.titulo = "Sensor de corrente sem resposta"; out.sub = "Sem poder medir, o sistema para as pilhas."; out.destaque = "eletronica"; out.cor = 0xff4d4f; out.fontes = ["eletronica"]; out.alvo = "eletrolisador";
+    out.sinais = [...sinaisBase(h), { nome: "Leitura do sensor antes do filtro", valor: null, un: "", casas: 0, origem: "sensor não responde ao CLP (exemplo)", estado: "falha", texto: "sem resposta", exemplo: true }, nd("Temperatura da pilha", "°C"), nd("Pressão do tanque", "bar"), nd("Capacitância do filtro", "%")];
     out.passos = [
-      { t: `A leitura ficou em ${fmt(esperado, 0)} A, sem nenhuma variação, por 10 janelas seguidas, enquanto o pedido de carga mudou.`, r: "Falha do tipo travado (stuck): o sensor fica preso em um valor." },
-      { t: "Resíduo fora da tolerância: a corrente esperada (carga × corrente nominal) mudou e a medida não acompanhou.", r: "Detecção por resíduo: medido contra previsto por modelo." },
-      { t: "Ignorar o sensor, usar a corrente estimada pelo CLP, suspender a detecção de ripple e avisar a manutenção. O filtro passivo continua protegendo.", r: "O filtro de filme está sempre ligado: a proteção básica não depende do sensor." },
+      { t: "O programa do sensor de corrente para de responder e o CLP marca a falha num registrador de estado.", r: "Registrador IR14, um bit por sensor." },
+      { t: "A API lê o bit antes de decidir e reconhece que está sem uma medição de processo.", r: "Vale para qualquer sensor de processo que pare de responder." },
+      { t: "O teto de carga das duas pilhas vai a zero enquanto a falha durar.", r: "controlador/restricoes.py: sensor com falha para as pilhas." },
     ];
-    out.acao = { linhas: ["alerta de manutenção: sensor antes do filtro", "detecção de ripple em modo conservador"], retorno: { txt: "Alerta registrado; sem comando de carga", ok: true } };
+    out.acao = { linhas: ["pedido da pilha A = 0,00", "pedido da pilha BC = 0,00"], retorno: { txt: "Pilhas paradas por segurança", ok: true } };
     out.porque = {
-      nivel: "fonte",
-      evid: [{ t: "A literatura de diagnóstico de sensores define a falha de sensor travado e a detecção por resíduo (medido contra previsto), que é o método usado aqui.", refs: ["jombo"] }],
-      alts: ["Confiar na leitura: o módulo acharia que não há ripple e deixaria de agir.", "Parar a planta: o filtro passivo ainda protege, parar perderia produção sem necessidade."],
-      limites: ["Tolerância do resíduo e número de janelas (10) são exemplos do projeto.", "O artigo é uma revisão geral de sensores, não específica de conversores para eletrólise."],
-      resultado: "",
+      nivel: "projeto",
+      evid: [{ t: "O caso foi rodado derrubando o sensor de verdade das 10h às 12h: ver dados_demo/malha_A_falha_sensor.csv e a aba 4.", refs: [] }],
+      alts: ["Continuar com um valor estimado: o controlador estaria comandando uma pilha que não consegue medir.", "Manter a última leitura: um valor velho pode esconder uma sobrecorrente."],
+      limites: ["Só é detectado o sensor que para de responder. Um sensor travado, que continua respondendo com o mesmo valor, não é detectado hoje: a detecção por resíduo (Jombo et al., 2024) é trabalho futuro."],
+      resultado: "Na rodada de 28/04, a margem do dia foi de −R$ 1.933 com o controlador e de −R$ 5.256 com a regra ingênua parada nas mesmas horas.",
     };
-    out.porque.refsExtra = [];
+    out.porque.refsExtra = ["jombo"];
     return out;
   }
 
   if (c.id === "clp") {
-    out.gravidade = "falha"; out.farol = "vermelho"; out.exemplo = true; out.titulo = "CLP não respondeu ao pedido"; out.sub = "O controlador não assume que o comando foi executado."; out.destaque = "modulo"; out.cor = 0xff4d4f; out.fontes = ["eletrolisador"]; out.alvo = "eletrolisador";
-    out.sinais = [...sinaisBase(h), { nome: "Eco do CLP", valor: null, un: "", casas: 0, origem: "sem resposta em 3 s (exemplo)", estado: "falha", texto: "sem resposta", exemplo: true }, nd("Temperatura da pilha", "°C"), nd("Pressão do tanque", "bar")];
+    out.gravidade = "falha"; out.farol = "vermelho"; out.exemplo = true; out.titulo = "CLP não responde"; out.sub = "Sem confirmação do CLP não há operação: as pilhas ficam paradas."; out.destaque = "modulo"; out.cor = 0xff4d4f; out.fontes = ["eletrolisador"]; out.alvo = "eletrolisador";
+    out.sinais = [...sinaisBase(h), { nome: "Resposta do CLP", valor: null, un: "", casas: 0, origem: "sem conexão (exemplo)", estado: "falha", texto: "sem resposta", exemplo: true }, nd("Temperatura da pilha", "°C"), nd("Pressão do tanque", "bar")];
     out.passos = [
-      { t: "O pedido de carga foi enviado ao CLP por escrita de registradores (Modbus TCP, porta 5020).", r: "O CLP responde com eco ou com resposta de exceção." },
-      { t: "Sem eco e sem resposta de exceção dentro de 3 s: tempo limite. A falha é do CLP ou da rede, não do pedido.", r: "Uma resposta de exceção traria o código da função somado a 0x80." },
-      { t: "Repetir até 2 vezes. Se persistir, manter a última carga confirmada, acender o farol vermelho e alertar o operador.", r: "Tempo limite e repetições: valores de exemplo do projeto." },
+      { t: "A API tenta ler os sensores no CLP por Modbus TCP (porta 5020) e a conexão não abre.", r: "Sem o CLP, a API responde com erro 503 e não decide." },
+      { t: "A hora é registrada como sem decisão. Nenhuma carga é enviada.", r: "api/main.py, rota /hora_sem_decisao." },
+      { t: "As pilhas ficam em zero. Quando o CLP volta, religar conta como partida, com o custo dela.", r: "Se só a API ficasse muda, o watchdog do próprio CLP zeraria as cargas em 60 s." },
     ];
-    out.acao = { linhas: ["repetição 1 de 2: sem eco", "repetição 2 de 2: sem eco", "mantida a última carga confirmada"], retorno: { txt: "CLP não confirmou: alerta ao operador", ok: false } };
+    out.acao = { linhas: ["nenhum pedido enviado", "pilha A = 0,00", "pilha BC = 0,00"], retorno: { txt: "Hora sem decisão: pilhas paradas", ok: false } };
     out.porque = {
       nivel: "parcial",
-      evid: [{ t: "A especificação do Modbus define a resposta de exceção (função + 0x80). Ausência de qualquer resposta caracteriza tempo limite no cliente.", refs: ["modbus"] }, { t: "Antes de ligar ou desligar, a norma de segurança exige circuito de controle de segurança próprio, independente do controle.", refs: ["iso"] }],
-      alts: ["Assumir que o comando foi executado: a planta ficaria numa carga diferente da que o controlador acredita.", "Mandar comando de parada pelo mesmo canal: se o CLP está mudo, o comando também não chegaria."],
-      limites: ["Não consultei o texto original da especificação do Modbus; a descrição vem de resultado de busca.", "Tempo limite e repetições são EXEMPLO."],
-      resultado: "",
+      evid: [{ t: "O caso foi rodado derrubando o CLP de verdade das 10h às 12h: ver dados_demo/malha_A_falha_clp.csv e a aba 4.", refs: [] }, { t: "A norma de segurança exige circuito de controle de segurança próprio, independente deste controle.", refs: ["iso"] }],
+      alts: ["Manter a última carga: a planta seguiria operando sem ninguém conferindo os limites.", "Assumir que o comando foi executado: o controlador acreditaria numa carga que não existe."],
+      limites: ["O CLP aqui é um programa em Python. O comportamento de um CLP físico não foi testado."],
+      resultado: "Na rodada de 28/04, a margem do dia foi de −R$ 1.933 com o controlador e de −R$ 5.256 com a regra ingênua parada nas mesmas horas.",
     };
-    out.porque.refsExtra = [];
+    out.porque.refsExtra = ["modbus"];
     return out;
   }
 
   if (c.id === "pressao") {
-    out.gravidade = "falha"; out.farol = "vermelho"; out.exemplo = true; out.titulo = "Pressão do tanque acima do limite"; out.sub = "A IA para a produção; a válvula de alívio mecânica é independente."; out.destaque = "tanque"; out.cor = 0xff4d4f; out.fontes = ["tanque"]; out.alvo = "eletrolisador";
-    out.sinais = [...sinaisBase(h), nd("Ripple 10 kHz", "pu pp"), nd("Temperatura da pilha", "°C"), ex("Pressão do tanque", 41.8, "bar", 1, "sensor (exemplo); referência EDP: 40 barg", "falha"), nd("Capacitância do filtro", "%")];
+    out.gravidade = "falha"; out.farol = "vermelho"; out.exemplo = true; out.titulo = "Pressão acima do limite"; out.sub = "O controlador zera a carga; a válvula de alívio mecânica é independente."; out.destaque = "tanque"; out.cor = 0xff4d4f; out.fontes = ["tanque"]; out.alvo = "eletrolisador";
+    out.sinais = [...sinaisBase(h), nd("Ripple 10 kHz", "pu pp"), nd("Temperatura da pilha", "°C"), ex("Pressão do tanque", 36.8, "bar", 1, "sensor (exemplo); limite do projeto: 35 bar", "falha"), nd("Capacitância do filtro", "%")];
     out.passos = [
-      { t: "Pressão de 41,8 bar validada: dentro da faixa do sensor e subindo nas últimas leituras.", r: "Sensor no tanque de H₂." },
-      { t: "Acima da referência de 40 barg (dado público da EDP) por 3 leituras seguidas.", r: "Limite de operação adotado pelo projeto: 40 barg. O ajuste real é do fabricante." },
-      { t: "Parar a produção: pedido de carga zero nas duas pilhas, até a pressão baixar com o consumo ou a descarga.", r: "A válvula de alívio mecânica e o intertravamento da norma não dependem da IA." },
+      { t: "A pressão de 36,8 bar chega à API pelo CLP, junto com os outros sensores.", r: "Leitura por Modbus antes de cada decisão." },
+      { t: "Está acima do limite de 35 bar.", r: "LIMITE_PRESSAO_BAR em controlador/premissas.py. Estimativa do projeto, abaixo dos 40 barg públicos da EDP." },
+      { t: "O teto de carga das duas pilhas vai a zero: a produção para.", r: "controlador/restricoes.py. O intertravamento e a válvula de alívio não dependem deste controle." },
     ];
-    out.acao = { linhas: ["pedido da pilha A = 0,00", "pedido da pilha BC = 0,00", "alerta ao operador: pressão alta"], retorno: { txt: "CLP aceitou: produção parada", ok: true } };
+    out.acao = { linhas: ["pedido da pilha A = 0,00", "pedido da pilha BC = 0,00"], retorno: { txt: "Produção parada por pressão alta", ok: true } };
     out.porque = {
       nivel: "parcial",
-      evid: [{ t: "A norma de geradores de hidrogênio por eletrólise tem requisitos de segurança de pressão (cláusula 4.2.3) e um circuito de controle de segurança (4.6.2). A norma não publica os valores de ajuste.", refs: ["iso"] }, { t: "Dados públicos do piloto: saída do hidrogênio a 40 barg.", refs: ["edp"] }],
-      alts: ["Reduzir a carga pela metade: a produção continuaria enchendo o tanque acima do limite.", "Depender só da IA: a segurança tem de funcionar mesmo se a IA falhar (válvula de alívio e intertravamento independentes)."],
-      limites: ["Os 41,8 bar são EXEMPLO. O limite de 40 barg é só referência pública.", "A IA aqui é uma camada antes do intertravamento, não a substitui."],
+      evid: [{ t: "A norma de geradores de hidrogênio por eletrólise tem requisitos de segurança de pressão (cláusula 4.2.3) e de circuito de controle de segurança (4.6.2). Ela não publica os valores de ajuste.", refs: ["iso"] }, { t: "Dado público do piloto: saída do hidrogênio a 40 barg.", refs: ["edp"] }],
+      alts: ["Reduzir a carga pela metade: a produção continuaria elevando a pressão.", "Depender só deste controle: a segurança tem de funcionar mesmo se ele falhar."],
+      limites: ["Os 36,8 bar são EXEMPLO e os 35 bar são estimativa do projeto."],
       resultado: "",
     };
     out.porque.refsExtra = [];
@@ -523,7 +521,7 @@ const NOS = [
   { id: "cloudflare", curto: "túnel HTTPS", nome: "Cloudflare Tunnel", icone: "☁️", status: "confirmado", liga: "Túnel HTTPS até a API (porta 8000)", papel: "Túnel temporário que expôs a API ao Wokwi em 15/12/2026. Já encerrado.", prova: "Log em docs/registro_2026-12-15/tunel_cloudflared.log." },
   { id: "github", curto: "versionamento", nome: "GitHub", icone: "🐙", status: "confirmado", liga: "Versionamento do código e da documentação", papel: "Repositório público do projeto, com o código, os testes e os registros.", prova: "Repositório tcc-eletrolisador.", url: () => "https://github.com/igorkauanascimentos-ui/tcc-eletrolisador" },
   { id: "excel", curto: "conferência de 1 dia", nome: "Excel", icone: "📊", status: "confirmado", liga: "Conferência de um dia com fórmulas abertas", papel: "Planilha que refaz um dia da simulação com fórmulas abertas. Diferença entre a planilha e o modelo: zero (total de −R$ 1.457,56).", prova: "docs/registro_2026-12-13/planilha_conferencia_2025-04-28.xlsx" },
-  { id: "clp", curto: "Modbus TCP 5020", nome: "CLP simulado", icone: "🎛️", status: "confirmado", liga: "Modbus TCP, porta 5020 (pedido e eco)", papel: "Servidor Modbus TCP em Python. Recebe o pedido do controlador, confere os limites e confirma a execução.", prova: "Código em clp/servidor.py e testes da suíte (301 passando)." },
+  { id: "clp", curto: "Modbus TCP 5020", nome: "CLP simulado", icone: "🎛️", status: "confirmado", liga: "Modbus TCP, porta 5020 (pedido e eco)", papel: "Servidor Modbus TCP em Python. Recebe o pedido do controlador, confere os limites e confirma a execução.", prova: "Código em clp/servidor.py. A suíte tem 301 testes, que passam com a malha ligada (16/12/2026)." },
 ];
 const COR_ST = { "confirmado": "#2fcf7e", "em revisão": "#f2b441", "a comprovar": "#7c8ea6" };
 let noSel = "wokwi";
@@ -602,8 +600,9 @@ async function selecionarCenario(id) {
 function renderTudo(rapido) {
   const d = ES.dados, h = d.horas[ES.hora], c = ES.cenario;
   ES.cont = conteudo(c, d, ES.hora);
-  const descr = { sim: "Dados reais da simulação (28/04/2025). Nada foi inventado: o controlador decidiu com estes números.", ex: "EXEMPLO ilustrativo: os valores deste problema foram escolhidos para mostrar o raciocínio da IA. Os limites vêm da literatura ou são adotados pelo projeto, como indicado." }[c.grupo];
-  $("desc-cenario").innerHTML = `<b>${c.icone} ${c.nome}.</b> ${descr}`;
+  const descr = { sim: "Resultado da simulação do dia 28/04/2025. O controlador decidiu com estes números.", ex: "EXEMPLO ilustrativo: os valores deste problema foram escolhidos para mostrar o raciocínio da IA. Os limites vêm da literatura ou são adotados pelo projeto, como indicado." }[c.grupo];
+  const roteiro = "Simulação roteirizada: as horas 12 e 13 foram marcadas como falha pelo gerador dos dados (painel/gerar_dados.py), sem derrubar programa nenhum. As rodadas com falha de verdade, em que o programa é derrubado, estão na aba 4.";
+  $("desc-cenario").innerHTML = `<b>${c.icone} ${c.nome}.</b> ${c.id === "api" ? roteiro : descr}`;
   renderKpis(h);
   renderHoras();
   renderIA(h, ES.cont, rapido);
@@ -624,7 +623,9 @@ function pausar() { ES.rodando = false; clearInterval(ES.timer); $("play").textC
 function mostrarAba(aba) {
   document.querySelectorAll("nav.abas button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.aba === aba)));
   document.querySelectorAll("main .vista").forEach((v) => v.classList.remove("ativa"));
-  $({ "3d": "v-3d", tab: "v-tab", int: "v-int" }[aba]).classList.add("ativa");
+  $({ "3d": "v-3d", tab: "v-tab", int: "v-int", prova: "v-prova" }[aba]).classList.add("ativa");
+  document.body.classList.toggle("so-prova", aba === "prova");
+  const pv = $("prova"); if (aba === "prova" && !pv.src) pv.src = pv.dataset.src;
 }
 
 window.addEventListener("message", (ev) => {
